@@ -1,0 +1,262 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Petit Bac",
+  "tagline": "Le jeu du baccalauréat",
+  "welcomeTitle": "Bienvenue !",
+  "choosePseudo": "Choisis ton pseudo",
+  "pseudoHint": "Pseudo",
+  "chooseAvatar": "Choisis ton avatar",
+  "letsGo": "C'est parti !",
+  "navHome": "Accueil",
+  "navRanking": "Classement",
+  "navProfile": "Profil",
+  "navSettings": "Réglages",
+  "hello": "Salut {name} 👋",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "levelShort": "Niv. {level}",
+  "@levelShort": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "xpProgress": "{xp} / {next} XP",
+  "@xpProgress": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "quickPlay": "Jouer",
+  "quickPlaySub": "Partie rapide contre 3 joueurs IA",
+  "gameModes": "Modes de jeu",
+  "onlineSection": "En ligne",
+  "modeClassic": "Classique",
+  "modeClassicDesc": "Toi contre 1 à 5 joueurs IA",
+  "modeDuel": "Duel",
+  "modeDuelDesc": "1 contre 1, que le meilleur gagne",
+  "modeRoyale": "Battle Royale",
+  "modeRoyaleDesc": "Le dernier de chaque manche est éliminé",
+  "modeSurvival": "Survie",
+  "modeSurvivalDesc": "Zéro erreur, le chrono raccourcit",
+  "modeDaily": "Défi du jour",
+  "modeDailyDesc": "Même lettre et mêmes catégories pour tous",
+  "dailyDone": "Fait aujourd'hui : {score} pts",
+  "@dailyDone": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "createRoom": "Créer une partie privée",
+  "joinRoom": "Rejoindre avec un code",
+  "playStrangers": "Jouer contre des inconnus",
+  "teamMode": "Équipes",
+  "tournament": "Tournoi",
+  "comingSoon": "Bientôt",
+  "onlineSoonTitle": "Multijoueur en ligne",
+  "onlineSoonBody": "Les parties en ligne entre amis arrivent bientôt. En attendant, entraîne-toi contre l'IA !",
+  "ok": "OK",
+  "setupTitle": "Préparer la partie",
+  "categories": "Catégories",
+  "categoriesCount": "{count} sélectionnées",
+  "@categoriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCategory": "Créer une catégorie",
+  "customCategoryHint": "Ex : Instrument de musique",
+  "customCategoryNote": "Les catégories perso ne sont pas dans le dictionnaire : conteste tes réponses pour les valider.",
+  "add": "Ajouter",
+  "cancel": "Annuler",
+  "timer": "Chronomètre",
+  "seconds": "{count} s",
+  "@seconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roundsLabel": "Manches",
+  "opponents": "Adversaires IA",
+  "difficulty": "Difficulté",
+  "diffEasy": "Facile",
+  "diffMedium": "Moyen",
+  "diffHard": "Difficile",
+  "hardLetters": "Exclure K, Q, W, X, Y, Z",
+  "startGame": "Lancer la partie",
+  "minCategories": "Choisis au moins 3 catégories",
+  "roundOf": "Manche {current}/{total}",
+  "@roundOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "roundN": "Manche {current}",
+  "@roundN": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "drawingLetter": "Tirage de la lettre…",
+  "theLetterIs": "La lettre est",
+  "stop": "STOP",
+  "fillAll": "Remplis toutes les cases pour dire STOP",
+  "saidStop": "{name} a dit STOP !",
+  "@saidStop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youSaidStop": "Tu as dit STOP !",
+  "timeUp": "Temps écoulé !",
+  "botFinished": "{name} a fini",
+  "@botFinished": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roundResults": "Résultats de la manche",
+  "statusUnique": "Unique",
+  "statusShared": "Doublon",
+  "statusEmpty": "Vide",
+  "statusWrongLetter": "Mauvaise lettre",
+  "statusUnknown": "Inconnu",
+  "contest": "Contester",
+  "contested": "Validé après contestation",
+  "correctedTo": "Corrigé : {word}",
+  "@correctedTo": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "roundRanking": "Manche",
+  "overall": "Total",
+  "points": "{count} pts",
+  "@points": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextRound": "Manche suivante",
+  "seeResults": "Voir les résultats",
+  "willBeEliminated": "{name} va être éliminé",
+  "@willBeEliminated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youWillBeEliminated": "Tu es dernier : éliminé !",
+  "survivalFailed": "Une erreur… la survie s'arrête ici.",
+  "survivalOk": "Sans faute ! Manche suivante, chrono réduit.",
+  "gameOver": "Fin de partie",
+  "victory": "Victoire !",
+  "rankLabel": "Place {rank} sur {total}",
+  "@rankLabel": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "survivedRounds": "{count} manches survécues",
+  "@survivedRounds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xpGained": "+{count} XP",
+  "@xpGained": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newTrophies": "Nouveaux trophées",
+  "playAgain": "Rejouer",
+  "backHome": "Accueil",
+  "quitTitle": "Quitter la partie ?",
+  "quitBody": "Ta progression sera perdue.",
+  "quit": "Quitter",
+  "othersAnswers": "Réponses des autres",
+  "stats": "Statistiques",
+  "statGames": "Parties",
+  "statWins": "Victoires",
+  "statWinRate": "Victoires %",
+  "statPoints": "Points totaux",
+  "statBest": "Meilleur score",
+  "statWords": "Mots valides",
+  "statUnique": "Mots uniques",
+  "statSurvival": "Record survie",
+  "history": "Historique",
+  "noHistory": "Aucune partie pour l'instant. Lance-toi !",
+  "trophiesTitle": "Trophées",
+  "editProfile": "Modifier le profil",
+  "save": "Enregistrer",
+  "personalRecords": "Records personnels",
+  "globalSoon": "Classements mondial, par pays et saisons : bientôt en ligne",
+  "language": "Langue",
+  "languageNote": "La langue choisit aussi le dictionnaire du jeu.",
+  "systemLanguage": "Langue du téléphone",
+  "sound": "Sons",
+  "vibrations": "Vibrations",
+  "scoringRules": "Barème",
+  "ruleUnique": "Réponse correcte et unique",
+  "ruleShared": "Même réponse qu'un autre joueur",
+  "ruleInvalid": "Réponse fausse ou vide",
+  "ruleContest": "Réponse contestée et validée",
+  "about": "À propos",
+  "aboutBody": "Dictionnaire intégré avec correction des fautes de frappe. Version 1.0",
+  "resetProgress": "Réinitialiser",
+  "trophyFirstGame": "Première partie",
+  "trophyFirstWin": "Première victoire",
+  "trophyTenWins": "10 victoires",
+  "trophyHundredWords": "100 mots valides",
+  "trophyPerfectRound": "Manche parfaite",
+  "trophySpeedy": "Plus rapide que l'éclair",
+  "trophySurvivor5": "Survivant : 5 manches",
+  "trophySurvivor10": "Survivant : 10 manches",
+  "trophyRoyaleWin": "Roi du Battle Royale",
+  "trophyLevel5": "Niveau 5",
+  "trophyDailyPlayer": "Défi du jour relevé",
+  "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
+}
