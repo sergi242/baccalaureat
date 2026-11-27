@@ -7,6 +7,7 @@ import '../../online/ui/create_room_screen.dart';
 import '../../online/ui/friends_screen.dart';
 import '../../online/ui/leaderboard_screen.dart';
 import '../../online/ui/online_gate.dart';
+import '../../online/ui/tournament_screens.dart';
 import '../../state/profile_controller.dart';
 import '../game_launcher.dart';
 import '../helpers.dart';
@@ -403,7 +404,11 @@ class _FriendsGrid extends StatelessWidget {
         l.leaderboards,
         () => _push(context, const LeaderboardScreen()),
       ),
-      ('ribbon', l.tournament, null),
+      (
+        'ribbon',
+        l.tournaments,
+        () => _push(context, const TournamentsScreen()),
+      ),
     ];
     return GridView.count(
       crossAxisCount: 3,

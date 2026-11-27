@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
 import 'online/online_session.dart';
+import 'push/push_service.dart';
 import 'online/ui/invitation_listener.dart';
 import 'state/profile_controller.dart';
 import 'state/settings_controller.dart';
@@ -34,7 +35,12 @@ class PetitBacApp extends StatefulWidget {
 class _PetitBacAppState extends State<PetitBacApp> {
   late final settings = SettingsController(widget.prefs);
   late final profile = ProfileController(widget.prefs);
-  late final online = OnlineSession(widget.prefs, settings, profile);
+  late final online = OnlineSession(
+    widget.prefs,
+    settings,
+    profile,
+    push: createPushService(),
+  );
 
   @override
   void dispose() {

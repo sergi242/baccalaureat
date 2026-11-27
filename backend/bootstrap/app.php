@@ -15,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     // Token-authenticated channel auth for the mobile app.
     ->withBroadcasting(__DIR__.'/../routes/channels.php', ['prefix' => 'api', 'middleware' => ['auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Behind the Caddy/Nginx TLS proxy: trust X-Forwarded-* so URLs use https.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

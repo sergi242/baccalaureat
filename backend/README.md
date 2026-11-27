@@ -33,7 +33,7 @@ l'adresse de l'ordinateur vue depuis l'émulateur Android), ou au build :
 ## Tests
 
 ```bash
-php artisan test        # 20 tests (SQLite en mémoire)
+php artisan test        # 30 tests (SQLite en mémoire, aussi validés sur PostgreSQL)
 ```
 
 ## API (préfixe `/api`, jeton Bearer Sanctum)
@@ -58,6 +58,8 @@ php artisan test        # 20 tests (SQLite en mémoire)
 | POST | `answers/{id}/contest`, `vote` | Contester sa réponse / voter (majorité des autres joueurs) |
 | GET/POST/DELETE | `friends…` | Amis par code, demandes, historique des confrontations |
 | GET | `leaderboard?scope=global\|country\|friends\|countries&period=season\|all` | Classements (saison = mois) ; `countries` classe les pays |
+| GET/POST | `tournaments`, `tournaments/{code}` | Mes tournois, créer, état + tableau (règle aussi les matchs en retard) |
+| POST | `tournaments/{code}/join`, `leave`, `start` | S'inscrire, quitter (forfait si match en cours), lancer (hôte, 3 joueurs min) |
 | GET | `daily` | Défi du jour : lettre, catégories, ma tentative |
 | POST | `daily/start`, `daily/submit` | Un essai par jour, chrono tenu par le serveur |
 | GET | `daily/leaderboard?scope=global\|country\|countries` | Classement du défi du jour |
@@ -67,7 +69,8 @@ php artisan test        # 20 tests (SQLite en mémoire)
 - `presence-room.{code}` : `player.joined`, `player.left`, `room.updated`,
   `round.started`, `round.stopped`, `round.scored`, `contest.updated`,
   `game.finished` (chacun porte l'état complet du salon), `chat.message`.
-- `private-user.{id}` : `invitation`, `friend.request`, `friend.accepted`.
+- `private-user.{id}` : `invitation`, `friend.request`, `friend.accepted`, `match.ready`.
+- `private-tournament.{code}` : `tournament.started`, `tournament.updated`, `tournament.finished` (tableau complet).
 
 Autorisation des canaux : `POST /api/broadcasting/auth` avec le jeton.
 

@@ -1566,6 +1566,240 @@ abstract class AppLocalizations {
   /// **'Défi du jour en solo'**
   String get soloDaily;
 
+  /// No description provided for @bracket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau'**
+  String get bracket;
+
+  /// No description provided for @tournaments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tournois'**
+  String get tournaments;
+
+  /// No description provided for @createTournament.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un tournoi'**
+  String get createTournament;
+
+  /// No description provided for @joinTournament.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre avec un code'**
+  String get joinTournament;
+
+  /// No description provided for @tournamentName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du tournoi'**
+  String get tournamentName;
+
+  /// No description provided for @tournamentRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élimination directe en 1 contre 1. Chaque match se joue en 3 manches. Égalité : manche décisive, puis meilleur classement.'**
+  String get tournamentRules;
+
+  /// No description provided for @tournamentCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code du tournoi'**
+  String get tournamentCode;
+
+  /// No description provided for @tournamentStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer le tournoi'**
+  String get tournamentStart;
+
+  /// No description provided for @needThreePlayers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins 3 joueurs'**
+  String get needThreePlayers;
+
+  /// No description provided for @errTournamentStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce tournoi a déjà commencé.'**
+  String get errTournamentStarted;
+
+  /// No description provided for @errTournamentFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce tournoi est complet.'**
+  String get errTournamentFull;
+
+  /// No description provided for @tournamentRegistering.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscriptions ouvertes'**
+  String get tournamentRegistering;
+
+  /// No description provided for @tournamentRunning.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get tournamentRunning;
+
+  /// No description provided for @tournamentFinished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get tournamentFinished;
+
+  /// No description provided for @noTournaments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun tournoi pour l\'instant. Crées-en un !'**
+  String get noTournaments;
+
+  /// No description provided for @roundFinal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Finale'**
+  String get roundFinal;
+
+  /// No description provided for @roundSemi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demi-finales'**
+  String get roundSemi;
+
+  /// No description provided for @roundQuarter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quarts de finale'**
+  String get roundQuarter;
+
+  /// No description provided for @roundNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tour {current}'**
+  String roundNumber(int current);
+
+  /// No description provided for @matchReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton match est prêt !'**
+  String get matchReady;
+
+  /// No description provided for @playMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer le match'**
+  String get playMatch;
+
+  /// No description provided for @matchDeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoins dans {count} s, sinon forfait'**
+  String matchDeadline(int count);
+
+  /// No description provided for @matchWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de ton adversaire…'**
+  String get matchWaiting;
+
+  /// No description provided for @matchPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get matchPending;
+
+  /// No description provided for @youAreEliminated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éliminé au tour {current}'**
+  String youAreEliminated(int current);
+
+  /// No description provided for @youAreChampion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es le champion !'**
+  String get youAreChampion;
+
+  /// No description provided for @championName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champion : {name}'**
+  String championName(String name);
+
+  /// No description provided for @resultBye.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qualifié d\'office'**
+  String get resultBye;
+
+  /// No description provided for @resultForfeit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forfait'**
+  String get resultForfeit;
+
+  /// No description provided for @resultWalkover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
+  String get resultWalkover;
+
+  /// No description provided for @resultTiebreak.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départage'**
+  String get resultTiebreak;
+
+  /// No description provided for @seedN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tête de série {current}'**
+  String seedN(int current);
+
+  /// No description provided for @backToBracket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au tableau'**
+  String get backToBracket;
+
+  /// No description provided for @nextRoundAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche suivante dans {count} s'**
+  String nextRoundAuto(int count);
+
+  /// No description provided for @suddenDeath.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manche décisive'**
+  String get suddenDeath;
+
+  /// No description provided for @tournamentMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Match de tournoi'**
+  String get tournamentMatch;
+
+  /// No description provided for @leaveTournament.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le tournoi'**
+  String get leaveTournament;
+
+  /// No description provided for @tournamentMatchLoser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dommage ! Tu peux suivre la suite du tableau.'**
+  String get tournamentMatchLoser;
+
+  /// No description provided for @pushInvite.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} t\'invite à jouer'**
+  String pushInvite(String name);
+
   /// No description provided for @dailyAlreadyPlayed.
   ///
   /// In fr, this message translates to:

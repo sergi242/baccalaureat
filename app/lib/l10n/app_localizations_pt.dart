@@ -828,6 +828,139 @@ class AppLocalizationsPt extends AppLocalizations {
   String get soloDaily => 'Desafio diário solo';
 
   @override
+  String get bracket => 'Chave';
+
+  @override
+  String get tournaments => 'Torneios';
+
+  @override
+  String get createTournament => 'Criar um torneio';
+
+  @override
+  String get joinTournament => 'Entrar com um código';
+
+  @override
+  String get tournamentName => 'Nome do torneio';
+
+  @override
+  String get tournamentRules =>
+      'Eliminatória 1 contra 1. Cada partida tem 3 rodadas. Empate: rodada decisiva e depois o melhor cabeça de chave.';
+
+  @override
+  String get tournamentCode => 'Código do torneio';
+
+  @override
+  String get tournamentStart => 'Começar o torneio';
+
+  @override
+  String get needThreePlayers => 'São necessários pelo menos 3 jogadores';
+
+  @override
+  String get errTournamentStarted => 'Este torneio já começou.';
+
+  @override
+  String get errTournamentFull => 'Este torneio está cheio.';
+
+  @override
+  String get tournamentRegistering => 'Inscrições abertas';
+
+  @override
+  String get tournamentRunning => 'Em andamento';
+
+  @override
+  String get tournamentFinished => 'Encerrado';
+
+  @override
+  String get noTournaments => 'Nenhum torneio ainda. Crie um!';
+
+  @override
+  String get roundFinal => 'Final';
+
+  @override
+  String get roundSemi => 'Semifinais';
+
+  @override
+  String get roundQuarter => 'Quartas de final';
+
+  @override
+  String roundNumber(int current) {
+    return 'Fase $current';
+  }
+
+  @override
+  String get matchReady => 'Sua partida está pronta!';
+
+  @override
+  String get playMatch => 'Jogar a partida';
+
+  @override
+  String matchDeadline(int count) {
+    return 'Entre em $count s ou perde';
+  }
+
+  @override
+  String get matchWaiting => 'Aguardando seu adversário…';
+
+  @override
+  String get matchPending => 'Em breve';
+
+  @override
+  String youAreEliminated(int current) {
+    return 'Eliminado na fase $current';
+  }
+
+  @override
+  String get youAreChampion => 'Você é o campeão!';
+
+  @override
+  String championName(String name) {
+    return 'Campeão: $name';
+  }
+
+  @override
+  String get resultBye => 'Classificado direto';
+
+  @override
+  String get resultForfeit => 'Desistência';
+
+  @override
+  String get resultWalkover => 'Ausência';
+
+  @override
+  String get resultTiebreak => 'Desempate';
+
+  @override
+  String seedN(int current) {
+    return 'Cabeça de chave $current';
+  }
+
+  @override
+  String get backToBracket => 'Voltar à chave';
+
+  @override
+  String nextRoundAuto(int count) {
+    return 'Próxima rodada em $count s';
+  }
+
+  @override
+  String get suddenDeath => 'Rodada decisiva';
+
+  @override
+  String get tournamentMatch => 'Partida de torneio';
+
+  @override
+  String get leaveTournament => 'Sair do torneio';
+
+  @override
+  String get tournamentMatchLoser =>
+      'Que pena! Você pode acompanhar o resto da chave.';
+
+  @override
+  String pushInvite(String name) {
+    return '$name convidou você para jogar';
+  }
+
+  @override
   String get dailyAlreadyPlayed =>
       'Já jogou hoje. Jogue de novo para melhorar.';
 }

@@ -32,6 +32,11 @@ class RoomService
     /** A public room starts by itself after this many seconds with 2+ players. */
     public const PUBLIC_AUTOSTART_SECONDS = 45;
 
+    /** Review time between two rounds of a tournament match. */
+    public const TOURNAMENT_REVIEW_SECONDS = 12;
+
+    public const SUDDEN_DEATH_ROUNDS = 2;
+
     public const DEFAULT_CATEGORIES = ['first_name', 'country', 'city', 'animal', 'job', 'fruit', 'object', 'brand'];
 
     public function __construct(private Snapshot $snapshots) {}
@@ -86,6 +91,8 @@ class RoomService
             if ($existing && ! $existing->left_at) {
                 return $room;
             }
+            // A tournament match is only for the two players of the bracket.
+            abort_if($room->isTournament() && ! $existing, 403, 'not_in_tournament_match');
             if ($room->status !== 'waiting') {
                 // A player who dropped out can come back mid-game.
                 abort_unless($existing && $room->status === 'playing', 409, 'game_already_started');
@@ -101,7 +108,8 @@ class RoomService
                 $room->players()->create(['user_id' => $user->id]);
             }
             $this->broadcast($room, 'player.joined', ['user' => $user->card()]);
-            if ($room->visibility === 'public'
+            if (($room->visibility === 'public' || $room->isTournament())
+                && $room->status === 'waiting'
                 && $room->activePlayers()->count() >= $room->settings['max_players']) {
                 $this->begin($room);
             }
@@ -131,6 +139,7 @@ class RoomService
     public function updateSettings(Room $room, User $user, array $settings): Room
     {
         abort_unless($room->host_id === $user->id, 403, 'host_only');
+        abort_if($room->isTournament(), 409, 'tournament_room');
         abort_unless($room->status === 'waiting', 409, 'game_already_started');
         $room->update([
             'settings' => $this->normalizeSettings($settings + $room->settings),
@@ -147,6 +156,7 @@ class RoomService
 
         return DB::transaction(function () use ($room) {
             $room = Room::lockForUpdate()->find($room->id);
+            abort_if($room->isTournament(), 409, 'tournament_room');
             abort_unless($room->status === 'waiting', 409, 'game_already_started');
             abort_if($room->activePlayers()->count() < 2, 422, 'need_two_players');
             $this->begin($room);
@@ -284,10 +294,25 @@ class RoomService
 
                 return;
             }
+            if ($room->status === 'waiting' && $room->isTournament()) {
+                $deadline = $room->tournamentMatch?->ready_until;
+                if ($deadline && now()->gt($deadline)) {
+                    app(TournamentService::class)->resolveNoShow($room);
+                }
+
+                return;
+            }
             if ($room->status !== 'playing') {
                 return;
             }
             $round = $room->currentRound;
+            // Tournament matches go on by themselves after a short review.
+            if ($room->isTournament() && $round?->status === 'review'
+                && $round->review_until && now()->gt($round->review_until)) {
+                $this->advance($room);
+
+                return;
+            }
             $late = match ($round?->status) {
                 'playing' => now()->gt($round->ends_at->copy()->addSeconds(self::GRACE_SECONDS)),
                 'collecting' => now()->gt($round->collect_until),
@@ -303,6 +328,10 @@ class RoomService
     {
         $round->update(['status' => 'review']);
         $this->rescore($room, $round);
+        if ($room->isTournament()) {
+            $round->update(['review_until' => now()->addSeconds(self::TOURNAMENT_REVIEW_SECONDS)]);
+            SyncRoom::dispatch($room->id)->delay(now()->addSeconds(self::TOURNAMENT_REVIEW_SECONDS + 1));
+        }
         $this->broadcast($room, 'round.scored');
     }
 
@@ -350,6 +379,7 @@ class RoomService
             $answer = Answer::lockForUpdate()->find($answer->id);
             $round = $answer->round;
             $room = $round->room;
+            abort_if($room->isTournament(), 409, 'no_contest_in_tournament');
             abort_unless($answer->user_id === $user->id, 403, 'not_your_answer');
             abort_unless($round->status === 'review' && $round->number === $room->current_round, 409, 'not_in_review');
             abort_unless($answer->status === 'unknown' && $answer->contest === null, 409, 'not_contestable');
@@ -367,6 +397,7 @@ class RoomService
             $answer = Answer::lockForUpdate()->find($answer->id);
             $round = $answer->round;
             $room = $round->room;
+            abort_if($room->isTournament(), 409, 'no_contest_in_tournament');
             abort_unless($room->hasPlayer($user), 403, 'not_in_room');
             abort_if($answer->user_id === $user->id, 403, 'cannot_vote_own_answer');
             abort_unless($answer->contest === 'open', 409, 'contest_closed');
@@ -423,19 +454,43 @@ class RoomService
 
         return DB::transaction(function () use ($room) {
             $room = Room::lockForUpdate()->find($room->id);
+            abort_if($room->isTournament(), 409, 'auto_advance');
             $round = $this->activeRound($room);
             abort_unless($round->status === 'review', 409, 'round_not_scored');
-            foreach ($round->answers()->where('contest', 'open')->get() as $open) {
-                $this->resolveContest($room, $round, $open, closing: true);
-            }
-            if ($room->current_round >= $room->totalRounds()) {
-                $this->finish($room);
-            } else {
-                $this->newRound($room);
-            }
+            $this->advance($room);
 
             return $room;
         });
+    }
+
+    /** Next round, or the end of the game. Room must be locked, round in review. */
+    private function advance(Room $room): void
+    {
+        $round = $this->activeRound($room);
+        foreach ($round->answers()->where('contest', 'open')->get() as $open) {
+            $this->resolveContest($room, $round, $open, closing: true);
+        }
+        if ($room->current_round >= $room->totalRounds()) {
+            // A tied tournament match goes to sudden death (2 extra rounds at most),
+            // then the better seed advances (TournamentService::matchFinished).
+            if ($room->isTournament() && $this->isTied($room)
+                && $room->current_round < $room->totalRounds() + self::SUDDEN_DEATH_ROUNDS) {
+                $this->newRound($room);
+
+                return;
+            }
+            $this->finish($room);
+
+            return;
+        }
+        $this->newRound($room);
+    }
+
+    private function isTied(Room $room): bool
+    {
+        $scores = $room->activePlayers()->pluck('score');
+
+        return $scores->count() === 2 && $scores[0] === $scores[1];
     }
 
     private function finish(Room $room): void
@@ -461,6 +516,9 @@ class RoomService
             $user->increment('xp', 20 + intdiv(max(0, $row['score']), 2) + ($won ? 50 : 0));
         }
         $this->broadcast($room, 'game.finished');
+        if ($room->isTournament()) {
+            app(TournamentService::class)->matchFinished($room);
+        }
     }
 
     public function leave(Room $room, User $user): void
@@ -473,8 +531,18 @@ class RoomService
             if ($room->host_id === $user->id && $active->isNotEmpty()) {
                 $room->update(['host_id' => $active->first()->user_id]);
             }
+            // Before kick-off a tournament match is settled by the no-show deadline.
+            if ($room->isTournament() && $room->status === 'waiting') {
+                $this->broadcast($room, 'player.left', ['user' => $user->card()]);
+
+                return;
+            }
             if ($active->isEmpty()) {
+                $wasPlaying = $room->status === 'playing';
                 $room->update(['status' => 'finished']);
+                if ($room->isTournament() && $wasPlaying) {
+                    app(TournamentService::class)->matchFinished($room);
+                }
 
                 return;
             }

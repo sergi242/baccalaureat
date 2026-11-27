@@ -63,6 +63,7 @@ class RoundView {
       startsAt = j['starts_at'] as int,
       endsAt = j['ends_at'] as int,
       collectUntil = j['collect_until'] as int?,
+      reviewUntil = j['review_until'] as int?,
       stoppedBy = j['stopped_by'] as int?,
       submitted = ((j['submitted'] as List?) ?? []).cast<int>().toSet();
 
@@ -74,6 +75,9 @@ class RoundView {
   final int startsAt;
   final int endsAt;
   final int? collectUntil;
+
+  /// Tournament matches: when the next round starts by itself.
+  final int? reviewUntil;
   final int? stoppedBy;
   final Set<int> submitted;
 }
@@ -144,7 +148,11 @@ class RoomState {
       ranking = (j['ranking'] as List?)
           ?.map((e) => RankRow.fromJson(e as Map<String, dynamic>))
           .toList(),
-      serverNow = j['server_now'] as int;
+      serverNow = j['server_now'] as int,
+      tournament = j['tournament'] == null
+          ? null
+          : TournamentRef.fromJson(j['tournament'] as Map<String, dynamic>),
+      suddenDeath = j['sudden_death'] as bool? ?? false;
 
   static Map<int, Map<String, OnlineAnswer>>? _results(dynamic r) {
     if (r == null) return null;
@@ -182,6 +190,10 @@ class RoomState {
   final List<RankRow>? ranking;
   final int serverNow;
 
+  /// Set when this room is a match of a tournament.
+  final TournamentRef? tournament;
+  final bool suddenDeath;
+
   List<RoomPlayerView> get activePlayers =>
       players.where((p) => p.active).toList();
   bool get isTeams => mode == 'teams';
@@ -208,6 +220,20 @@ class ChatMessage {
   final int userId;
   final String body;
   final int at;
+}
+
+/// Tournament a match room belongs to.
+class TournamentRef {
+  TournamentRef.fromJson(Map<String, dynamic> j)
+    : code = j['code'] as String,
+      name = j['name'] as String,
+      round = j['round'] as int,
+      rounds = j['rounds'] as int;
+
+  final String code;
+  final String name;
+  final int round;
+  final int rounds;
 }
 
 /// A room snapshot and its latest chat messages.

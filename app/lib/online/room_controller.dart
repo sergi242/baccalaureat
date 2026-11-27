@@ -131,6 +131,17 @@ class RoomController extends ChangeNotifier {
       final deadline = (r.collectUntil ?? r.endsAt + 5000) + 1500;
       if (t > deadline && t - _lastRefresh > 2000) refresh();
       notifyListeners();
+    } else if (r != null &&
+        r.status == 'review' &&
+        state.tournament != null &&
+        state.status == 'playing') {
+      // Tournament matches go on by themselves: show the countdown, and ask
+      // the server to advance if it is late.
+      final until = r.reviewUntil;
+      if (until != null && now > until + 1500 && now - _lastRefresh > 2000) {
+        refresh();
+      }
+      notifyListeners();
     } else if (!transport.isConnected &&
         DateTime.now().millisecondsSinceEpoch - _lastRefresh > 3000) {
       refresh(); // no socket: poll

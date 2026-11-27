@@ -65,6 +65,16 @@ class Room extends Model
         return $this->hasOne(Round::class)->latestOfMany('number');
     }
 
+    public function tournamentMatch(): BelongsTo
+    {
+        return $this->belongsTo(TournamentMatch::class, 'tournament_match_id');
+    }
+
+    public function isTournament(): bool
+    {
+        return $this->tournament_match_id !== null;
+    }
+
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);

@@ -23,6 +23,7 @@ import '../models.dart';
 import '../online_session.dart';
 import '../room_controller.dart';
 import '../transport.dart';
+import 'tournament_screens.dart' show roundName;
 
 AnswerStatus statusOf(String s) => switch (s) {
   'unique' => AnswerStatus.unique,
@@ -328,7 +329,13 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
   String _roundLabel() {
     final l = context.l10n;
     final r = room.state.round;
-    return r == null ? '' : l.roundOf(r.number, room.state.totalRounds);
+    if (r == null) return '';
+    final t = room.state.tournament;
+    if (t == null) return l.roundOf(r.number, room.state.totalRounds);
+    final name = roundName(l, t.round, t.rounds);
+    return room.state.suddenDeath
+        ? '$name · ${l.suddenDeath}'
+        : '$name · ${l.roundOf(r.number, room.state.totalRounds)}';
   }
 
   Widget _header({Widget? trailing}) {
@@ -707,7 +714,23 @@ class _Lobby extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             children: [
-              if (nearby)
+              if (s.tournament != null)
+                GlassCard(
+                  glow: AppColors.amber,
+                  child: Row(
+                    children: [
+                      const Icon3D('trophy', size: 40),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${s.tournament!.name} · ${roundName(l, s.tournament!.round, s.tournament!.rounds)}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (nearby)
                 FutureBuilder<List<String>>(
                   future: localAddresses(),
                   builder: (context, snap) =>
@@ -827,7 +850,9 @@ class _Lobby extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              if (room.transport.isOnline && !s.isPublic)
+              if (room.transport.isOnline &&
+                  !s.isPublic &&
+                  s.tournament == null)
                 Center(
                   child: TextButton.icon(
                     icon: const Icon(Icons.person_add_alt_1_rounded),
@@ -842,7 +867,7 @@ class _Lobby extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-            child: room.isHost
+            child: room.isHost && s.tournament == null
                 ? NeonButton(
                     label: players.length < 2 ? l.needTwoPlayers : l.startGame,
                     icon: Icons.play_arrow_rounded,
@@ -853,7 +878,7 @@ class _Lobby extends StatelessWidget {
                 : Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
-                      l.waitingHost,
+                      s.tournament != null ? l.matchWaiting : l.waitingHost,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
@@ -1050,7 +1075,25 @@ class _Review extends StatelessWidget {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-            child: room.isHost
+            child: s.tournament != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(
+                        l.nextRoundAuto(
+                          (((s.round?.reviewUntil ?? room.now) - room.now) /
+                                  1000)
+                              .ceil()
+                              .clamp(0, 99),
+                        ),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  )
+                : room.isHost
                 ? NeonButton(
                     label: last ? l.seeResults : l.nextRound,
                     icon: Icons.arrow_forward_rounded,
@@ -1235,7 +1278,7 @@ class _CategoryCard extends StatelessWidget {
     final l = context.l10n;
     switch (a.contest) {
       case null:
-        if (own && a.status == 'unknown') {
+        if (own && a.status == 'unknown' && room.state.tournament == null) {
           return Padding(
             padding: const EdgeInsets.only(top: 6),
             child: OutlinedButton.icon(
@@ -1432,8 +1475,12 @@ class _Final extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
             child: NeonButton(
-              label: l.backHome,
-              icon: Icons.home_rounded,
+              label: room.state.tournament != null
+                  ? l.backToBracket
+                  : l.backHome,
+              icon: room.state.tournament != null
+                  ? Icons.account_tree_rounded
+                  : Icons.home_rounded,
               onPressed: () {
                 if (room.transport.isOnline) {
                   context.read<OnlineSession>().refreshMe();

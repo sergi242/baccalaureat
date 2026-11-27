@@ -27,7 +27,7 @@ est acceptée ; en ligne, elle deviendra un vote des joueurs.
 cd app
 flutter pub get
 flutter run            # téléphone ou émulateur branché
-flutter test           # 30 tests
+flutter test           # 33 tests
 ```
 
 Flutter 3.50+ (Dart 3.14). L'app utilise `package:material_ui`.
@@ -68,7 +68,7 @@ Reverb (WebSockets), Sanctum, notifications Firebase.
 | Classements | Monde, par pays, entre amis ; par saison (mois) ou depuis toujours |
 | Dictionnaire partagé | Les mots validés par vote enrichissent le dictionnaire de tous |
 
-Pas encore fait : **tournois**.
+Les **tournois** sont décrits plus bas (phase 4).
 
 Lancer le serveur : voir [`backend/README.md`](backend/README.md). Test de
 bout en bout (2 clients de l'app contre un vrai serveur) :
@@ -118,6 +118,43 @@ Crédits (illustrations SVG, aucun emoji) :
 - icônes couleur [Fluent UI System Icons](app/assets/icons/LICENSE-fluentui-system-icons.txt)
   (Microsoft, MIT) ;
 - drapeaux ronds [circle-flags](app/assets/flags/LICENSE-circle-flags.md) (MIT).
+
+## Phase 4 : tournois, notifications, déploiement
+
+**Tournois** (élimination directe, 1 contre 1, de 3 à 16 joueurs)
+- Un joueur crée le tournoi et partage son code ; il se lance à la main (3 joueurs
+  minimum) ou tout seul quand il est plein.
+- Tableau complet à l'écran. Les têtes de série (par XP) sont placées pour ne se
+  rencontrer qu'en fin de tableau, et reçoivent les **qualifications d'office** quand
+  le nombre de joueurs n'est pas une puissance de 2.
+- Chaque match est une partie en ligne normale de 3 manches, créée dès que ses deux
+  joueurs sont connus. Une alerte « Ton match est prêt ! » apparaît où que l'on soit
+  (et en notification push).
+- **Égalité** : jusqu'à 2 manches décisives, puis la meilleure tête de série passe.
+- **Absent** : 2 minutes pour ouvrir le match, sinon forfait (si personne ne vient,
+  la meilleure tête de série passe, le tableau ne se bloque jamais).
+- **Quitter un match en cours** = forfait. Pas de contestation en 1 contre 1 : le
+  dictionnaire tranche. Les manches s'enchaînent seules après 12 s de revue.
+- Un filet de sécurité (planificateur, chaque minute) règle les matchs en retard
+  même si une tâche de file a été perdue.
+
+**Notifications push** : le serveur sait les envoyer (invitation, match prêt) et
+l'app les reçoit dès que Firebase est configuré. Sans configuration l'app marche
+pareil, sans notification. Pour les activer :
+```bash
+flutter build apk \
+  --dart-define=API_URL=https://api.example.com \
+  --dart-define=FCM_API_KEY=... --dart-define=FCM_APP_ID=... \
+  --dart-define=FCM_SENDER_ID=... --dart-define=FCM_PROJECT_ID=...
+```
+(valeurs dans la console Firebase, « Paramètres du projet »), et mettre le chemin
+de la clé de compte de service dans `FIREBASE_CREDENTIALS` côté serveur. Sur iOS :
+activer les capacités Push Notifications et Background Modes (remote notifications),
+et envoyer une clé APNs à Firebase. Non testé sur un vrai téléphone.
+
+**Déploiement** : voir [`deploy/README.md`](deploy/README.md) (Docker Compose :
+PostgreSQL, Redis, API, Reverb, file, planificateur, HTTPS automatique). Les fichiers
+n'ont pas pu être construits ici : premier lancement à surveiller.
 
 ## Nouveautés hors ligne
 

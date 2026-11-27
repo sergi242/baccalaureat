@@ -534,5 +534,93 @@
   "send": "Envoyer",
   "localGame": "Partie locale",
   "soloDaily": "Défi du jour en solo",
+  "bracket": "Tableau",
+  "tournaments": "Tournois",
+  "createTournament": "Créer un tournoi",
+  "joinTournament": "Rejoindre avec un code",
+  "tournamentName": "Nom du tournoi",
+  "tournamentRules": "Élimination directe en 1 contre 1. Chaque match se joue en 3 manches. Égalité : manche décisive, puis meilleur classement.",
+  "tournamentCode": "Code du tournoi",
+  "tournamentStart": "Lancer le tournoi",
+  "needThreePlayers": "Il faut au moins 3 joueurs",
+  "errTournamentStarted": "Ce tournoi a déjà commencé.",
+  "errTournamentFull": "Ce tournoi est complet.",
+  "tournamentRegistering": "Inscriptions ouvertes",
+  "tournamentRunning": "En cours",
+  "tournamentFinished": "Terminé",
+  "noTournaments": "Aucun tournoi pour l'instant. Crées-en un !",
+  "roundFinal": "Finale",
+  "roundSemi": "Demi-finales",
+  "roundQuarter": "Quarts de finale",
+  "roundNumber": "Tour {current}",
+  "@roundNumber": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "matchReady": "Ton match est prêt !",
+  "playMatch": "Jouer le match",
+  "matchDeadline": "Rejoins dans {count} s, sinon forfait",
+  "@matchDeadline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchWaiting": "En attente de ton adversaire…",
+  "matchPending": "À venir",
+  "youAreEliminated": "Éliminé au tour {current}",
+  "@youAreEliminated": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "youAreChampion": "Tu es le champion !",
+  "championName": "Champion : {name}",
+  "@championName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultBye": "Qualifié d'office",
+  "resultForfeit": "Forfait",
+  "resultWalkover": "Absent",
+  "resultTiebreak": "Départage",
+  "seedN": "Tête de série {current}",
+  "@seedN": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "backToBracket": "Retour au tableau",
+  "nextRoundAuto": "Manche suivante dans {count} s",
+  "@nextRoundAuto": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "suddenDeath": "Manche décisive",
+  "tournamentMatch": "Match de tournoi",
+  "leaveTournament": "Quitter le tournoi",
+  "tournamentMatchLoser": "Dommage ! Tu peux suivre la suite du tableau.",
+  "pushInvite": "{name} t'invite à jouer",
+  "@pushInvite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DailyController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\TournamentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:auth')->group(function () {
@@ -57,6 +58,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('friends/{user}', [FriendController::class, 'destroy']);
 
     Route::get('leaderboard', [LeaderboardController::class, 'index']);
+
+    Route::get('tournaments', [TournamentController::class, 'index']);
+    Route::post('tournaments', [TournamentController::class, 'store']);
+    Route::get('tournaments/{tournament}', [TournamentController::class, 'show']);
+    Route::post('tournaments/{tournament}/join', [TournamentController::class, 'join']);
+    Route::post('tournaments/{tournament}/leave', [TournamentController::class, 'leave']);
+    Route::post('tournaments/{tournament}/start', [TournamentController::class, 'start']);
 
     Route::get('daily', [DailyController::class, 'show']);
     Route::post('daily/start', [DailyController::class, 'start']);

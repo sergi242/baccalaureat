@@ -16,6 +16,7 @@ class Round extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'collect_until' => 'datetime',
+            'review_until' => 'datetime',
             'number' => 'integer',
         ];
     }

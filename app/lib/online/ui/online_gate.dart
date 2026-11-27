@@ -23,6 +23,10 @@ String onlineErrorText(AppLocalizations l, Object error) {
     'room_full' => l.errRoomFull,
     'unknown_code' || 'http_404' => l.errNotFound,
     'need_two_players' => l.needTwoPlayers,
+    'need_three_players' => l.needThreePlayers,
+    'tournament_started' => l.errTournamentStarted,
+    'tournament_full' => l.errTournamentFull,
+    'not_in_tournament_match' => l.errGameStarted,
     'min_three_categories' => l.minCategories,
     _ => error is ApiException ? l.errGeneric : l.onlineError,
   };

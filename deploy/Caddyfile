@@ -1,0 +1,12 @@
+# Caddy gets and renews the TLS certificates by itself and upgrades WebSockets
+# without extra headers.
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}
+
+{$WS_DOMAIN} {
+	# Phones connect to wss://{$WS_DOMAIN}/app/<key>. The backend itself
+	# publishes through the internal network (REVERB_PUBLISH_*).
+	reverse_proxy reverb:8080
+}

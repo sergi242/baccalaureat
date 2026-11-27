@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../push/push_service.dart';
 import '../state/profile_controller.dart';
 import '../state/settings_controller.dart';
 import 'api.dart';
 import 'models.dart';
+import 'tournament_models.dart';
 import 'realtime.dart';
 
 /// Server used when none is set in the settings. Override at build time
@@ -18,6 +20,14 @@ const defaultServerUrl = String.fromEnvironment(
 );
 
 enum OnlineStatus { idle, connecting, needsCountry, ready, error }
+
+/// A tournament match is open: both players can join its room.
+class MatchReady {
+  MatchReady(this.tournament, this.roomCode, this.round);
+  final String tournament;
+  final String roomCode;
+  final int round;
+}
 
 class Invitation {
   Invitation(this.from, this.code);
@@ -32,9 +42,12 @@ class OnlineSession extends ChangeNotifier {
     this.settings,
     this.profile, {
     String namespace = 'online',
-  }) : _tokenKey = '$namespace.token',
+    PushService? push,
+  }) : push = push ?? NoopPushService(),
+       _tokenKey = '$namespace.token',
        _countryKey = '$namespace.country';
 
+  final PushService push;
   final String _tokenKey;
   final String _countryKey;
 
@@ -49,11 +62,13 @@ class OnlineSession extends ChangeNotifier {
   RealtimeClient? realtime;
   final _invitations = StreamController<Invitation>.broadcast();
   final _friendEvents = StreamController<String>.broadcast();
+  final _matchReady = StreamController<MatchReady>.broadcast();
   StreamSubscription<RealtimeEvent>? _eventsSub;
   Future<void>? _pending;
 
   Stream<Invitation> get invitations => _invitations.stream;
   Stream<String> get friendEvents => _friendEvents.stream;
+  Stream<MatchReady> get matchReady => _matchReady.stream;
   String? get country => _prefs.getString(_countryKey);
   String get serverUrl {
     final url = settings.serverUrl.trim();
@@ -117,11 +132,26 @@ class OnlineSession extends ChangeNotifier {
       me = Me.fromJson(user);
       await _openRealtime();
       status = OnlineStatus.ready;
+      _startPush();
     } catch (e) {
       status = OnlineStatus.error;
       error = e.toString();
     }
     notifyListeners();
+  }
+
+  bool _pushStarted = false;
+
+  /// Registers the phone for push notifications once signed in. Does nothing
+  /// when Firebase is not configured.
+  void _startPush() {
+    if (_pushStarted) return;
+    _pushStarted = true;
+    push.start((token) async {
+      try {
+        await api?.patch('me', {'fcm_token': token});
+      } catch (_) {}
+    });
   }
 
   Future<void> _openRealtime() async {
@@ -151,6 +181,14 @@ class OnlineSession extends ChangeNotifier {
           Invitation(
             OnlineUser.fromJson(e.data['from'] as Map<String, dynamic>),
             e.data['code'] as String,
+          ),
+        );
+      } else if (e.name == 'match.ready') {
+        _matchReady.add(
+          MatchReady(
+            e.data['tournament'] as String,
+            e.data['code'] as String,
+            e.data['round'] as int,
           ),
         );
       } else {
@@ -189,6 +227,44 @@ class OnlineSession extends ChangeNotifier {
     await api!.post('matchmaking', {'language': language}),
   );
 
+  // ------------------------------------------------------------ tournaments
+
+  Future<TournamentState> createTournament(Map<String, dynamic> body) async =>
+      TournamentState.fromJson(
+        (await api!.post('tournaments', body))['tournament']
+            as Map<String, dynamic>,
+      );
+
+  Future<TournamentState> tournament(String code) async =>
+      TournamentState.fromJson(
+        (await api!.get(
+              'tournaments/${code.trim().toUpperCase()}',
+            ))['tournament']
+            as Map<String, dynamic>,
+      );
+
+  Future<TournamentState> joinTournament(String code) async =>
+      TournamentState.fromJson(
+        (await api!.post(
+              'tournaments/${code.trim().toUpperCase()}/join',
+            ))['tournament']
+            as Map<String, dynamic>,
+      );
+
+  Future<TournamentState> startTournament(String code) async =>
+      TournamentState.fromJson(
+        (await api!.post('tournaments/$code/start'))['tournament']
+            as Map<String, dynamic>,
+      );
+
+  Future<void> leaveTournament(String code) =>
+      api!.post('tournaments/$code/leave');
+
+  Future<List<TournamentSummary>> myTournaments() async =>
+      ((await api!.get('tournaments'))['tournaments'] as List)
+          .map((e) => TournamentSummary.fromJson(e as Map<String, dynamic>))
+          .toList();
+
   // ----------------------------------------------------------- social
 
   Future<Map<String, dynamic>> friends() async =>
@@ -213,6 +289,7 @@ class OnlineSession extends ChangeNotifier {
     realtime?.close();
     _invitations.close();
     _friendEvents.close();
+    _matchReady.close();
     super.dispose();
   }
 }

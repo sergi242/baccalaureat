@@ -42,7 +42,18 @@ class Snapshot
             'results' => null,
             'ranking' => $room->status === 'finished' ? $this->ranking($room) : null,
             'server_now' => RoomService::serverNow(),
+            'tournament' => null,
+            'sudden_death' => $room->isTournament() && $room->current_round > $room->totalRounds(),
         ];
+        if ($room->isTournament() && ($m = $room->tournamentMatch()->with('tournament')->first())) {
+            $snapshot['tournament'] = [
+                'code' => $m->tournament->code,
+                'name' => $m->tournament->name,
+                'round' => $m->round,
+                'rounds' => $m->tournament->roundCount(),
+                'match_id' => $m->id,
+            ];
+        }
 
         if ($round) {
             $snapshot['round'] = [
@@ -52,6 +63,7 @@ class Snapshot
                 'starts_at' => $round->starts_at->getTimestampMs(),
                 'ends_at' => $round->ends_at->getTimestampMs(),
                 'collect_until' => $round->collect_until?->getTimestampMs(),
+                'review_until' => $round->review_until?->getTimestampMs(),
                 'stopped_by' => $round->stopped_by,
                 'submitted' => $round->submissions()->pluck('user_id')->all(),
             ];

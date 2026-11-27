@@ -831,6 +831,139 @@ class AppLocalizationsFr extends AppLocalizations {
   String get soloDaily => 'Défi du jour en solo';
 
   @override
+  String get bracket => 'Tableau';
+
+  @override
+  String get tournaments => 'Tournois';
+
+  @override
+  String get createTournament => 'Créer un tournoi';
+
+  @override
+  String get joinTournament => 'Rejoindre avec un code';
+
+  @override
+  String get tournamentName => 'Nom du tournoi';
+
+  @override
+  String get tournamentRules =>
+      'Élimination directe en 1 contre 1. Chaque match se joue en 3 manches. Égalité : manche décisive, puis meilleur classement.';
+
+  @override
+  String get tournamentCode => 'Code du tournoi';
+
+  @override
+  String get tournamentStart => 'Lancer le tournoi';
+
+  @override
+  String get needThreePlayers => 'Il faut au moins 3 joueurs';
+
+  @override
+  String get errTournamentStarted => 'Ce tournoi a déjà commencé.';
+
+  @override
+  String get errTournamentFull => 'Ce tournoi est complet.';
+
+  @override
+  String get tournamentRegistering => 'Inscriptions ouvertes';
+
+  @override
+  String get tournamentRunning => 'En cours';
+
+  @override
+  String get tournamentFinished => 'Terminé';
+
+  @override
+  String get noTournaments => 'Aucun tournoi pour l\'instant. Crées-en un !';
+
+  @override
+  String get roundFinal => 'Finale';
+
+  @override
+  String get roundSemi => 'Demi-finales';
+
+  @override
+  String get roundQuarter => 'Quarts de finale';
+
+  @override
+  String roundNumber(int current) {
+    return 'Tour $current';
+  }
+
+  @override
+  String get matchReady => 'Ton match est prêt !';
+
+  @override
+  String get playMatch => 'Jouer le match';
+
+  @override
+  String matchDeadline(int count) {
+    return 'Rejoins dans $count s, sinon forfait';
+  }
+
+  @override
+  String get matchWaiting => 'En attente de ton adversaire…';
+
+  @override
+  String get matchPending => 'À venir';
+
+  @override
+  String youAreEliminated(int current) {
+    return 'Éliminé au tour $current';
+  }
+
+  @override
+  String get youAreChampion => 'Tu es le champion !';
+
+  @override
+  String championName(String name) {
+    return 'Champion : $name';
+  }
+
+  @override
+  String get resultBye => 'Qualifié d\'office';
+
+  @override
+  String get resultForfeit => 'Forfait';
+
+  @override
+  String get resultWalkover => 'Absent';
+
+  @override
+  String get resultTiebreak => 'Départage';
+
+  @override
+  String seedN(int current) {
+    return 'Tête de série $current';
+  }
+
+  @override
+  String get backToBracket => 'Retour au tableau';
+
+  @override
+  String nextRoundAuto(int count) {
+    return 'Manche suivante dans $count s';
+  }
+
+  @override
+  String get suddenDeath => 'Manche décisive';
+
+  @override
+  String get tournamentMatch => 'Match de tournoi';
+
+  @override
+  String get leaveTournament => 'Quitter le tournoi';
+
+  @override
+  String get tournamentMatchLoser =>
+      'Dommage ! Tu peux suivre la suite du tableau.';
+
+  @override
+  String pushInvite(String name) {
+    return '$name t\'invite à jouer';
+  }
+
+  @override
   String get dailyAlreadyPlayed =>
       'Défi déjà joué aujourd\'hui. Tu peux rejouer pour améliorer ton score.';
 }

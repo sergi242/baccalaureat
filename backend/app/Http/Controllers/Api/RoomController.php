@@ -146,7 +146,7 @@ class RoomController extends Controller
         $friend = User::find($data['user_id']);
         abort_unless($me->isFriendWith($friend), 403, 'not_friends');
         event(new UserEvent($friend->id, 'invitation', ['from' => $me->card(), 'code' => $room->code]));
-        $push->send($friend, 'Petit Bac', "{$me->name} t'invite à jouer ({$room->code})", ['code' => $room->code]);
+        $push->send($friend, 'Petit Bac', "{$me->name} t'invite à jouer ({$room->code})", ['type' => 'invite', 'code' => $room->code]);
 
         return response()->noContent();
     }
