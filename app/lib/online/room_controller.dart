@@ -4,37 +4,33 @@ import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'models.dart';
-import 'online_session.dart';
-import 'realtime.dart';
+import 'transport.dart';
 
 /// What the screen shows.
 enum OnlinePhase { lobby, drawing, playing, collecting, review, finished }
 
-/// Live state of one online room. The server is the referee: this class
-/// keeps a clock in sync with it, sends answers on time and applies the
-/// snapshots received through the socket.
+/// Live state of one room, online or nearby. The referee (server or host
+/// phone) decides; this class keeps a clock in sync with it, sends answers
+/// on time and applies the snapshots it pushes.
 class RoomController extends ChangeNotifier {
-  RoomController(this.session, RoomBundle bundle)
+  RoomController(this.transport, RoomBundle bundle)
     : state = bundle.room,
       messages = [...bundle.messages] {
     _offset = state.serverNow - DateTime.now().millisecondsSinceEpoch;
-    _channel = 'presence-room.${state.code}';
-    final rt = session.realtime;
-    if (rt != null) {
-      rt.subscribe(_channel);
-      _sub = rt.events.listen(_onEvent);
-      _conn = rt.connection.listen((up) {
-        if (up) refresh();
-      });
-    }
+    _sub = transport.events.listen(_onEvent);
+    _conn = transport.connection.listen((up) {
+      if (up) refresh();
+    });
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
+    // Catch up on anything that happened between the snapshot we were
+    // given and our subscription.
+    refresh();
   }
 
-  final OnlineSession session;
+  final RoomTransport transport;
   RoomState state;
   final List<ChatMessage> messages;
-  late final String _channel;
-  StreamSubscription<RealtimeEvent>? _sub;
+  StreamSubscription<TransportEvent>? _sub;
   StreamSubscription<bool>? _conn;
   Timer? _ticker;
   int _offset = 0;
@@ -52,8 +48,7 @@ class RoomController extends ChangeNotifier {
   String? lastError;
   bool busy = false;
 
-  Api get _api => session.api!;
-  int get myId => session.me!.id;
+  int get myId => transport.myId;
   bool get isHost => state.hostId == myId;
   int get now => DateTime.now().millisecondsSinceEpoch + _offset;
   int get unread => _unread;
@@ -97,6 +92,7 @@ class RoomController extends ChangeNotifier {
     if (next.serverNow < state.serverNow) return; // older snapshot
     _offset = next.serverNow - DateTime.now().millisecondsSinceEpoch;
     state = next;
+    _countMyRound(next);
     final n = next.round?.number ?? 0;
     if (n != _answersRound) {
       _answersRound = n;
@@ -105,8 +101,8 @@ class RoomController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _onEvent(RealtimeEvent e) {
-    if (e.channel != _channel || _closed) return;
+  void _onEvent(TransportEvent e) {
+    if (_closed) return;
     if (e.name == 'chat.message') {
       final m = ChatMessage.fromJson(e.data['message'] as Map<String, dynamic>);
       if (!messages.any((x) => x.id == m.id)) {
@@ -135,7 +131,7 @@ class RoomController extends ChangeNotifier {
       final deadline = (r.collectUntil ?? r.endsAt + 5000) + 1500;
       if (t > deadline && t - _lastRefresh > 2000) refresh();
       notifyListeners();
-    } else if (session.realtime?.isConnected != true &&
+    } else if (!transport.isConnected &&
         DateTime.now().millisecondsSinceEpoch - _lastRefresh > 3000) {
       refresh(); // no socket: poll
     }
@@ -144,12 +140,40 @@ class RoomController extends ChangeNotifier {
   Future<void> refresh() async {
     _lastRefresh = DateTime.now().millisecondsSinceEpoch;
     try {
-      final b = RoomBundle.fromJson(await _api.get('rooms/${state.code}'));
+      final b = await transport.fetch();
       _apply(b.room);
       for (final m in b.messages) {
         if (!messages.any((x) => x.id == m.id)) messages.add(m);
       }
     } catch (_) {}
+  }
+
+  final Map<int, ({int valid, int unique, bool perfect, bool stop})> _myRounds =
+      {};
+
+  /// My totals over the rounds scored so far (profile stats, missions).
+  ({int valid, int unique, int perfect, int stops}) get myStats {
+    var valid = 0, unique = 0, perfect = 0, stops = 0;
+    for (final r in _myRounds.values) {
+      valid += r.valid;
+      unique += r.unique;
+      if (r.perfect) perfect++;
+      if (r.stop) stops++;
+    }
+    return (valid: valid, unique: unique, perfect: perfect, stops: stops);
+  }
+
+  void _countMyRound(RoomState s) {
+    final mine = s.results?[myId];
+    final r = s.round;
+    if (mine == null || r == null) return;
+    final unique = mine.values.where((a) => a.status == 'unique').length;
+    _myRounds[r.number] = (
+      valid: mine.values.where((a) => a.points > 0).length,
+      unique: unique,
+      perfect: unique == s.categories.length,
+      stop: r.stoppedBy == myId,
+    );
   }
 
   // ------------------------------------------------------------- actions
@@ -181,15 +205,13 @@ class RoomController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> start() => _run(() => _api.post('rooms/${state.code}/start'));
+  Future<bool> start() => _run(() => transport.send('start'));
 
   Future<bool> stop() async {
     if (!canStop) return false;
     final round = state.round!.number;
     _submittedRounds.add(round);
-    final ok = await _run(
-      () => _api.post('rooms/${state.code}/stop', {'answers': answers}),
-    );
+    final ok = await _run(() => transport.send('stop', {'answers': answers}));
     if (!ok) _submittedRounds.remove(round);
     return ok;
   }
@@ -198,7 +220,7 @@ class RoomController extends ChangeNotifier {
     final round = state.round!.number;
     if (!_submittedRounds.add(round)) return;
     final ok = await _run(
-      () => _api.post('rooms/${state.code}/answers', {'answers': answers}),
+      () => transport.send('answers', {'answers': answers}),
     );
     // "round_still_running": our clock was early, try again later.
     if (!ok && lastError == 'round_still_running') {
@@ -207,37 +229,35 @@ class RoomController extends ChangeNotifier {
   }
 
   Future<bool> contest(int answerId) =>
-      _run(() => _api.post('answers/$answerId/contest')).then((ok) {
+      _run(() => transport.send('contest', {'id': answerId})).then((ok) {
         refresh();
         return ok;
       });
 
   Future<bool> vote(int answerId, bool accept) =>
-      _run(() => _api.post('answers/$answerId/vote', {'accept': accept}))
+      _run(() => transport.send('vote', {'id': answerId, 'accept': accept}))
           .then((ok) {
             refresh();
             return ok;
           });
 
-  Future<bool> next() => _run(() => _api.post('rooms/${state.code}/next'));
+  Future<bool> next() => _run(() => transport.send('next'));
 
   Future<bool> updateSettings(Map<String, dynamic> settings) =>
-      _run(() => _api.patch('rooms/${state.code}/settings', settings));
+      _run(() => transport.send('settings', settings));
 
   Future<void> send(String body) async {
     if (body.trim().isEmpty) return;
     await _run(() async {
-      final res = await _api.post('rooms/${state.code}/messages', {
-        'body': body,
-      });
-      final m = ChatMessage.fromJson(res['message'] as Map<String, dynamic>);
+      final res = await transport.send('message', {'body': body});
+      final m = ChatMessage.fromJson(res!['message'] as Map<String, dynamic>);
       if (!messages.any((x) => x.id == m.id)) messages.add(m);
     });
   }
 
   Future<void> leave() async {
     try {
-      await _api.post('rooms/${state.code}/leave');
+      await transport.send('leave');
     } catch (_) {}
   }
 
@@ -247,7 +267,7 @@ class RoomController extends ChangeNotifier {
     _ticker?.cancel();
     _sub?.cancel();
     _conn?.cancel();
-    session.realtime?.unsubscribe(_channel);
+    transport.dispose();
     notices.close();
     super.dispose();
   }

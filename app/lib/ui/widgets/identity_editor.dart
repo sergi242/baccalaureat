@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
+import 'neon.dart';
 
 /// Nickname field and avatar grid, used by onboarding and profile edit.
 class IdentityEditor extends StatelessWidget {
@@ -47,22 +48,14 @@ class IdentityEditor extends StatelessWidget {
             for (final a in ProfileController.avatars)
               GestureDetector(
                 onTap: () => onAvatar(a),
-                child: AnimatedContainer(
+                child: AnimatedScale(
                   duration: const Duration(milliseconds: 180),
-                  width: 54,
-                  height: 54,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: a == avatar
-                        ? AppColors.violet.withValues(alpha: 0.35)
-                        : AppColors.surfaceHigh,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: a == avatar ? AppColors.cyan : AppColors.outline,
-                      width: a == avatar ? 2.5 : 1,
-                    ),
+                  scale: a == avatar ? 1.12 : 1,
+                  child: AvatarBubble(
+                    a,
+                    size: 58,
+                    ring: a == avatar ? AppColors.amber : Colors.white,
                   ),
-                  child: Text(a, style: const TextStyle(fontSize: 28)),
                 ),
               ),
           ],

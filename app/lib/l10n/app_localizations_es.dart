@@ -679,6 +679,155 @@ class AppLocalizationsEs extends AppLocalizations {
   String get submittedWaiting => 'Respuestas enviadas. Esperando a los demás…';
 
   @override
+  String get modeOnline => 'En línea';
+
+  @override
+  String get modeOnlineDesc => 'Partida contra jugadores reales';
+
+  @override
+  String get modeNearby => 'Cerca';
+
+  @override
+  String get modeNearbyDesc => 'Partida con la gente a tu alrededor';
+
+  @override
+  String get duelRoom => 'Duel Room';
+
+  @override
+  String get duelRoomDesc => 'Juega con la gente de alrededor, sin internet';
+
+  @override
+  String get nearbySearching => 'Buscando jugadores cerca…';
+
+  @override
+  String get nearbyHint =>
+      'Conéctense al mismo Wi-Fi o al punto de acceso de uno de los teléfonos. No hace falta internet.';
+
+  @override
+  String get hostRoom => 'Crear una sala aquí';
+
+  @override
+  String get joinByIp => 'Unirse por dirección';
+
+  @override
+  String get ipHint => 'Dirección (ej.: 192.168.1.20)';
+
+  @override
+  String yourAddress(String ip) {
+    return 'Dirección de esta sala: $ip';
+  }
+
+  @override
+  String get nearbyUnsupported => 'El juego cercano no está disponible aquí.';
+
+  @override
+  String get tapToJoin => 'Toca una sala para unirte';
+
+  @override
+  String get you => 'Tú';
+
+  @override
+  String get vs => 'Vs.';
+
+  @override
+  String get challenges => 'Retos';
+
+  @override
+  String get dailyMissions => 'Misiones del día';
+
+  @override
+  String missionPlay(int count) {
+    return 'Juega $count partidas';
+  }
+
+  @override
+  String missionWin(int count) {
+    return 'Gana $count partida';
+  }
+
+  @override
+  String missionValid(int count) {
+    return 'Encuentra $count palabras válidas';
+  }
+
+  @override
+  String missionUnique(int count) {
+    return 'Encuentra $count palabras únicas';
+  }
+
+  @override
+  String get missionPerfect => 'Haz una ronda perfecta';
+
+  @override
+  String missionStop(int count) {
+    return 'Di STOP primero $count veces';
+  }
+
+  @override
+  String get missionMulti => 'Juega una partida en línea o cercana';
+
+  @override
+  String missionSurvival(int count) {
+    return 'Supera $count rondas en Supervivencia';
+  }
+
+  @override
+  String get missionFull => 'Termina una partida completa A → Z';
+
+  @override
+  String get claim => 'Reclamar';
+
+  @override
+  String get claimed => 'Reclamado';
+
+  @override
+  String get onlineDaily => 'Reto diario clasificado';
+
+  @override
+  String get onlineDailyDesc =>
+      'Misma letra para todo el mundo. Un intento, ranking por país.';
+
+  @override
+  String dailyPlayers(int count) {
+    return '$count jugadores hoy';
+  }
+
+  @override
+  String get playNow => 'Jugar ahora';
+
+  @override
+  String yourScore(int score) {
+    return 'Tu puntuación: $score pts';
+  }
+
+  @override
+  String get dailyRules =>
+      '10 pts por respuesta correcta + 1 pt por segundo restante';
+
+  @override
+  String get lbCountries => 'Países';
+
+  @override
+  String get lbToday => 'Reto del día';
+
+  @override
+  String playersN(int count) {
+    return '$count jugadores';
+  }
+
+  @override
+  String get seeRanking => 'Ver el ranking';
+
+  @override
+  String get send => 'Enviar';
+
+  @override
+  String get localGame => 'Partida local';
+
+  @override
+  String get soloDaily => 'Reto diario en solitario';
+
+  @override
   String get dailyAlreadyPlayed =>
       'Ya jugaste hoy. Repite para mejorar tu puntuación.';
 }

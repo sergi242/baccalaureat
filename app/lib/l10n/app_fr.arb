@@ -422,5 +422,117 @@
   },
   "onlineGame": "Partie en ligne",
   "submittedWaiting": "Réponses envoyées. En attente des autres…",
+  "modeOnline": "En ligne",
+  "modeOnlineDesc": "Partie contre de vrais joueurs",
+  "modeNearby": "À proximité",
+  "modeNearbyDesc": "Partie avec les gens autour de toi",
+  "duelRoom": "Duel Room",
+  "duelRoomDesc": "Joue avec les gens autour de toi, sans internet",
+  "nearbySearching": "Recherche de joueurs autour de toi…",
+  "nearbyHint": "Soyez sur le même Wi-Fi, ou connectez-vous au partage de connexion d'un des téléphones. Pas besoin d'internet.",
+  "hostRoom": "Créer un salon ici",
+  "joinByIp": "Rejoindre par adresse",
+  "ipHint": "Adresse (ex : 192.168.1.20)",
+  "yourAddress": "Adresse de ce salon : {ip}",
+  "@yourAddress": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyUnsupported": "Le jeu à proximité n'est pas disponible ici.",
+  "tapToJoin": "Touche un salon pour le rejoindre",
+  "you": "Toi",
+  "vs": "Vs.",
+  "challenges": "Défis",
+  "dailyMissions": "Missions du jour",
+  "missionPlay": "Joue {count} parties",
+  "@missionPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionWin": "Remporte {count} victoire",
+  "@missionWin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionValid": "Trouve {count} mots valides",
+  "@missionValid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionUnique": "Trouve {count} mots uniques",
+  "@missionUnique": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionPerfect": "Fais une manche parfaite",
+  "missionStop": "Dis STOP en premier {count} fois",
+  "@missionStop": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionMulti": "Joue une partie en ligne ou à proximité",
+  "missionSurvival": "Survis à {count} manches en Survie",
+  "@missionSurvival": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missionFull": "Termine une partie complète A → Z",
+  "claim": "Récupérer",
+  "claimed": "Récupéré",
+  "onlineDaily": "Défi du jour classé",
+  "onlineDailyDesc": "Même lettre pour tous les joueurs du monde. Un seul essai, classement par pays.",
+  "dailyPlayers": "{count} joueurs aujourd'hui",
+  "@dailyPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playNow": "Jouer maintenant",
+  "yourScore": "Ton score : {score} pts",
+  "@yourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRules": "10 pts par bonne réponse + 1 pt par seconde restante",
+  "lbCountries": "Pays",
+  "lbToday": "Défi du jour",
+  "playersN": "{count} joueurs",
+  "@playersN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeRanking": "Voir le classement",
+  "send": "Envoyer",
+  "localGame": "Partie locale",
+  "soloDaily": "Défi du jour en solo",
   "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
 }

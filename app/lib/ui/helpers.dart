@@ -36,6 +36,8 @@ extension GameModeUi on GameMode {
     GameMode.battleRoyale => l.modeRoyale,
     GameMode.survival => l.modeSurvival,
     GameMode.daily => l.modeDaily,
+    GameMode.online => l.modeOnline,
+    GameMode.nearby => l.modeNearby,
   };
 
   String description(AppLocalizations l) => switch (this) {
@@ -44,6 +46,8 @@ extension GameModeUi on GameMode {
     GameMode.battleRoyale => l.modeRoyaleDesc,
     GameMode.survival => l.modeSurvivalDesc,
     GameMode.daily => l.modeDailyDesc,
+    GameMode.online => l.modeOnlineDesc,
+    GameMode.nearby => l.modeNearbyDesc,
   };
 
   IconData get icon => switch (this) {
@@ -52,6 +56,19 @@ extension GameModeUi on GameMode {
     GameMode.battleRoyale => Icons.local_fire_department_rounded,
     GameMode.survival => Icons.shield_rounded,
     GameMode.daily => Icons.today_rounded,
+    GameMode.online => Icons.public_rounded,
+    GameMode.nearby => Icons.wifi_tethering_rounded,
+  };
+
+  /// 3D icon (assets/icons).
+  String get icon3d => switch (this) {
+    GameMode.classic => 'video_game',
+    GameMode.duel => 'boxing_glove',
+    GameMode.battleRoyale => 'fire',
+    GameMode.survival => 'shield',
+    GameMode.daily => 'spiral_calendar',
+    GameMode.online => 'globe',
+    GameMode.nearby => 'vs_button',
   };
 
   LinearGradient get gradient => switch (this) {
@@ -60,6 +77,8 @@ extension GameModeUi on GameMode {
     GameMode.battleRoyale => AppColors.redGradient,
     GameMode.survival => AppColors.greenGradient,
     GameMode.daily => AppColors.warmGradient,
+    GameMode.online => AppColors.coolGradient,
+    GameMode.nearby => AppColors.greenGradient,
   };
 }
 
@@ -84,6 +103,20 @@ extension TrophyUi on Trophy {
     Trophy.royaleWin => l.trophyRoyaleWin,
     Trophy.level5 => l.trophyLevel5,
     Trophy.dailyPlayer => l.trophyDailyPlayer,
+  };
+}
+
+extension MissionUi on Mission {
+  String label(AppLocalizations l) => switch (kind) {
+    MissionKind.play => l.missionPlay(target),
+    MissionKind.win => l.missionWin(target),
+    MissionKind.validWords => l.missionValid(target),
+    MissionKind.uniqueWords => l.missionUnique(target),
+    MissionKind.perfectRound => l.missionPerfect,
+    MissionKind.stopFirst => l.missionStop(target),
+    MissionKind.multiplayer => l.missionMulti,
+    MissionKind.survivalRounds => l.missionSurvival(target),
+    MissionKind.fullAlphabet => l.missionFull,
   };
 }
 

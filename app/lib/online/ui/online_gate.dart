@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../api.dart';
+import '../models.dart';
 import '../online_session.dart';
 import 'online_room_screen.dart';
 
@@ -123,7 +124,7 @@ Future<String?> _pickCountry(BuildContext context) {
   final l = context.l10n;
   return showModalBottomSheet<String>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: AppColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),

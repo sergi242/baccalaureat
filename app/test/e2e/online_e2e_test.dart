@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:petit_bac/online/online_session.dart';
 import 'package:petit_bac/online/room_controller.dart';
+import 'package:petit_bac/online/transport.dart';
 import 'package:petit_bac/state/profile_controller.dart';
 import 'package:petit_bac/state/settings_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,18 +50,18 @@ void main() {
       final b = await player('Bruno', 'BE');
 
       // Lobby
-      final ra = RoomController(
-        a,
-        await a.createRoom({
-          'language': 'fr',
-          'category_ids': ['animal', 'country', 'city'],
-          'custom_categories': ['Truc'],
-          'rounds': 1,
-          'round_seconds': 30,
-        }),
-      );
-      final code = ra.state.code;
-      final rb = RoomController(b, await b.joinRoom(code.toLowerCase()));
+      final bundleA = await a.createRoom({
+        'language': 'fr',
+        'category_ids': ['animal', 'country', 'city'],
+        'custom_categories': ['Truc'],
+        'rounds': 1,
+        'round_seconds': 30,
+      });
+      final code = bundleA.room.code;
+      final ra = RoomController(OnlineTransport(a, code), bundleA);
+      // Join first: the channel only accepts room members.
+      final bundleB = await b.joinRoom(code.toLowerCase());
+      final rb = RoomController(OnlineTransport(b, code), bundleB);
       await until(
         'Alice sees Bruno join (realtime)',
         () => ra.state.activePlayers.length == 2,

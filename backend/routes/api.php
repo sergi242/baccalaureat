@@ -3,6 +3,7 @@
 use App\Game\Dictionary;
 use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DailyController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\RoomController;
@@ -56,4 +57,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('friends/{user}', [FriendController::class, 'destroy']);
 
     Route::get('leaderboard', [LeaderboardController::class, 'index']);
+
+    Route::get('daily', [DailyController::class, 'show']);
+    Route::post('daily/start', [DailyController::class, 'start']);
+    Route::post('daily/submit', [DailyController::class, 'submit']);
+    Route::get('daily/leaderboard', [DailyController::class, 'leaderboard']);
 });

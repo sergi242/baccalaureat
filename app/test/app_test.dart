@@ -3,6 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:petit_bac/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// The animated background never settles: advance time instead.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   testWidgets('onboarding, home, then a quick game round', (tester) async {
     SharedPreferences.setMockInitialValues({
@@ -10,16 +17,22 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(PetitBacApp(prefs: prefs));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.text('Bienvenue !'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Sam');
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text("C'est parti !"),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text("C'est parti !"));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.text('Salut Sam 👋'), findsOneWidget);
-    expect(find.text('Battle Royale'), findsOneWidget);
+    expect(find.text('Duel Room'), findsOneWidget);
+    expect(find.text('Défis'), findsWidgets);
 
     // Quick play: letter draw, then the answer grid with a STOP button.
     await tester.runAsync(() async {

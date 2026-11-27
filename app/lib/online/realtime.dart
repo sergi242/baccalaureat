@@ -35,6 +35,7 @@ class RealtimeClient {
   final _events = StreamController<RealtimeEvent>.broadcast();
   final _connected = StreamController<bool>.broadcast();
   final Set<String> _channels = {};
+  final Map<String, int> _authRetries = {};
   WebSocketChannel? _socket;
   StreamSubscription<dynamic>? _sub;
   String? _socketId;
@@ -129,7 +130,16 @@ class RealtimeClient {
           data['channel_data'] = auth['channel_data'];
         }
       } catch (_) {
-        return; // not allowed (left the room...)
+        // Not allowed yet (join still in flight) or left the room: try
+        // again a little later while we still want this channel.
+        Timer(const Duration(seconds: 2), () {
+          if (_channels.contains(channel) && _authRetries[channel]! < 3) {
+            _authRetries[channel] = _authRetries[channel]! + 1;
+            _subscribe(channel);
+          }
+        });
+        _authRetries.putIfAbsent(channel, () => 0);
+        return;
       }
     }
     _send({'event': 'pusher:subscribe', 'data': data});

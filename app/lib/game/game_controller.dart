@@ -25,6 +25,7 @@ class GameSummary {
     required this.perfectRounds,
     required this.stopsFirst,
     required this.survivedRounds,
+    this.fullAlphabet = false,
   });
 
   final GameMode mode;
@@ -37,6 +38,7 @@ class GameSummary {
   final int perfectRounds;
   final int stopsFirst;
   final int survivedRounds;
+  final bool fullAlphabet;
 
   bool get won => rank == 1 && playerCount > 1;
 }
@@ -326,6 +328,7 @@ class GameController extends ChangeNotifier {
       survivedRounds: config.mode == GameMode.survival
           ? rounds.length - (survivedLastRound ? 0 : 1)
           : 0,
+      fullAlphabet: config.fullAlphabet && rounds.length >= 26,
     );
   }
 

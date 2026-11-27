@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers.dart';
+
+import 'package:provider/provider.dart';
+
+import '../../state/profile_controller.dart';
+import 'challenges_tab.dart';
 import 'home_tab.dart';
 import 'profile_tab.dart';
 import 'ranking_tab.dart';
@@ -24,11 +29,12 @@ class _HomeShellState extends State<HomeShell> {
         bottom: false,
         child: IndexedStack(
           index: _tab,
-          children: const [
-            HomeTab(),
-            RankingTab(),
-            ProfileTab(),
-            SettingsTab(),
+          children: [
+            HomeTab(onOpenChallenges: () => setState(() => _tab = 1)),
+            const ChallengesTab(),
+            const RankingTab(),
+            const ProfileTab(),
+            const SettingsTab(),
           ],
         ),
       ),
@@ -40,6 +46,18 @@ class _HomeShellState extends State<HomeShell> {
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home_rounded),
             label: l.navHome,
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible:
+                  context.watch<ProfileController>().missionsToClaim > 0,
+              label: Text(
+                '${context.watch<ProfileController>().missionsToClaim}',
+              ),
+              child: const Icon(Icons.emoji_events_outlined),
+            ),
+            selectedIcon: const Icon(Icons.emoji_events_rounded),
+            label: l.challenges,
           ),
           NavigationDestination(
             icon: const Icon(Icons.leaderboard_outlined),

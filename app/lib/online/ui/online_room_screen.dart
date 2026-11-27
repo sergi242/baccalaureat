@@ -4,7 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../game/game_controller.dart' show GameSummary;
+import '../../models/game_mode.dart';
 import '../../models/round_result.dart';
+import '../../nearby/lan.dart' show LanHost, localAddresses;
+import '../../state/profile_controller.dart';
+import '../../ui/widgets/avatars.dart';
+import '../../ui/widgets/radar.dart';
 import '../../state/settings_controller.dart';
 import '../../ui/helpers.dart';
 import '../../ui/screens/round_results_view.dart' show AnswerStatusUi;
@@ -16,6 +22,7 @@ import '../../ui/widgets/neon.dart';
 import '../models.dart';
 import '../online_session.dart';
 import '../room_controller.dart';
+import '../transport.dart';
 import 'online_gate.dart';
 
 AnswerStatus statusOf(String s) => switch (s) {
@@ -33,9 +40,20 @@ Color teamColor(int? team) => switch (team) {
 };
 
 class OnlineRoomScreen extends StatefulWidget {
-  const OnlineRoomScreen({super.key, required this.bundle});
+  const OnlineRoomScreen({
+    super.key,
+    required this.bundle,
+    this.transport,
+    this.nearbyHost,
+  });
 
   final RoomBundle bundle;
+
+  /// Nearby games pass their LAN transport; online rooms use the server.
+  final RoomTransport? transport;
+
+  /// Set when this phone hosts the nearby game: stopped on leave.
+  final LanHost? nearbyHost;
 
   @override
   State<OnlineRoomScreen> createState() => _OnlineRoomScreenState();
@@ -43,7 +61,8 @@ class OnlineRoomScreen extends StatefulWidget {
 
 class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
   late final RoomController room = RoomController(
-    context.read<OnlineSession>(),
+    widget.transport ??
+        OnlineTransport(context.read<OnlineSession>(), widget.bundle.room.code),
     widget.bundle,
   );
   late final SettingsController settings = context.read<SettingsController>();
@@ -69,6 +88,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
     _notices?.cancel();
     _toastTimer?.cancel();
     room.dispose();
+    widget.nearbyHost?.stop();
     for (final c in _fields.values) {
       c.dispose();
     }
@@ -113,8 +133,36 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
               : l.saidStop(room.state.player(by)?.name ?? '?'),
         );
       }
+      if (phase == OnlinePhase.finished) _record();
       _lastPhase = phase;
     }
+  }
+
+  bool _recorded = false;
+
+  /// Online and nearby games count in the profile (stats, missions).
+  void _record() {
+    if (_recorded) return;
+    _recorded = true;
+    final ranking = room.state.ranking ?? const [];
+    final me = ranking.where((r) => r.userId == room.myId).firstOrNull;
+    if (me == null) return;
+    final stats = room.myStats;
+    context.read<ProfileController>().record(
+      GameSummary(
+        mode: room.transport.isOnline ? GameMode.online : GameMode.nearby,
+        score: room.state.player(room.myId)?.score ?? me.score,
+        rank: me.rank,
+        playerCount: ranking.length,
+        rounds: room.state.currentRound,
+        validWords: stats.valid,
+        uniqueWords: stats.unique,
+        perfectRounds: stats.perfect,
+        stopsFirst: stats.stops,
+        survivedRounds: 0,
+        fullAlphabet: room.state.fullAlphabet,
+      ),
+    );
   }
 
   void _onNotice((String, Map<String, dynamic>) n) {
@@ -502,7 +550,7 @@ Future<void> showChatSheet(BuildContext context, RoomController room) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: AppColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -625,7 +673,11 @@ class _Lobby extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final s = room.state;
-    final players = s.activePlayers;
+    final nearby = !room.transport.isOnline;
+    final players = [
+      ...s.activePlayers.where((p) => p.id == room.myId),
+      ...s.activePlayers.where((p) => p.id != room.myId),
+    ];
     return Column(
       children: [
         Padding(
@@ -633,13 +685,19 @@ class _Lobby extends StatelessWidget {
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(Icons.arrow_back_rounded),
                 onPressed: onLeave,
               ),
               Expanded(
                 child: Text(
-                  s.isPublic ? l.playStrangers : l.onlineGame,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  nearby
+                      ? l.duelRoom
+                      : s.isPublic
+                      ? l.playStrangers
+                      : l.onlineGame,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontSize: 24),
                 ),
               ),
               _ChatButton(room: room),
@@ -648,68 +706,109 @@ class _Lobby extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             children: [
-              if (!s.isPublic)
+              if (nearby)
+                FutureBuilder<List<String>>(
+                  future: localAddresses(),
+                  builder: (context, snap) =>
+                      room.isHost && (snap.data?.isNotEmpty ?? false)
+                      ? GlassCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon3D('mobile_phone', size: 32),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(l.yourAddress(snap.data!.first)),
+                              ),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                )
+              else if (!s.isPublic)
                 GlassCard(
-                  glow: AppColors.violet,
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: s.code));
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(l.codeCopied)));
                   },
-                  child: Column(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Row(
                     children: [
                       Text(
-                        l.roomCode.toUpperCase(),
+                        l.roomCode,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const Spacer(),
+                      Text(
+                        s.code,
                         style: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 4,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GradientText(
-                            s.code,
-                            style: const TextStyle(
-                              fontSize: 42,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 6,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.copy_rounded,
-                            color: AppColors.textMuted,
-                          ),
-                        ],
-                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.copy_rounded),
                     ],
                   ),
                 )
               else
                 GlassCard(
-                  glow: AppColors.cyan,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       const SizedBox(
-                        width: 22,
-                        height: 22,
+                        width: 20,
+                        height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 12),
                       Expanded(child: Text(l.publicAutostart)),
                     ],
                   ),
                 ),
-              const SizedBox(height: 10),
+              RadarRoom(
+                height: 400,
+                center: l.vs,
+                scanning: players.length < 2,
+                players: [
+                  for (final p in players)
+                    RadarPlayer(
+                      key: '${p.id}',
+                      avatar: p.avatar,
+                      name: p.id == room.myId ? l.you : p.name,
+                      badge: p.id == s.hostId
+                          ? '👑 ${l.host}'
+                          : '${flagOf(p.country)} ${l.levelShort(p.level)}',
+                      frame: s.isTeams && p.team != null
+                          ? teamColor(p.team)
+                          : p.id == room.myId
+                          ? AppColors.amber
+                          : Colors.white,
+                    ),
+                ],
+              ),
               Wrap(
+                alignment: WrapAlignment.center,
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  Pill(
+                    l.playersCount(players.length, s.maxPlayers),
+                    color: Colors.white,
+                  ),
                   Pill(
                     l.categoriesCount(s.categories.length),
                     color: AppColors.cyan,
@@ -719,60 +818,23 @@ class _Lobby extends StatelessWidget {
                     s.fullAlphabet
                         ? l.fullAlphabet
                         : '${s.totalRounds} × ${l.roundsLabel}',
-                    color: s.fullAlphabet ? AppColors.amber : AppColors.violet,
+                    color: AppColors.pink,
                   ),
-                  if (s.isTeams) Pill(l.teamMode, color: AppColors.pink),
+                  if (s.isTeams) Pill(l.teamMode, color: AppColors.green),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
                 s.categories.map((c) => c.name).join(' · '),
+                textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              SectionTitle(
-                l.playersCount(players.length, s.maxPlayers),
-                trailing: s.isPublic
-                    ? null
-                    : TextButton.icon(
-                        icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: Text(l.invite),
-                        onPressed: () => _inviteSheet(context, room),
-                      ),
-              ),
-              for (final p in players)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: GlassCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        AvatarBubble(
-                          p.avatar,
-                          size: 40,
-                          ring: p.id == room.myId
-                              ? AppColors.cyan
-                              : AppColors.outline,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            '${p.name}  ${flagOf(p.country)}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: p.id == room.myId ? AppColors.cyan : null,
-                            ),
-                          ),
-                        ),
-                        Pill(l.levelShort(p.level), color: AppColors.amber),
-                        if (p.id == s.hostId) ...[
-                          const SizedBox(width: 6),
-                          Pill('👑 ${l.host}', color: AppColors.violet),
-                        ],
-                      ],
-                    ),
+              if (room.transport.isOnline && !s.isPublic)
+                Center(
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    label: Text(l.invite),
+                    onPressed: () => _inviteSheet(context, room),
                   ),
                 ),
             ],
@@ -794,7 +856,10 @@ class _Lobby extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Text(
                       l.waitingHost,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
           ),
@@ -813,7 +878,7 @@ Future<void> _inviteSheet(BuildContext context, RoomController room) async {
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: AppColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -1391,7 +1456,9 @@ class _Final extends StatelessWidget {
               label: l.backHome,
               icon: Icons.home_rounded,
               onPressed: () {
-                context.read<OnlineSession>().refreshMe();
+                if (room.transport.isOnline) {
+                  context.read<OnlineSession>().refreshMe();
+                }
                 onLeave();
               },
             ),

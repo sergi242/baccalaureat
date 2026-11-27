@@ -209,3 +209,17 @@ class ChatMessage {
   final String body;
   final int at;
 }
+
+/// A room snapshot and its latest chat messages.
+class RoomBundle {
+  RoomBundle(this.room, this.messages);
+  final RoomState room;
+  final List<ChatMessage> messages;
+
+  factory RoomBundle.fromJson(dynamic j) => RoomBundle(
+    RoomState.fromJson(j['room'] as Map<String, dynamic>),
+    ((j['messages'] as List?) ?? [])
+        .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
+        .toList(),
+  );
+}

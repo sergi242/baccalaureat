@@ -8,13 +8,17 @@ import '../../ui/helpers.dart';
 import '../../ui/screens/settings_tab.dart' show addCategoryDialog;
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/neon.dart';
+import '../../nearby/ui/duel_room_screen.dart' show hostNearbyRoom;
 import 'online_gate.dart';
 
 /// Private online game setup.
 class CreateRoomScreen extends StatefulWidget {
-  const CreateRoomScreen({super.key, this.teams = false});
+  const CreateRoomScreen({super.key, this.teams = false, this.nearby = false});
 
   final bool teams;
+
+  /// Hosts on this phone for people around instead of the server.
+  final bool nearby;
 
   @override
   State<CreateRoomScreen> createState() => _CreateRoomScreenState();
@@ -58,7 +62,11 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       s.rounds = _rounds;
     });
     final navigator = Navigator.of(context);
-    await openRoom(context, (s) => s.createRoom(body));
+    if (widget.nearby) {
+      await hostNearbyRoom(context, body);
+    } else {
+      await openRoom(context, (s) => s.createRoom(body));
+    }
     if (mounted) navigator.pop();
   }
 
@@ -67,7 +75,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
     final l = context.l10n;
     final settings = context.watch<SettingsController>();
     return Scaffold(
-      appBar: AppBar(title: Text(l.createRoom)),
+      appBar: AppBar(title: Text(widget.nearby ? l.hostRoom : l.createRoom)),
       body: FutureBuilder<Dictionary>(
         future: _dictionary,
         builder: (context, snap) {
@@ -199,7 +207,9 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
                   child: NeonButton(
                     label: l.create,
                     icon: Icons.add_rounded,
-                    gradient: AppColors.coolGradient,
+                    gradient: widget.nearby
+                        ? AppColors.greenGradient
+                        : AppColors.coolGradient,
                     onPressed: count >= 3 ? () => _create(all) : null,
                   ),
                 ),

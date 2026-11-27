@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/game_controller.dart';
 import '../models/game_mode.dart';
+import '../ui/widgets/avatars.dart';
 
 class GameRecord {
   GameRecord({
@@ -57,6 +58,41 @@ enum Trophy {
   final String icon;
 }
 
+/// Daily mission kinds. Labels live in the localizations.
+enum MissionKind {
+  play,
+  win,
+  validWords,
+  uniqueWords,
+  perfectRound,
+  stopFirst,
+  multiplayer,
+  survivalRounds,
+  fullAlphabet,
+}
+
+class Mission {
+  const Mission(this.kind, this.target, this.xp, this.icon);
+  final MissionKind kind;
+  final int target;
+  final int xp;
+
+  /// 3D icon name (assets/icons).
+  final String icon;
+}
+
+const _missionPool = [
+  Mission(MissionKind.play, 3, 40, 'video_game'),
+  Mission(MissionKind.win, 1, 50, 'trophy'),
+  Mission(MissionKind.validWords, 20, 40, 'books'),
+  Mission(MissionKind.uniqueWords, 10, 60, 'gem_stone'),
+  Mission(MissionKind.perfectRound, 1, 80, 'glowing_star'),
+  Mission(MissionKind.stopFirst, 2, 40, 'raised_hand'),
+  Mission(MissionKind.multiplayer, 1, 60, 'handshake'),
+  Mission(MissionKind.survivalRounds, 3, 50, 'shield'),
+  Mission(MissionKind.fullAlphabet, 1, 150, 'rocket'),
+];
+
 class ProfileController extends ChangeNotifier {
   ProfileController(this._prefs) {
     final raw = _prefs.getString(_key);
@@ -71,7 +107,7 @@ class ProfileController extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   String pseudo = '';
-  String avatar = '🦊';
+  String avatar = '👦';
   int xp = 0;
   int gamesPlayed = 0;
   int wins = 0;
@@ -84,10 +120,73 @@ class ProfileController extends ChangeNotifier {
   List<GameRecord> history = [];
   Set<Trophy> trophies = {};
 
-  static const avatars = [
-    '🦊', '🐼', '🐯', '🦁', '🐸', '🐙', '🦄', '🐲', //
-    '🐺', '🦉', '🐵', '🐧', '🦈', '🐝', '👽', '🤠',
-  ];
+  String _missionDay = '';
+  Map<String, int> _missionProgress = {};
+  Set<String> _missionClaimed = {};
+
+  /// Today's 3 missions, the same for every player on a given day.
+  List<Mission> missions([DateTime? day]) {
+    final d = day ?? DateTime.now();
+    final pool = [..._missionPool]
+      ..shuffle(Random(d.year * 10000 + d.month * 100 + d.day));
+    return pool.take(3).toList();
+  }
+
+  void _rollMissionDay([DateTime? now]) {
+    final key = dayKey(now ?? DateTime.now());
+    if (key != _missionDay) {
+      _missionDay = key;
+      _missionProgress = {};
+      _missionClaimed = {};
+    }
+  }
+
+  int missionProgress(MissionKind k) {
+    _rollMissionDay();
+    return _missionProgress[k.name] ?? 0;
+  }
+
+  bool missionClaimed(MissionKind k) {
+    _rollMissionDay();
+    return _missionClaimed.contains(k.name);
+  }
+
+  bool missionDone(Mission m) => missionProgress(m.kind) >= m.target;
+
+  /// Missions done but not claimed yet (badge on the home screen).
+  int get missionsToClaim =>
+      missions().where((m) => missionDone(m) && !missionClaimed(m.kind)).length;
+
+  /// Gives the mission reward. Returns the xp gained (0 if not possible).
+  int claimMission(Mission m) {
+    if (!missionDone(m) || missionClaimed(m.kind)) return 0;
+    _missionClaimed.add(m.kind.name);
+    xp += m.xp;
+    if (level >= 5) trophies.add(Trophy.level5);
+    _save();
+    return m.xp;
+  }
+
+  void _countMissions(GameSummary s) {
+    void add(MissionKind k, int n) {
+      if (n > 0) _missionProgress[k.name] = (_missionProgress[k.name] ?? 0) + n;
+    }
+
+    add(MissionKind.play, 1);
+    add(MissionKind.win, s.won ? 1 : 0);
+    add(MissionKind.validWords, s.validWords);
+    add(MissionKind.uniqueWords, s.uniqueWords);
+    add(MissionKind.perfectRound, s.perfectRounds);
+    add(MissionKind.stopFirst, s.stopsFirst);
+    add(
+      MissionKind.multiplayer,
+      s.mode == GameMode.online || s.mode == GameMode.nearby ? 1 : 0,
+    );
+    add(MissionKind.survivalRounds, s.survivedRounds);
+    add(MissionKind.fullAlphabet, s.fullAlphabet ? 1 : 0);
+  }
+
+  static const avatars = avatarChoices;
 
   bool get hasPseudo => pseudo.trim().isNotEmpty;
 
@@ -135,6 +234,12 @@ class ProfileController extends ChangeNotifier {
         .map((e) => Trophy.values.asNameMap()[e])
         .whereType<Trophy>()
         .toSet();
+    _missionDay = j['missionDay'] as String? ?? '';
+    _missionProgress =
+        (j['missionProgress'] as Map?)?.cast<String, int>() ?? {};
+    _missionClaimed = ((j['missionClaimed'] as List?) ?? [])
+        .cast<String>()
+        .toSet();
   }
 
   void _save() {
@@ -154,6 +259,9 @@ class ProfileController extends ChangeNotifier {
         'dailyScores': dailyScores,
         'history': history.map((e) => e.toJson()).toList(),
         'trophies': trophies.map((e) => e.name).toList(),
+        'missionDay': _missionDay,
+        'missionProgress': _missionProgress,
+        'missionClaimed': _missionClaimed.toList(),
       }),
     );
     notifyListeners();
@@ -172,6 +280,8 @@ class ProfileController extends ChangeNotifier {
   /// Records a finished game. Returns xp gained and new trophies.
   (int, List<Trophy>) record(GameSummary s, {DateTime? now}) {
     final date = now ?? DateTime.now();
+    _rollMissionDay(date);
+    _countMissions(s);
     final before = {...trophies};
     final gained = xpFor(s);
     xp += gained;

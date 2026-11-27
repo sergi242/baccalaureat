@@ -33,7 +33,7 @@ l'adresse de l'ordinateur vue depuis l'émulateur Android), ou au build :
 ## Tests
 
 ```bash
-php artisan test        # 18 tests (SQLite en mémoire)
+php artisan test        # 20 tests (SQLite en mémoire)
 ```
 
 ## API (préfixe `/api`, jeton Bearer Sanctum)
@@ -57,7 +57,10 @@ php artisan test        # 18 tests (SQLite en mémoire)
 | POST | `rooms/{code}/invite` | Inviter un ami (socket + push) |
 | POST | `answers/{id}/contest`, `vote` | Contester sa réponse / voter (majorité des autres joueurs) |
 | GET/POST/DELETE | `friends…` | Amis par code, demandes, historique des confrontations |
-| GET | `leaderboard?scope=global\|country\|friends&period=season\|all` | Classements (saison = mois) |
+| GET | `leaderboard?scope=global\|country\|friends\|countries&period=season\|all` | Classements (saison = mois) ; `countries` classe les pays |
+| GET | `daily` | Défi du jour : lettre, catégories, ma tentative |
+| POST | `daily/start`, `daily/submit` | Un essai par jour, chrono tenu par le serveur |
+| GET | `daily/leaderboard?scope=global\|country\|countries` | Classement du défi du jour |
 
 ## Temps réel
 

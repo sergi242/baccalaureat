@@ -678,6 +678,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submittedWaiting => 'Answers sent. Waiting for the others…';
 
   @override
+  String get modeOnline => 'Online';
+
+  @override
+  String get modeOnlineDesc => 'Game against real players';
+
+  @override
+  String get modeNearby => 'Nearby';
+
+  @override
+  String get modeNearbyDesc => 'Game with people around you';
+
+  @override
+  String get duelRoom => 'Duel Room';
+
+  @override
+  String get duelRoomDesc => 'Play with people around you, no internet needed';
+
+  @override
+  String get nearbySearching => 'Looking for players around you…';
+
+  @override
+  String get nearbyHint =>
+      'Join the same Wi-Fi, or connect to one phone\'s hotspot. No internet needed.';
+
+  @override
+  String get hostRoom => 'Host a room here';
+
+  @override
+  String get joinByIp => 'Join by address';
+
+  @override
+  String get ipHint => 'Address (e.g. 192.168.1.20)';
+
+  @override
+  String yourAddress(String ip) {
+    return 'This room\'s address: $ip';
+  }
+
+  @override
+  String get nearbyUnsupported => 'Nearby play is not available here.';
+
+  @override
+  String get tapToJoin => 'Tap a room to join it';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get vs => 'Vs.';
+
+  @override
+  String get challenges => 'Challenges';
+
+  @override
+  String get dailyMissions => 'Today\'s missions';
+
+  @override
+  String missionPlay(int count) {
+    return 'Play $count games';
+  }
+
+  @override
+  String missionWin(int count) {
+    return 'Win $count game';
+  }
+
+  @override
+  String missionValid(int count) {
+    return 'Find $count valid words';
+  }
+
+  @override
+  String missionUnique(int count) {
+    return 'Find $count unique words';
+  }
+
+  @override
+  String get missionPerfect => 'Play a perfect round';
+
+  @override
+  String missionStop(int count) {
+    return 'Call STOP first $count times';
+  }
+
+  @override
+  String get missionMulti => 'Play an online or nearby game';
+
+  @override
+  String missionSurvival(int count) {
+    return 'Survive $count rounds in Survival';
+  }
+
+  @override
+  String get missionFull => 'Finish a full A → Z game';
+
+  @override
+  String get claim => 'Claim';
+
+  @override
+  String get claimed => 'Claimed';
+
+  @override
+  String get onlineDaily => 'Ranked daily challenge';
+
+  @override
+  String get onlineDailyDesc =>
+      'Same letter for players worldwide. One try, ranking by country.';
+
+  @override
+  String dailyPlayers(int count) {
+    return '$count players today';
+  }
+
+  @override
+  String get playNow => 'Play now';
+
+  @override
+  String yourScore(int score) {
+    return 'Your score: $score pts';
+  }
+
+  @override
+  String get dailyRules => '10 pts per right answer + 1 pt per second left';
+
+  @override
+  String get lbCountries => 'Countries';
+
+  @override
+  String get lbToday => 'Daily challenge';
+
+  @override
+  String playersN(int count) {
+    return '$count players';
+  }
+
+  @override
+  String get seeRanking => 'See the ranking';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get localGame => 'Local game';
+
+  @override
+  String get soloDaily => 'Solo daily challenge';
+
+  @override
   String get dailyAlreadyPlayed =>
       'Already played today. Replay to beat your score.';
 }

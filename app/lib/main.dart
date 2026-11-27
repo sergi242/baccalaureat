@@ -11,6 +11,7 @@ import 'state/settings_controller.dart';
 import 'ui/screens/home_shell.dart';
 import 'ui/screens/onboarding_screen.dart';
 import 'ui/theme/app_theme.dart';
+import 'ui/widgets/neon.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -63,8 +64,12 @@ class _PetitBacAppState extends State<PetitBacApp> {
             AppLocalizations.delegate,
             ...GlobalMaterialLocalizations.delegates,
           ],
-          builder: (context, child) =>
+          builder: (context, child) => Stack(
+            children: [
+              const Positioned.fill(child: AppBackground()),
               InvitationListener(navigatorKey: navigatorKey, child: child!),
+            ],
+          ),
           home: Selector<ProfileController, bool>(
             selector: (_, p) => p.hasPseudo,
             builder: (_, hasPseudo, _) =>

@@ -1314,6 +1314,258 @@ abstract class AppLocalizations {
   /// **'Réponses envoyées. En attente des autres…'**
   String get submittedWaiting;
 
+  /// No description provided for @modeOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get modeOnline;
+
+  /// No description provided for @modeOnlineDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie contre de vrais joueurs'**
+  String get modeOnlineDesc;
+
+  /// No description provided for @modeNearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'À proximité'**
+  String get modeNearby;
+
+  /// No description provided for @modeNearbyDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie avec les gens autour de toi'**
+  String get modeNearbyDesc;
+
+  /// No description provided for @duelRoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Duel Room'**
+  String get duelRoom;
+
+  /// No description provided for @duelRoomDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue avec les gens autour de toi, sans internet'**
+  String get duelRoomDesc;
+
+  /// No description provided for @nearbySearching.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de joueurs autour de toi…'**
+  String get nearbySearching;
+
+  /// No description provided for @nearbyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soyez sur le même Wi-Fi, ou connectez-vous au partage de connexion d\'un des téléphones. Pas besoin d\'internet.'**
+  String get nearbyHint;
+
+  /// No description provided for @hostRoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un salon ici'**
+  String get hostRoom;
+
+  /// No description provided for @joinByIp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre par adresse'**
+  String get joinByIp;
+
+  /// No description provided for @ipHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse (ex : 192.168.1.20)'**
+  String get ipHint;
+
+  /// No description provided for @yourAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de ce salon : {ip}'**
+  String yourAddress(String ip);
+
+  /// No description provided for @nearbyUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le jeu à proximité n\'est pas disponible ici.'**
+  String get nearbyUnsupported;
+
+  /// No description provided for @tapToJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche un salon pour le rejoindre'**
+  String get tapToJoin;
+
+  /// No description provided for @you.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toi'**
+  String get you;
+
+  /// No description provided for @vs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vs.'**
+  String get vs;
+
+  /// No description provided for @challenges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défis'**
+  String get challenges;
+
+  /// No description provided for @dailyMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions du jour'**
+  String get dailyMissions;
+
+  /// No description provided for @missionPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue {count} parties'**
+  String missionPlay(int count);
+
+  /// No description provided for @missionWin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remporte {count} victoire'**
+  String missionWin(int count);
+
+  /// No description provided for @missionValid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouve {count} mots valides'**
+  String missionValid(int count);
+
+  /// No description provided for @missionUnique.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouve {count} mots uniques'**
+  String missionUnique(int count);
+
+  /// No description provided for @missionPerfect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fais une manche parfaite'**
+  String get missionPerfect;
+
+  /// No description provided for @missionStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis STOP en premier {count} fois'**
+  String missionStop(int count);
+
+  /// No description provided for @missionMulti.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue une partie en ligne ou à proximité'**
+  String get missionMulti;
+
+  /// No description provided for @missionSurvival.
+  ///
+  /// In fr, this message translates to:
+  /// **'Survis à {count} manches en Survie'**
+  String missionSurvival(int count);
+
+  /// No description provided for @missionFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Termine une partie complète A → Z'**
+  String get missionFull;
+
+  /// No description provided for @claim.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupérer'**
+  String get claim;
+
+  /// No description provided for @claimed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupéré'**
+  String get claimed;
+
+  /// No description provided for @onlineDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi du jour classé'**
+  String get onlineDaily;
+
+  /// No description provided for @onlineDailyDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même lettre pour tous les joueurs du monde. Un seul essai, classement par pays.'**
+  String get onlineDailyDesc;
+
+  /// No description provided for @dailyPlayers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} joueurs aujourd\'hui'**
+  String dailyPlayers(int count);
+
+  /// No description provided for @playNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer maintenant'**
+  String get playNow;
+
+  /// No description provided for @yourScore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton score : {score} pts'**
+  String yourScore(int score);
+
+  /// No description provided for @dailyRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'10 pts par bonne réponse + 1 pt par seconde restante'**
+  String get dailyRules;
+
+  /// No description provided for @lbCountries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays'**
+  String get lbCountries;
+
+  /// No description provided for @lbToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi du jour'**
+  String get lbToday;
+
+  /// No description provided for @playersN.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} joueurs'**
+  String playersN(int count);
+
+  /// No description provided for @seeRanking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le classement'**
+  String get seeRanking;
+
+  /// No description provided for @send.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get send;
+
+  /// No description provided for @localGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie locale'**
+  String get localGame;
+
+  /// No description provided for @soloDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi du jour en solo'**
+  String get soloDaily;
+
   /// No description provided for @dailyAlreadyPlayed.
   ///
   /// In fr, this message translates to:

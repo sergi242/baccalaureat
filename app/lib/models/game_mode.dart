@@ -13,6 +13,12 @@ enum GameMode {
 
   /// One round per day, same letter and categories for everyone.
   daily,
+
+  /// Online room (server referee).
+  online,
+
+  /// Nearby room on the local network.
+  nearby,
 }
 
 enum BotDifficulty { easy, medium, hard }

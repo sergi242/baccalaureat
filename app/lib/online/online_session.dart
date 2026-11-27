@@ -25,19 +25,6 @@ class Invitation {
   final String code;
 }
 
-class RoomBundle {
-  RoomBundle(this.room, this.messages);
-  final RoomState room;
-  final List<ChatMessage> messages;
-
-  factory RoomBundle.fromJson(dynamic j) => RoomBundle(
-    RoomState.fromJson(j['room'] as Map<String, dynamic>),
-    ((j['messages'] as List?) ?? [])
-        .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
-        .toList(),
-  );
-}
-
 /// App-wide online state: guest account, realtime socket, invitations.
 class OnlineSession extends ChangeNotifier {
   OnlineSession(
