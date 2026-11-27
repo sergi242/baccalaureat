@@ -23,7 +23,6 @@ import '../models.dart';
 import '../online_session.dart';
 import '../room_controller.dart';
 import '../transport.dart';
-import 'online_gate.dart';
 
 AnswerStatus statusOf(String s) => switch (s) {
   'unique' => AnswerStatus.unique,
@@ -604,7 +603,7 @@ Future<void> showChatSheet(BuildContext context, RoomController room) {
                                 children: [
                                   if (!mine)
                                     Text(
-                                      '${p?.avatar ?? ''} ${p?.name ?? '?'}',
+                                      p?.name ?? '?',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800,
@@ -720,7 +719,7 @@ class _Lobby extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon3D('mobile_phone', size: 32),
+                              const Icon3D('phone', size: 32),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(l.yourAddress(snap.data!.first)),
@@ -789,9 +788,8 @@ class _Lobby extends StatelessWidget {
                       key: '${p.id}',
                       avatar: p.avatar,
                       name: p.id == room.myId ? l.you : p.name,
-                      badge: p.id == s.hostId
-                          ? '👑 ${l.host}'
-                          : '${flagOf(p.country)} ${l.levelShort(p.level)}',
+                      badge: p.id == s.hostId ? l.host : l.levelShort(p.level),
+                      country: p.country,
                       frame: s.isTeams && p.team != null
                           ? teamColor(p.team)
                           : p.id == room.myId
@@ -892,10 +890,7 @@ Future<void> _inviteSheet(BuildContext context, RoomController room) async {
                 children: [
                   for (final f in friends)
                     ListTile(
-                      leading: Text(
-                        f['avatar'] as String,
-                        style: const TextStyle(fontSize: 28),
-                      ),
+                      leading: AvatarBubble(f['avatar'] as String, size: 40),
                       title: Text(f['name'] as String),
                       trailing: FilledButton(
                         onPressed: () async {
@@ -1197,7 +1192,7 @@ class _CategoryCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(p.avatar, style: const TextStyle(fontSize: 16)),
+                          AvatarBubble(p.avatar, size: 24),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1347,12 +1342,7 @@ class _Final extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 28, 16, 16),
             children: [
-              Center(
-                child: Text(
-                  won ? '🏆' : '🎉',
-                  style: const TextStyle(fontSize: 80),
-                ),
-              ),
+              Center(child: Icon3D(won ? 'trophy' : 'star', size: 96)),
               Center(
                 child: GradientText(
                   won ? l.victory : l.gameOver,
@@ -1400,21 +1390,9 @@ class _Final extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          SizedBox(
-                            width: 30,
-                            child: Text(
-                              r.rank == 1
-                                  ? '🥇'
-                                  : r.rank == 2
-                                  ? '🥈'
-                                  : r.rank == 3
-                                  ? '🥉'
-                                  : '${r.rank}',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: Medal(r.rank, size: 30),
                           ),
                           AvatarBubble(
                             p.avatar,
@@ -1425,8 +1403,9 @@ class _Final extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: Text(
-                              '${p.name}  ${flagOf(p.country)}',
+                            child: NameWithFlag(
+                              p.name,
+                              p.country,
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 color: p.id == room.myId

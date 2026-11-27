@@ -5,7 +5,7 @@ class OnlineUser {
   OnlineUser.fromJson(Map<String, dynamic> j)
     : id = j['id'] as int,
       name = j['name'] as String,
-      avatar = j['avatar'] as String? ?? '🙂',
+      avatar = j['avatar'] as String? ?? 'p01',
       country = j['country'] as String?,
       level = j['level'] as int? ?? 1;
 

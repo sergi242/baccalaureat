@@ -1,0 +1,6 @@
+Avatars generated with DiceBear (https://www.dicebear.com), MIT licence.
+
+- p01..p24: "Avataaars" by Pablo Stanley (https://avataaars.com),
+  free for personal and commercial use.
+- bot1..bot8: "Bottts" by Pablo Stanley (https://bottts.com),
+  free for personal and commercial use.

@@ -7,6 +7,7 @@ import '../../online/ui/online_gate.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 
 class RankingTab extends StatelessWidget {
@@ -24,13 +25,15 @@ class RankingTab extends StatelessWidget {
         SectionTitle(l.personalRecords),
         Row(
           children: [
-            Expanded(child: _Record('🏅', l.statBest, l.points(p.bestScore))),
-            const SizedBox(width: 10),
             Expanded(
-              child: _Record('🛡️', l.statSurvival, '${p.bestSurvival}'),
+              child: _Record('ribbon_star', l.statBest, l.points(p.bestScore)),
             ),
             const SizedBox(width: 10),
-            Expanded(child: _Record('🏆', l.statWins, '${p.wins}')),
+            Expanded(
+              child: _Record('shield', l.statSurvival, '${p.bestSurvival}'),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: _Record('trophy', l.statWins, '${p.wins}')),
           ],
         ),
         const SizedBox(height: 14),
@@ -145,7 +148,7 @@ class _Record extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 26)),
+          Icon3D(icon, size: 34),
           const SizedBox(height: 6),
           Text(
             value,

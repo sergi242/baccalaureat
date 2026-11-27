@@ -104,20 +104,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 scopeChip(
                   'country',
                   l.lbCountry,
-                  Text(flagOf(session.me?.country)),
+                  FlagIcon(session.me?.country, size: 20),
                 ),
                 const SizedBox(width: 8),
                 scopeChip(
                   'countries',
                   l.lbCountries,
-                  const Icon3D('sports_medal', size: 22),
+                  const Icon3D('ribbon_star', size: 22),
                 ),
                 const SizedBox(width: 8),
                 if (_period != 'daily')
                   scopeChip(
                     'friends',
                     l.friends,
-                    const Icon3D('people_hugging', size: 22),
+                    const Icon3D('team', size: 22),
                   ),
               ],
             ),
@@ -151,9 +151,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         ? ListView(
                             children: [
                               const SizedBox(height: 40),
-                              const Center(
-                                child: Icon3D('hourglass_not_done', size: 72),
-                              ),
+                              const Center(child: Icon3D('clock', size: 72)),
                               Padding(
                                 padding: const EdgeInsets.all(24),
                                 child: Text(
@@ -197,12 +195,10 @@ String _title(Map<String, dynamic> e, bool countries) =>
 String _subtitle(BuildContext context, Map<String, dynamic> e, bool countries) {
   final l = context.l10n;
   if (countries) return l.playersN(e['players'] as int);
-  final u = e['user'] as Map;
   if (e['games'] != null) {
-    return '${flagOf(u['country'] as String?)} '
-        '${l.winsGames(e['wins'] as int, e['games'] as int)}';
+    return l.winsGames(e['wins'] as int, e['games'] as int);
   }
-  return flagOf(u['country'] as String?);
+  return '';
 }
 
 class _Podium extends StatelessWidget {
@@ -229,10 +225,7 @@ class _Podium extends StatelessWidget {
               child: Column(
                 children: [
                   if (countries)
-                    Text(
-                      flagOf(e['country'] as String?),
-                      style: TextStyle(fontSize: rank == 1 ? 58 : 46),
-                    )
+                    FlagIcon(e['country'] as String?, size: rank == 1 ? 64 : 50)
                   else
                     AvatarBubble(
                       (e['user'] as Map)['avatar'] as String,
@@ -313,10 +306,7 @@ class _Row extends StatelessWidget {
               ),
             ),
             if (countries)
-              Text(
-                flagOf(entry['country'] as String?),
-                style: const TextStyle(fontSize: 30),
-              )
+              FlagIcon(entry['country'] as String?, size: 36)
             else
               AvatarBubble(
                 (entry['user'] as Map)['avatar'] as String,
@@ -327,8 +317,11 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  NameWithFlag(
                     _title(entry, countries),
+                    countries
+                        ? null
+                        : (entry['user'] as Map)['country'] as String?,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 16,

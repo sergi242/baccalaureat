@@ -116,7 +116,7 @@ class _OnlineDailyScreenState extends State<OnlineDailyScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Center(child: Icon3D(a == null ? 'globe' : 'party_popper', size: 96)),
+        Center(child: Icon3D(a == null ? 'globe' : 'star', size: 96)),
         const SizedBox(height: 8),
         Center(
           child: Container(

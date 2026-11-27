@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -258,7 +259,7 @@ class AvatarBubble extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        padding: EdgeInsets.all(size * 0.08),
+        padding: EdgeInsets.fromLTRB(size * 0.04, size * 0.06, size * 0.04, 0),
         decoration: BoxDecoration(
           color: pastelFor(emoji),
           borderRadius: BorderRadius.circular(size * 0.28),
@@ -271,9 +272,10 @@ class AvatarBubble extends StatelessWidget {
           ],
         ),
         alignment: Alignment.center,
-        child: asset != null
-            ? Image.asset(asset, filterQuality: FilterQuality.medium)
-            : Text(emoji, style: TextStyle(fontSize: size * 0.5)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.2),
+          child: SvgPicture.asset(asset),
+        ),
       ),
     );
   }

@@ -11,7 +11,7 @@
   "navRanking": "Classement",
   "navProfile": "Profil",
   "navSettings": "Réglages",
-  "hello": "Salut {name} 👋",
+  "hello": "Salut {name} !",
   "@hello": {
     "placeholders": {
       "name": {
@@ -334,7 +334,7 @@
   "reject": "Refuser",
   "contestOpen": "Contestation : votez !",
   "contestRejected": "Refusé par les joueurs",
-  "votes": "👍 {yes} · 👎 {no}",
+  "votes": "Pour {yes} · Contre {no}",
   "@votes": {
     "placeholders": {
       "yes": {

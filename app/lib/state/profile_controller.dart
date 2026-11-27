@@ -42,19 +42,21 @@ class GameRecord {
 
 /// Trophy ids. Labels live in the localizations.
 enum Trophy {
-  firstGame('🎮'),
-  firstWin('🏆'),
-  tenWins('👑'),
-  hundredWords('📚'),
-  perfectRound('💎'),
-  speedy('⚡'),
-  survivor5('🛡️'),
-  survivor10('🔥'),
-  royaleWin('🎯'),
-  level5('⭐'),
-  dailyPlayer('📅');
+  firstGame('puzzle'),
+  firstWin('trophy'),
+  tenWins('ribbon'),
+  hundredWords('book'),
+  perfectRound('star'),
+  speedy('clock'),
+  survivor5('shield'),
+  survivor10('shield_check'),
+  royaleWin('community'),
+  level5('gauge'),
+  dailyPlayer('calendar');
 
   const Trophy(this.icon);
+
+  /// Icon name (assets/icons).
   final String icon;
 }
 
@@ -82,15 +84,15 @@ class Mission {
 }
 
 const _missionPool = [
-  Mission(MissionKind.play, 3, 40, 'video_game'),
+  Mission(MissionKind.play, 3, 40, 'grid'),
   Mission(MissionKind.win, 1, 50, 'trophy'),
-  Mission(MissionKind.validWords, 20, 40, 'books'),
-  Mission(MissionKind.uniqueWords, 10, 60, 'gem_stone'),
-  Mission(MissionKind.perfectRound, 1, 80, 'glowing_star'),
-  Mission(MissionKind.stopFirst, 2, 40, 'raised_hand'),
-  Mission(MissionKind.multiplayer, 1, 60, 'handshake'),
+  Mission(MissionKind.validWords, 20, 40, 'book'),
+  Mission(MissionKind.uniqueWords, 10, 60, 'ribbon_star'),
+  Mission(MissionKind.perfectRound, 1, 80, 'star'),
+  Mission(MissionKind.stopFirst, 2, 40, 'clock'),
+  Mission(MissionKind.multiplayer, 1, 60, 'team'),
   Mission(MissionKind.survivalRounds, 3, 50, 'shield'),
-  Mission(MissionKind.fullAlphabet, 1, 150, 'rocket'),
+  Mission(MissionKind.fullAlphabet, 1, 150, 'library'),
 ];
 
 class ProfileController extends ChangeNotifier {
@@ -107,7 +109,7 @@ class ProfileController extends ChangeNotifier {
   final SharedPreferences _prefs;
 
   String pseudo = '';
-  String avatar = '👦';
+  String avatar = 'p01';
   int xp = 0;
   int gamesPlayed = 0;
   int wins = 0;
@@ -186,7 +188,7 @@ class ProfileController extends ChangeNotifier {
     add(MissionKind.fullAlphabet, s.fullAlphabet ? 1 : 0);
   }
 
-  static const avatars = avatarChoices;
+  static final avatars = avatarChoices;
 
   bool get hasPseudo => pseudo.trim().isNotEmpty;
 

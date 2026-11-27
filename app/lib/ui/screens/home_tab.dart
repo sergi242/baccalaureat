@@ -36,7 +36,7 @@ class HomeTab extends StatelessWidget {
           children: [
             Expanded(
               child: _BigTile(
-                icon: 'vs_button',
+                icon: 'phone',
                 title: l.duelRoom,
                 subtitle: l.modeNearbyDesc,
                 gradient: AppColors.greenGradient,
@@ -217,7 +217,7 @@ class _HeroPlay extends StatelessWidget {
               ],
             ),
           ),
-          const Icon3D('rocket', size: 110),
+          const _LetterStack(),
         ],
       ),
     );
@@ -331,7 +331,7 @@ class _ChallengesCard extends StatelessWidget {
             Badge(
               label: Text('$toClaim'),
               backgroundColor: AppColors.red,
-              child: const Icon3D('wrapped_gift', size: 46),
+              child: const Icon3D('gift', size: 46),
             )
           else
             const Icon(Icons.chevron_right_rounded, size: 32),
@@ -390,24 +390,20 @@ class _FriendsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final items = <(String, String, VoidCallback?)>[
+      ('team', l.createRoom, () => _push(context, const CreateRoomScreen())),
+      ('code_entry', l.joinRoom, () => joinWithCodeDialog(context)),
       (
-        'handshake',
-        l.createRoom,
-        () => _push(context, const CreateRoomScreen()),
-      ),
-      ('mobile_phone', l.joinRoom, () => joinWithCodeDialog(context)),
-      (
-        'people_hugging',
+        'team',
         l.teamMode,
         () => _push(context, const CreateRoomScreen(teams: true)),
       ),
-      ('heart_on_fire', l.friends, () => _push(context, const FriendsScreen())),
+      ('heart', l.friends, () => _push(context, const FriendsScreen())),
       (
-        'bar_chart',
+        'chart',
         l.leaderboards,
         () => _push(context, const LeaderboardScreen()),
       ),
-      ('crown', l.tournament, null),
+      ('ribbon', l.tournament, null),
     ];
     return GridView.count(
       crossAxisCount: 3,
@@ -450,6 +446,57 @@ class _FriendsGrid extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Three tilted letter tiles, the game's emblem.
+class _LetterStack extends StatelessWidget {
+  const _LetterStack();
+
+  @override
+  Widget build(BuildContext context) {
+    const tiles = [
+      ('A', Color(0xFF5CE1FF), -0.22, Offset(0, 28)),
+      ('B', Color(0xFFFFD23F), 0.08, Offset(34, 0)),
+      ('C', Color(0xFF7CF08A), 0.28, Offset(64, 34)),
+    ];
+    return SizedBox(
+      width: 116,
+      height: 104,
+      child: Stack(
+        children: [
+          for (final (letter, color, angle, offset) in tiles)
+            Positioned(
+              left: offset.dx,
+              top: offset.dy,
+              child: Transform.rotate(
+                angle: angle,
+                child: Container(
+                  width: 52,
+                  height: 58,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border(bottom: BorderSide(color: color, width: 6)),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x33000000), offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: Text(
+                    letter,
+                    style: TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      color: Color.lerp(color, Colors.black, 0.35),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

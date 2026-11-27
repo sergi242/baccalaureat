@@ -5,6 +5,7 @@ import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_editor.dart';
+import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -194,7 +195,7 @@ class _TrophyTile extends StatelessWidget {
         children: [
           Opacity(
             opacity: unlocked ? 1 : 0.25,
-            child: Text(trophy.icon, style: const TextStyle(fontSize: 30)),
+            child: Icon3D(trophy.icon, size: 38),
           ),
           const SizedBox(height: 6),
           Text(

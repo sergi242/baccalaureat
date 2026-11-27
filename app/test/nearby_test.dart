@@ -30,7 +30,7 @@ void main() {
     final host = LanHost(
       engine,
       name: 'Sam',
-      avatar: '👦',
+      avatar: 'p01',
       extraBeaconTargets: [InternetAddress.loopbackIPv4],
     );
     final discovery = LanDiscovery();
@@ -49,14 +49,14 @@ void main() {
       host: '127.0.0.1',
       port: host.port,
       name: 'Sam',
-      avatar: '👦',
+      avatar: 'p01',
       token: 'host',
     );
     final (gt, gb) = await LanTransport.connect(
       host: '127.0.0.1',
       port: found.port,
       name: 'Léa',
-      avatar: '👧',
+      avatar: 'p02',
       token: 'guest',
     );
     final a = RoomController(ht, hb);
@@ -118,7 +118,7 @@ void main() {
       host: '127.0.0.1',
       port: host.port,
       name: 'X',
-      avatar: '🐼',
+      avatar: 'p03',
       token: 'late',
     ).then((_) => 'joined', onError: (Object e) => '$e');
     expect(late, contains('game_already_started'));
@@ -139,7 +139,7 @@ void main() {
       mode: 'teams',
     );
     for (final (i, n) in ['A', 'B', 'C', 'D'].indexed) {
-      engine.join(n, '🦊', 't$i');
+      engine.join(n, 'p04', 't$i');
     }
     engine.start(1);
     final snap = engine.snapshot();

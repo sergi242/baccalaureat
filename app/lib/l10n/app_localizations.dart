@@ -171,7 +171,7 @@ abstract class AppLocalizations {
   /// No description provided for @hello.
   ///
   /// In fr, this message translates to:
-  /// **'Salut {name} 👋'**
+  /// **'Salut {name} !'**
   String hello(String name);
 
   /// No description provided for @levelShort.
@@ -1155,7 +1155,7 @@ abstract class AppLocalizations {
   /// No description provided for @votes.
   ///
   /// In fr, this message translates to:
-  /// **'👍 {yes} · 👎 {no}'**
+  /// **'Pour {yes} · Contre {no}'**
   String votes(int yes, int no);
 
   /// No description provided for @lbGlobal.

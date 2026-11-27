@@ -80,7 +80,7 @@ class ChallengesTab extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon3D('sports_medal', size: 44),
+              const Icon3D('ribbon_star', size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -101,7 +101,7 @@ class ChallengesTab extends StatelessWidget {
           onTap: () => launchMode(context, GameMode.daily),
           child: Row(
             children: [
-              const Icon3D('spiral_calendar', size: 58),
+              const Icon3D('calendar', size: 58),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -204,9 +204,8 @@ class _MissionCard extends StatelessWidget {
                 style: FilledButton.styleFrom(backgroundColor: AppColors.amber),
                 onPressed: () {
                   final xp = p.claimMission(mission);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('🎉 ${l.xpGained(xp)}')),
-                  );
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l.xpGained(xp))));
                 },
                 child: Text(l.claim),
               )

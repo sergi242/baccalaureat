@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('avatar', 16)->default('🦊');
+            $table->string('avatar', 16)->default('p01');
             $table->string('friend_code', 8)->unique();
             $table->string('country', 2)->nullable()->index();
             $table->string('language', 5)->default('fr');

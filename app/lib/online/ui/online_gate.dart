@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/avatars.dart';
 import '../api.dart';
 import '../models.dart';
 import '../online_session.dart';
@@ -14,14 +15,6 @@ const _countries = [
   'ML', 'CD', 'HT', 'US', 'GB', 'IE', 'ES', 'MX', 'AR', 'CO', 'CL', 'PE',
   'PT', 'BR', 'AO', 'MZ', 'DE', 'IT',
 ];
-
-/// Flag emoji of an ISO country code.
-String flagOf(String? code) {
-  if (code == null || code.length != 2) return '🏳️';
-  return String.fromCharCodes(
-    code.toUpperCase().codeUnits.map((c) => 0x1F1E6 + c - 65),
-  );
-}
 
 String onlineErrorText(AppLocalizations l, Object error) {
   final code = error is ApiException ? error.code : '';
@@ -143,7 +136,8 @@ Future<String?> _pickCountry(BuildContext context) {
               children: [
                 for (final c in _countries)
                   ActionChip(
-                    label: Text('${flagOf(c)}  $c'),
+                    avatar: FlagIcon(c, size: 20),
+                    label: Text(c),
                     onPressed: () => Navigator.pop(ctx, c),
                   ),
               ],

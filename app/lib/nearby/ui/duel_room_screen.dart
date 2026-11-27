@@ -231,7 +231,7 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                   GlassCard(
                     child: Row(
                       children: [
-                        const Icon3D('mobile_phone', size: 40),
+                        const Icon3D('phone', size: 40),
                         const SizedBox(width: 12),
                         Expanded(child: Text(l.nearbyHint)),
                       ],

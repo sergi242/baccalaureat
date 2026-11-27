@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../ui/helpers.dart';
+import '../../ui/widgets/neon.dart';
 import '../online_session.dart';
 import 'online_gate.dart';
 
@@ -38,10 +39,7 @@ class _InvitationListenerState extends State<InvitationListener> {
     showDialog<void>(
       context: navContext,
       builder: (ctx) => AlertDialog(
-        icon: Text(
-          invitation.from.avatar,
-          style: const TextStyle(fontSize: 42),
-        ),
+        icon: AvatarBubble(invitation.from.avatar, size: 64),
         title: Text(l.invitationFrom(invitation.from.name)),
         content: Text(
           invitation.code,

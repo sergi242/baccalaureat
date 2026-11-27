@@ -26,7 +26,7 @@ void main() {
         {
           'id': 1,
           'name': 'Léa',
-          'avatar': '🐼',
+          'avatar': 'p03',
           'country': 'FR',
           'level': 2,
           'team': 1,
@@ -36,7 +36,7 @@ void main() {
         {
           'id': 2,
           'name': 'Tom',
-          'avatar': '🦊',
+          'avatar': 'p04',
           'country': null,
           'level': 1,
           'team': 2,

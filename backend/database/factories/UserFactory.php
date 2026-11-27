@@ -25,7 +25,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->firstName(),
-            'avatar' => '🦊',
+            'avatar' => 'p'.str_pad((string) fake()->numberBetween(1, 24), 2, '0', STR_PAD_LEFT),
             'country' => 'FR',
             'language' => 'fr',
             'email' => null,

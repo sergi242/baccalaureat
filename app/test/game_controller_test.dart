@@ -24,7 +24,7 @@ void main() {
         ),
         dictionary: d,
         humanName: 'Moi',
-        humanAvatar: '🦊',
+        humanAvatar: 'p04',
         random: Random(7),
       );
 

@@ -424,7 +424,7 @@ class _OtherAnswer extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(player.avatar, style: const TextStyle(fontSize: 14)),
+          AvatarBubble(player.avatar, size: 22),
           const SizedBox(width: 6),
           Text(
             result.raw.isEmpty ? '—' : result.raw,

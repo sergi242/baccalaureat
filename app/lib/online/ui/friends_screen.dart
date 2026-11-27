@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/avatars.dart';
 import '../../ui/widgets/neon.dart';
 import '../online_session.dart';
 import 'online_gate.dart';
@@ -209,8 +210,9 @@ class _FriendTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '${f['name']}  ${flagOf(f['country'] as String?)}',
+                  NameWithFlag(
+                    f['name'] as String,
+                    f['country'] as String?,
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   if (subtitle != null)

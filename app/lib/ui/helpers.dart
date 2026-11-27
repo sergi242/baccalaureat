@@ -62,13 +62,13 @@ extension GameModeUi on GameMode {
 
   /// 3D icon (assets/icons).
   String get icon3d => switch (this) {
-    GameMode.classic => 'video_game',
-    GameMode.duel => 'boxing_glove',
-    GameMode.battleRoyale => 'fire',
+    GameMode.classic => 'grid',
+    GameMode.duel => 'people',
+    GameMode.battleRoyale => 'community',
     GameMode.survival => 'shield',
-    GameMode.daily => 'spiral_calendar',
+    GameMode.daily => 'calendar',
     GameMode.online => 'globe',
-    GameMode.nearby => 'vs_button',
+    GameMode.nearby => 'phone',
   };
 
   LinearGradient get gradient => switch (this) {

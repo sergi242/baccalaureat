@@ -27,7 +27,7 @@ est acceptée ; en ligne, elle deviendra un vote des joueurs.
 cd app
 flutter pub get
 flutter run            # téléphone ou émulateur branché
-flutter test           # 28 tests
+flutter test           # 30 tests
 ```
 
 Flutter 3.50+ (Dart 3.14). L'app utilise `package:material_ui`.
@@ -80,8 +80,8 @@ cd app && E2E_API_URL=http://127.0.0.1:8000 flutter test test/e2e
 ## Phase 3 : refonte, Duel Room, défis
 
 **Nouveau design** : fond violet animé à cercles concentriques, cartes
-« verre », gros boutons 3D, police arrondie Fredoka, avatars et icônes 3D
-(personnages, animaux, trophées…). Le réglage système « réduire les
+« verre », gros boutons 3D, police arrondie Fredoka, avatars et icônes en
+SVG (personnages illustrés, robots pour l'IA, icônes couleur, drapeaux ronds). Le réglage système « réduire les
 animations » coupe l'animation du fond.
 
 **Duel Room (à proximité)** : jouer avec les gens autour de soi, sans
@@ -111,9 +111,13 @@ rejoignent.
 joueurs) en plus de « Monde », « Mon pays » et « Amis », par saison, depuis
 toujours, ou pour le défi du jour.
 
-Crédits : police [Fredoka](app/assets/fonts/OFL.txt) (SIL OFL), avatars et
-icônes 3D [Fluent Emoji](app/assets/avatars/LICENSE-fluentui-emoji.txt) de
-Microsoft (MIT).
+Crédits (illustrations SVG, aucun emoji) :
+- police [Fredoka](app/assets/fonts/OFL.txt) (SIL OFL) ;
+- avatars générés avec [DiceBear](app/assets/avatars/LICENSE.txt) :
+  « Avataaars » pour les joueurs, « Bottts » (robots) pour l'IA ;
+- icônes couleur [Fluent UI System Icons](app/assets/icons/LICENSE-fluentui-system-icons.txt)
+  (Microsoft, MIT) ;
+- drapeaux ronds [circle-flags](app/assets/flags/LICENSE-circle-flags.md) (MIT).
 
 ## Nouveautés hors ligne
 

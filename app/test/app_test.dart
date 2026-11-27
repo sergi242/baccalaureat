@@ -30,7 +30,7 @@ void main() {
     await tester.tap(find.text("C'est parti !"));
     await settle(tester);
 
-    expect(find.text('Salut Sam 👋'), findsOneWidget);
+    expect(find.text('Salut Sam !'), findsOneWidget);
     expect(find.text('Duel Room'), findsOneWidget);
     expect(find.text('Défis'), findsWidgets);
 
@@ -51,6 +51,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Quitter'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Salut Sam 👋'), findsOneWidget);
+    expect(find.text('Salut Sam !'), findsOneWidget);
   });
 }

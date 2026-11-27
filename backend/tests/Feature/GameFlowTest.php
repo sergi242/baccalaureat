@@ -67,7 +67,7 @@ class GameFlowTest extends TestCase
 
     public function test_guest_signup_and_profile(): void
     {
-        $res = $this->postJson('/api/auth/guest', ['name' => 'Léa', 'avatar' => '🐼', 'country' => 'fr', 'language' => 'fr'])
+        $res = $this->postJson('/api/auth/guest', ['name' => 'Léa', 'avatar' => 'p03', 'country' => 'fr', 'language' => 'fr'])
             ->assertCreated();
         $token = $res->json('token');
         $this->assertSame('FR', $res->json('user.country'));

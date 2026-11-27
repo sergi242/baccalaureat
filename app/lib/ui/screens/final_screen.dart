@@ -6,6 +6,7 @@ import '../../models/player.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 import 'game_screen.dart';
 
@@ -44,9 +45,9 @@ class FinalScreen extends StatelessWidget {
                       curve: Curves.elasticOut,
                       builder: (context, t, child) =>
                           Transform.scale(scale: t, child: child),
-                      child: Text(
-                        won ? '🏆' : (solo ? '🎯' : '🎉'),
-                        style: const TextStyle(fontSize: 84),
+                      child: Icon3D(
+                        won ? 'trophy' : (solo ? 'ribbon_star' : 'star'),
+                        size: 100,
                       ),
                     ),
                   ),
@@ -103,10 +104,7 @@ class FinalScreen extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  t.icon,
-                                  style: const TextStyle(fontSize: 22),
-                                ),
+                                Icon3D(t.icon, size: 26),
                                 const SizedBox(width: 8),
                                 Text(
                                   t.label(l),

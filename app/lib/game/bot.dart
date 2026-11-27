@@ -64,12 +64,12 @@ class BotBrain {
 }
 
 const botNames = [
-  ('Nova', '🤖'),
-  ('Pixel', '👾'),
-  ('Turbo', '⚡'),
-  ('Luna', '🌙'),
-  ('Blaze', '🔥'),
-  ('Echo', '🎧'),
-  ('Rex', '🦖'),
-  ('Kiwi', '🥝'),
+  ('Nova', 'bot1'),
+  ('Pixel', 'bot2'),
+  ('Turbo', 'bot3'),
+  ('Luna', 'bot4'),
+  ('Blaze', 'bot5'),
+  ('Echo', 'bot6'),
+  ('Rex', 'bot7'),
+  ('Kiwi', 'bot8'),
 ];

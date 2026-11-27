@@ -44,7 +44,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String hello(String name) {
-    return 'Salut $name 👋';
+    return 'Salut $name !';
   }
 
   @override
@@ -586,7 +586,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String votes(int yes, int no) {
-    return '👍 $yes · 👎 $no';
+    return 'Pour $yes · Contre $no';
   }
 
   @override

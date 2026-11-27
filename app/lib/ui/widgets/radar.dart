@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'avatars.dart';
 import 'neon.dart';
 
 class RadarPlayer {
@@ -11,6 +12,7 @@ class RadarPlayer {
     required this.avatar,
     required this.name,
     this.badge,
+    this.country,
     this.frame = Colors.white,
     this.onTap,
     this.dimmed = false,
@@ -22,6 +24,9 @@ class RadarPlayer {
 
   /// Small label under the name ("2/8", "Hôte"...).
   final String? badge;
+
+  /// Country shown as a small flag next to the badge.
+  final String? country;
   final Color frame;
   final VoidCallback? onTap;
   final bool dimmed;
@@ -174,8 +179,20 @@ class _RadarRoomState extends State<RadarRoom>
                             ),
                           ),
                           if (p.badge != null)
-                            Text(
-                              p.badge!,
+                            Text.rich(
+                              TextSpan(
+                                children: [
+                                  if (p.country != null) ...[
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: FlagIcon(p.country, size: 13),
+                                    ),
+                                    const TextSpan(text: ' '),
+                                  ],
+                                  TextSpan(text: p.badge),
+                                ],
+                              ),
+
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
