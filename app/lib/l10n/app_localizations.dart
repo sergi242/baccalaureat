@@ -924,6 +924,396 @@ abstract class AppLocalizations {
   /// **'Défi du jour relevé'**
   String get trophyDailyPlayer;
 
+  /// No description provided for @fullAlphabet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie complète (A → Z)'**
+  String get fullAlphabet;
+
+  /// No description provided for @fullAlphabetDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'26 manches, chaque lettre de l\'alphabet une fois'**
+  String get fullAlphabetDesc;
+
+  /// No description provided for @myCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes catégories'**
+  String get myCategories;
+
+  /// No description provided for @myCategoriesNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elles s\'ajoutent à la grille. Les réponses validées par contestation sont retenues, et les IA s\'en servent ensuite.'**
+  String get myCategoriesNote;
+
+  /// No description provided for @noCustomCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune catégorie perso pour l\'instant.'**
+  String get noCustomCategories;
+
+  /// No description provided for @learnedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} mots appris'**
+  String learnedCount(int count);
+
+  /// No description provided for @delete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get delete;
+
+  /// No description provided for @onlineConnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion au serveur…'**
+  String get onlineConnecting;
+
+  /// No description provided for @onlineError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur injoignable. Vérifie ta connexion ou l\'adresse du serveur dans les Réglages.'**
+  String get onlineError;
+
+  /// No description provided for @retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
+
+  /// No description provided for @chooseCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton pays (pour le classement par pays)'**
+  String get chooseCountry;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get continueLabel;
+
+  /// No description provided for @roomCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 6 caractères'**
+  String get roomCodeHint;
+
+  /// No description provided for @join.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get join;
+
+  /// No description provided for @friends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get friends;
+
+  /// No description provided for @leaderboards.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classements'**
+  String get leaderboards;
+
+  /// No description provided for @teamsToggle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipes (2 contre 2 ou plus)'**
+  String get teamsToggle;
+
+  /// No description provided for @maxPlayers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joueurs max'**
+  String get maxPlayers;
+
+  /// No description provided for @create.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get create;
+
+  /// No description provided for @roomCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de la partie'**
+  String get roomCode;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code copié !'**
+  String get codeCopied;
+
+  /// No description provided for @playersCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count}/{max} joueurs'**
+  String playersCount(int count, int max);
+
+  /// No description provided for @host.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hôte'**
+  String get host;
+
+  /// No description provided for @needTwoPlayers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il faut au moins 2 joueurs'**
+  String get needTwoPlayers;
+
+  /// No description provided for @waitingHost.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de l\'hôte…'**
+  String get waitingHost;
+
+  /// No description provided for @publicAutostart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de joueurs… la partie démarre toute seule.'**
+  String get publicAutostart;
+
+  /// No description provided for @invite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter'**
+  String get invite;
+
+  /// No description provided for @inviteSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée à {name}'**
+  String inviteSent(String name);
+
+  /// No description provided for @invitationFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} t\'invite à jouer'**
+  String invitationFrom(String name);
+
+  /// No description provided for @chat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chat'**
+  String get chat;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris un message…'**
+  String get chatHint;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de messages.'**
+  String get noMessages;
+
+  /// No description provided for @teamN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe {current}'**
+  String teamN(int current);
+
+  /// No description provided for @waitingAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupération des réponses…'**
+  String get waitingAnswers;
+
+  /// No description provided for @accept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get reject;
+
+  /// No description provided for @contestOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contestation : votez !'**
+  String get contestOpen;
+
+  /// No description provided for @contestRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé par les joueurs'**
+  String get contestRejected;
+
+  /// No description provided for @votes.
+  ///
+  /// In fr, this message translates to:
+  /// **'👍 {yes} · 👎 {no}'**
+  String votes(int yes, int no);
+
+  /// No description provided for @lbGlobal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monde'**
+  String get lbGlobal;
+
+  /// No description provided for @lbCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon pays'**
+  String get lbCountry;
+
+  /// No description provided for @lbSeason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saison'**
+  String get lbSeason;
+
+  /// No description provided for @lbAllTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis toujours'**
+  String get lbAllTime;
+
+  /// No description provided for @yourRank.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta place : {rank}'**
+  String yourRank(int rank);
+
+  /// No description provided for @noEntries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne pour l\'instant. Joue une partie en ligne !'**
+  String get noEntries;
+
+  /// No description provided for @winsGames.
+  ///
+  /// In fr, this message translates to:
+  /// **'{wins} V · {count} parties'**
+  String winsGames(int wins, int count);
+
+  /// No description provided for @myFriendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon code ami'**
+  String get myFriendCode;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un ami'**
+  String get addFriend;
+
+  /// No description provided for @friendCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code ami de ton pote'**
+  String get friendCodeHint;
+
+  /// No description provided for @requests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes reçues'**
+  String get requests;
+
+  /// No description provided for @pendingSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get pendingSent;
+
+  /// No description provided for @versus.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} parties ensemble · {wins} V – {losses} D'**
+  String versus(int count, int wins, int losses);
+
+  /// No description provided for @noFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute tes amis avec leur code ami.'**
+  String get noFriends;
+
+  /// No description provided for @friendAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée !'**
+  String get friendAdded;
+
+  /// No description provided for @serverUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur en ligne'**
+  String get serverUrl;
+
+  /// No description provided for @errGameStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'La partie a déjà commencé.'**
+  String get errGameStarted;
+
+  /// No description provided for @errRoomFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce salon est complet.'**
+  String get errRoomFull;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code introuvable.'**
+  String get errNotFound;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oups, une erreur. Réessaie.'**
+  String get errGeneric;
+
+  /// No description provided for @playerJoined.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a rejoint'**
+  String playerJoined(String name);
+
+  /// No description provided for @playerLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est parti'**
+  String playerLeft(String name);
+
+  /// No description provided for @leaveRoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le salon'**
+  String get leaveRoom;
+
+  /// No description provided for @teamWins.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'équipe {current} gagne !'**
+  String teamWins(int current);
+
+  /// No description provided for @onlineGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partie en ligne'**
+  String get onlineGame;
+
+  /// No description provided for @submittedWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses envoyées. En attente des autres…'**
+  String get submittedWaiting;
+
   /// No description provided for @dailyAlreadyPlayed.
   ///
   /// In fr, this message translates to:

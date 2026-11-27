@@ -27,6 +27,7 @@ class GameConfig {
     required this.difficulty,
     required this.letters,
     this.seed,
+    this.fullAlphabet = false,
   });
 
   final GameMode mode;
@@ -44,4 +45,7 @@ class GameConfig {
 
   /// Fixed seed (daily challenge) or null for a random game.
   final int? seed;
+
+  /// "Partie complète": 26 rounds, every letter of the alphabet once.
+  final bool fullAlphabet;
 }

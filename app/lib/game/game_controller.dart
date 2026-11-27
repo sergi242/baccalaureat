@@ -48,6 +48,7 @@ class GameController extends ChangeNotifier {
     required String humanName,
     required String humanAvatar,
     Random? random,
+    this.onLearn,
   }) : random = random ?? Random(config.seed) {
     players = [
       Player(id: Player.humanId, name: humanName, avatar: humanAvatar),
@@ -69,6 +70,10 @@ class GameController extends ChangeNotifier {
 
   final GameConfig config;
   final Dictionary dictionary;
+
+  /// Called with a contested answer that was accepted, so the app can
+  /// remember it for the next games.
+  final void Function(String categoryId, String word)? onLearn;
   final Random random;
 
   late final List<Player> players;
@@ -107,6 +112,7 @@ class GameController extends ChangeNotifier {
 
   /// Letters with words in at least half of the chosen built-in categories.
   List<String> _playableLetters() {
+    if (config.fullAlphabet) return config.letters;
     final builtIn = config.categoryIds
         .where((c) => !c.startsWith('custom:'))
         .toList();
@@ -224,6 +230,8 @@ class GameController extends ChangeNotifier {
     final result = round.results[Player.humanId]?[categoryId];
     if (result == null || result.status != AnswerStatus.unknown) return;
     round.contested.add(categoryId);
+    dictionary.addWord(categoryId, result.raw);
+    onLearn?.call(categoryId, result.raw);
     _rescore(round);
     notifyListeners();
   }

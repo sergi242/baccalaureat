@@ -159,6 +159,17 @@ class Dictionary {
           .map((e) => e.display)
           .toList();
 
+  /// Adds a word accepted by the player (contest) to a category, custom
+  /// ones included. Bots can then use it too.
+  void addWord(String categoryId, String word) {
+    final key = answerKey(word);
+    if (key.isEmpty) return;
+    final index = _byCategory.putIfAbsent(categoryId, () => {});
+    final list = index.putIfAbsent(key[0].toUpperCase(), () => []);
+    if (list.any((e) => e.key == key)) return;
+    list.add(_Entry(word.trim(), key));
+  }
+
   bool hasWords(String categoryId, String letter) =>
       (_byCategory[categoryId]?[letter.toUpperCase()] ?? const []).isNotEmpty;
 

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Online games (API + realtime socket). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Petit Bac"
         android:name="${applicationName}"

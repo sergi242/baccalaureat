@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../models/game_mode.dart';
 import '../../state/profile_controller.dart';
+import '../../online/ui/create_room_screen.dart';
+import '../../online/ui/friends_screen.dart';
+import '../../online/ui/leaderboard_screen.dart';
+import '../../online/ui/online_gate.dart';
 import '../game_launcher.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -43,10 +47,38 @@ class HomeTab extends StatelessWidget {
           ],
         ),
         SectionTitle(l.onlineSection),
-        _OnlineTile(Icons.add_circle_outline_rounded, l.createRoom),
-        _OnlineTile(Icons.vpn_key_rounded, l.joinRoom),
-        _OnlineTile(Icons.public_rounded, l.playStrangers),
-        _OnlineTile(Icons.groups_rounded, l.teamMode),
+        _OnlineTile(
+          Icons.public_rounded,
+          l.playStrangers,
+          onTap: () =>
+              openRoom(context, (s) => s.matchmake(context.gameLanguage)),
+          highlight: true,
+        ),
+        _OnlineTile(
+          Icons.add_circle_outline_rounded,
+          l.createRoom,
+          onTap: () => _push(context, const CreateRoomScreen()),
+        ),
+        _OnlineTile(
+          Icons.vpn_key_rounded,
+          l.joinRoom,
+          onTap: () => joinWithCodeDialog(context),
+        ),
+        _OnlineTile(
+          Icons.groups_rounded,
+          l.teamMode,
+          onTap: () => _push(context, const CreateRoomScreen(teams: true)),
+        ),
+        _OnlineTile(
+          Icons.people_alt_rounded,
+          l.friends,
+          onTap: () => _push(context, const FriendsScreen()),
+        ),
+        _OnlineTile(
+          Icons.leaderboard_rounded,
+          l.leaderboards,
+          onTap: () => _push(context, const LeaderboardScreen()),
+        ),
         _OnlineTile(Icons.emoji_events_rounded, l.tournament),
       ],
     );
@@ -287,11 +319,27 @@ class _ModeTile extends StatelessWidget {
   }
 }
 
+/// Signs in first, then opens an online screen.
+Future<void> _push(BuildContext context, Widget screen) async {
+  if (!await ensureOnline(context) || !context.mounted) return;
+  await Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => screen));
+}
+
 class _OnlineTile extends StatelessWidget {
-  const _OnlineTile(this.icon, this.label);
+  const _OnlineTile(
+    this.icon,
+    this.label, {
+    this.onTap,
+    this.highlight = false,
+  });
 
   final IconData icon;
   final String label;
+
+  /// Null: not available yet ("soon").
+  final VoidCallback? onTap;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -299,24 +347,33 @@ class _OnlineTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
+        glow: highlight ? AppColors.cyan : null,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        onTap: () => showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            icon: const Icon(Icons.wifi_rounded, color: AppColors.cyan),
-            title: Text(l.onlineSoonTitle),
-            content: Text(l.onlineSoonBody),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(l.ok),
+        onTap:
+            onTap ??
+            () => showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                icon: const Icon(
+                  Icons.emoji_events_rounded,
+                  color: AppColors.amber,
+                ),
+                title: Text(label),
+                content: Text(l.comingSoon),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l.ok),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.cyan),
+            Icon(
+              icon,
+              color: onTap == null ? AppColors.textMuted : AppColors.cyan,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -324,7 +381,13 @@ class _OnlineTile extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
-            Pill(l.comingSoon, color: AppColors.textMuted),
+            if (onTap == null)
+              Pill(l.comingSoon, color: AppColors.textMuted)
+            else
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
           ],
         ),
       ),

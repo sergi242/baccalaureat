@@ -1,10 +1,10 @@
 # Petit Bac
 
 Jeu mobile du baccalauréat (Petit Bac) pour **Android et iOS**, en Flutter.
-Style néon, moderne et compétitif. Jouable **hors ligne contre l'IA**,
+Style néon, moderne et compétitif. Jouable **hors ligne contre l'IA** et **en ligne** entre amis ou contre des inconnus,
 **multilingue** (français, anglais, espagnol, portugais).
 
-## Phase 1 : jeu hors ligne (ce dépôt)
+## Phase 1 : jeu hors ligne
 
 | Fonction | Détail |
 | --- | --- |
@@ -27,7 +27,7 @@ est acceptée ; en ligne, elle deviendra un vote des joueurs.
 cd app
 flutter pub get
 flutter run            # téléphone ou émulateur branché
-flutter test           # 22 tests
+flutter test           # 26 tests
 ```
 
 Flutter 3.50+ (Dart 3.14). L'app utilise `package:material_ui`.
@@ -41,6 +41,7 @@ app/
     core/              normalisation du texte, distance de Levenshtein
     data/              chargement et recherche dans le dictionnaire
     game/              notation, IA, déroulement de la partie (GameController)
+    online/            client en ligne : API, WebSocket (protocole Pusher), salons, écrans
     models/            catégories, joueurs, configuration, résultats
     state/             profil et réglages (sauvegardés sur le téléphone)
     l10n/              traductions (.arb)
@@ -51,20 +52,34 @@ app/
 Ajouter des mots : éditer `app/assets/dict/<langue>.json` (catégories propres à
 la langue) ou `common.json` (prénoms, villes, marques, célébrités, foot, films…).
 
-## Phase 2 : en ligne (à venir)
+## Phase 2 : en ligne (fait)
 
-Les entrées « En ligne » de l'accueil (partie privée, code, inconnus, équipes,
-tournoi) et les classements mondiaux sont affichées comme « Bientôt ».
-Architecture prévue :
+Backend dans [`backend/`](backend/README.md) : Laravel 13, PostgreSQL, Redis,
+Reverb (WebSockets), Sanctum, notifications Firebase.
 
-| Composant | Technologie |
+| Fonction | Détail |
 | --- | --- |
-| Backend | Laravel |
-| Base de données | PostgreSQL |
-| Temps réel | Laravel Reverb (WebSockets) |
-| Cache / synchro | Redis |
-| Authentification | Laravel Sanctum |
-| Notifications | Firebase |
+| Salons | Partie privée avec code à 6 caractères, rejoindre par code, inviter des amis |
+| Matchmaking | Jouer contre des inconnus de la même langue |
+| Modes | Classique, Équipes (score cumulé par équipe) ; partie complète A → Z |
+| Arbitrage | Serveur : tirage, chrono, collecte, notation, contestation par vote à la majorité |
+| Social | Amis par code, demandes, invitations en direct + push, historique des confrontations, chat |
+| Classements | Monde, par pays, entre amis ; par saison (mois) ou depuis toujours |
+| Dictionnaire partagé | Les mots validés par vote enrichissent le dictionnaire de tous |
 
-Le moteur de notation (`lib/game/scoring.dart`) ne dépend pas de Flutter : la
-même logique sera reprise côté serveur pour arbitrer les parties en ligne.
+Pas encore fait : **tournois** (phase 3), défis quotidiens classés en ligne.
+
+Lancer le serveur : voir [`backend/README.md`](backend/README.md). Test de
+bout en bout (2 clients de l'app contre un vrai serveur) :
+
+```bash
+cd app && E2E_API_URL=http://127.0.0.1:8000 flutter test test/e2e
+```
+
+## Nouveautés hors ligne
+
+- **Partie complète (A → Z)** dans Classique et Duel : 26 manches, chaque
+  lettre une fois.
+- **Mes catégories** dans les Réglages : créer et supprimer ses catégories ;
+  les réponses validées par contestation sont retenues et les IA s'en
+  servent ensuite.

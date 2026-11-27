@@ -1,0 +1,59 @@
+<?php
+
+use App\Game\Dictionary;
+use App\Http\Controllers\Api\AnswerController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FriendController;
+use App\Http\Controllers\Api\LeaderboardController;
+use App\Http\Controllers\Api\RoomController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('throttle:auth')->group(function () {
+    Route::post('auth/guest', [AuthController::class, 'guest']);
+    Route::post('auth/login', [AuthController::class, 'login']);
+});
+
+// Everything the app needs to open the realtime connection.
+Route::get('config', fn () => [
+    'reverb' => [
+        'key' => config('reverb.apps.apps.0.key'),
+        'host' => config('reverb.apps.apps.0.options.host'),
+        'port' => (int) config('reverb.apps.apps.0.options.port'),
+        'scheme' => config('reverb.apps.apps.0.options.scheme'),
+    ],
+    'languages' => Dictionary::LANGUAGES,
+]);
+
+Route::get('categories/{language}', fn (string $language) => [
+    'categories' => Dictionary::for($language)->categories(),
+])->whereIn('language', Dictionary::LANGUAGES);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [AuthController::class, 'show']);
+    Route::patch('me', [AuthController::class, 'update']);
+    Route::post('auth/register', [AuthController::class, 'register']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+
+    Route::post('rooms', [RoomController::class, 'store']);
+    Route::post('matchmaking', [RoomController::class, 'matchmaking']);
+    Route::get('rooms/{room}', [RoomController::class, 'show']);
+    Route::post('rooms/{room}/join', [RoomController::class, 'join']);
+    Route::patch('rooms/{room}/settings', [RoomController::class, 'settings']);
+    Route::post('rooms/{room}/start', [RoomController::class, 'start']);
+    Route::post('rooms/{room}/stop', [RoomController::class, 'stop']);
+    Route::post('rooms/{room}/answers', [RoomController::class, 'submit']);
+    Route::post('rooms/{room}/next', [RoomController::class, 'next']);
+    Route::post('rooms/{room}/leave', [RoomController::class, 'leave']);
+    Route::post('rooms/{room}/messages', [RoomController::class, 'message']);
+    Route::post('rooms/{room}/invite', [RoomController::class, 'invite']);
+
+    Route::post('answers/{answer}/contest', [AnswerController::class, 'contest']);
+    Route::post('answers/{answer}/vote', [AnswerController::class, 'vote']);
+
+    Route::get('friends', [FriendController::class, 'index']);
+    Route::post('friends', [FriendController::class, 'store']);
+    Route::post('friends/{user}/accept', [FriendController::class, 'accept']);
+    Route::delete('friends/{user}', [FriendController::class, 'destroy']);
+
+    Route::get('leaderboard', [LeaderboardController::class, 'index']);
+});

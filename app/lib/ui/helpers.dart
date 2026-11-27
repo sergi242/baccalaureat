@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../data/dictionary.dart';
 import '../l10n/app_localizations.dart';
 import '../models/game_mode.dart';
+
+import 'package:provider/provider.dart';
+
 import '../state/profile_controller.dart';
+import '../state/settings_controller.dart';
 import 'theme/app_theme.dart';
 
 extension L10nX on BuildContext {
@@ -12,7 +16,17 @@ extension L10nX on BuildContext {
   /// Language of the dictionary used for games: the app language.
   String get gameLanguage => Localizations.localeOf(this).languageCode;
 
-  Future<Dictionary> loadDictionary() => Dictionary.load(gameLanguage);
+  /// Dictionary of the game language, with the words this player taught it.
+  Future<Dictionary> loadDictionary() async {
+    final settings = read<SettingsController>();
+    final dictionary = await Dictionary.load(gameLanguage);
+    settings.learnedWords[dictionary.language]?.forEach((cat, words) {
+      for (final w in words) {
+        dictionary.addWord(cat, w);
+      }
+    });
+    return dictionary;
+  }
 }
 
 extension GameModeUi on GameMode {

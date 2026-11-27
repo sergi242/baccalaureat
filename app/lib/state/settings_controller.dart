@@ -38,6 +38,38 @@ class SettingsController extends ChangeNotifier {
   List<String> selectedCategories = [...defaultCategoryIds];
   List<String> customCategories = [];
 
+  /// Words accepted by contest, by language then category.
+  Map<String, Map<String, List<String>>> learnedWords = {};
+
+  /// Online server, e.g. https://petitbac.example.com. Empty: default.
+  String serverUrl = '';
+
+  /// Remembers an accepted answer for the next games of this language.
+  void learn(String language, String categoryId, String word) {
+    final words = learnedWords
+        .putIfAbsent(language, () => {})
+        .putIfAbsent(categoryId, () => []);
+    if (words.any((w) => w.toLowerCase() == word.trim().toLowerCase())) return;
+    update((s) => words.add(word.trim()));
+  }
+
+  int learnedCount(String language, String categoryId) =>
+      learnedWords[language]?[categoryId]?.length ?? 0;
+
+  void addCustomCategory(String name) {
+    final n = name.trim();
+    if (n.isEmpty || customCategories.contains(n)) return;
+    update((s) {
+      s.customCategories = [...customCategories, n];
+      s.selectedCategories = [...selectedCategories, 'custom:$n'];
+    });
+  }
+
+  void removeCustomCategory(String name) => update((s) {
+    s.customCategories = [...customCategories]..remove(name);
+    s.selectedCategories = [...selectedCategories]..remove('custom:$name');
+  });
+
   List<String> get letters => excludeHardLetters
       ? allLetters.where((l) => !hardLetters.contains(l)).toList()
       : allLetters;
@@ -56,6 +88,15 @@ class SettingsController extends ChangeNotifier {
         selectedCategories;
     customCategories =
         (j['customCategories'] as List?)?.cast<String>() ?? customCategories;
+    serverUrl = j['serverUrl'] as String? ?? serverUrl;
+    final learned = j['learnedWords'] as Map<String, dynamic>? ?? {};
+    learnedWords = {
+      for (final lang in learned.entries)
+        lang.key: {
+          for (final cat in (lang.value as Map<String, dynamic>).entries)
+            cat.key: (cat.value as List).cast<String>(),
+        },
+    };
   }
 
   Map<String, dynamic> _toJson() => {
@@ -69,6 +110,8 @@ class SettingsController extends ChangeNotifier {
     'difficulty': difficulty,
     'selectedCategories': selectedCategories,
     'customCategories': customCategories,
+    'learnedWords': learnedWords,
+    'serverUrl': serverUrl,
   };
 
   /// Applies [change] then saves and notifies.

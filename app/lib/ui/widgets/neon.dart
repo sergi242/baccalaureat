@@ -39,6 +39,8 @@ class _NeonButtonState extends State<NeonButton> {
       button: true,
       enabled: enabled,
       label: widget.label,
+      // The label above is read once; the inner Text would repeat it.
+      excludeSemantics: true,
       child: GestureDetector(
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),

@@ -258,5 +258,169 @@
   "trophyRoyaleWin": "Roi du Battle Royale",
   "trophyLevel5": "Niveau 5",
   "trophyDailyPlayer": "Défi du jour relevé",
+  "fullAlphabet": "Partie complète (A → Z)",
+  "fullAlphabetDesc": "26 manches, chaque lettre de l'alphabet une fois",
+  "myCategories": "Mes catégories",
+  "myCategoriesNote": "Elles s'ajoutent à la grille. Les réponses validées par contestation sont retenues, et les IA s'en servent ensuite.",
+  "noCustomCategories": "Aucune catégorie perso pour l'instant.",
+  "learnedCount": "{count} mots appris",
+  "@learnedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "delete": "Supprimer",
+  "onlineConnecting": "Connexion au serveur…",
+  "onlineError": "Serveur injoignable. Vérifie ta connexion ou l'adresse du serveur dans les Réglages.",
+  "retry": "Réessayer",
+  "chooseCountry": "Ton pays (pour le classement par pays)",
+  "continueLabel": "Continuer",
+  "roomCodeHint": "Code à 6 caractères",
+  "join": "Rejoindre",
+  "friends": "Amis",
+  "leaderboards": "Classements",
+  "teamsToggle": "Équipes (2 contre 2 ou plus)",
+  "maxPlayers": "Joueurs max",
+  "create": "Créer",
+  "roomCode": "Code de la partie",
+  "codeCopied": "Code copié !",
+  "playersCount": "{count}/{max} joueurs",
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "host": "Hôte",
+  "needTwoPlayers": "Il faut au moins 2 joueurs",
+  "waitingHost": "En attente de l'hôte…",
+  "publicAutostart": "Recherche de joueurs… la partie démarre toute seule.",
+  "invite": "Inviter",
+  "inviteSent": "Invitation envoyée à {name}",
+  "@inviteSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationFrom": "{name} t'invite à jouer",
+  "@invitationFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chat": "Chat",
+  "chatHint": "Écris un message…",
+  "noMessages": "Pas encore de messages.",
+  "teamN": "Équipe {current}",
+  "@teamN": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingAnswers": "Récupération des réponses…",
+  "accept": "Valider",
+  "reject": "Refuser",
+  "contestOpen": "Contestation : votez !",
+  "contestRejected": "Refusé par les joueurs",
+  "votes": "👍 {yes} · 👎 {no}",
+  "@votes": {
+    "placeholders": {
+      "yes": {
+        "type": "int"
+      },
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "lbGlobal": "Monde",
+  "lbCountry": "Mon pays",
+  "lbSeason": "Saison",
+  "lbAllTime": "Depuis toujours",
+  "yourRank": "Ta place : {rank}",
+  "@yourRank": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "noEntries": "Personne pour l'instant. Joue une partie en ligne !",
+  "winsGames": "{wins} V · {count} parties",
+  "@winsGames": {
+    "placeholders": {
+      "wins": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myFriendCode": "Mon code ami",
+  "addFriend": "Ajouter un ami",
+  "friendCodeHint": "Code ami de ton pote",
+  "requests": "Demandes reçues",
+  "pendingSent": "En attente",
+  "versus": "{count} parties ensemble · {wins} V – {losses} D",
+  "@versus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      }
+    }
+  },
+  "noFriends": "Ajoute tes amis avec leur code ami.",
+  "friendAdded": "Demande envoyée !",
+  "serverUrl": "Serveur en ligne",
+  "errGameStarted": "La partie a déjà commencé.",
+  "errRoomFull": "Ce salon est complet.",
+  "errNotFound": "Code introuvable.",
+  "errGeneric": "Oups, une erreur. Réessaie.",
+  "playerJoined": "{name} a rejoint",
+  "@playerJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playerLeft": "{name} est parti",
+  "@playerLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRoom": "Quitter le salon",
+  "teamWins": "L'équipe {current} gagne !",
+  "@teamWins": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      }
+    }
+  },
+  "onlineGame": "Partie en ligne",
+  "submittedWaiting": "Réponses envoyées. En attente des autres…",
   "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
 }

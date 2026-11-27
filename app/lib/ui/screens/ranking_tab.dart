@@ -2,6 +2,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../online/ui/leaderboard_screen.dart';
+import '../../online/ui/online_gate.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -34,11 +36,28 @@ class RankingTab extends StatelessWidget {
         const SizedBox(height: 14),
         GlassCard(
           glow: AppColors.cyan,
+          onTap: () async {
+            if (!await ensureOnline(context) || !context.mounted) return;
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LeaderboardScreen(),
+              ),
+            );
+          },
           child: Row(
             children: [
               const Icon(Icons.public_rounded, color: AppColors.cyan),
               const SizedBox(width: 12),
-              Expanded(child: Text(l.globalSoon)),
+              Expanded(
+                child: Text(
+                  '${l.leaderboards} : ${l.lbGlobal} · ${l.lbCountry} · ${l.lbSeason}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
             ],
           ),
         ),

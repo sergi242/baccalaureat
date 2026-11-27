@@ -457,6 +457,227 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trophyDailyPlayer => 'Daily challenge done';
 
   @override
+  String get fullAlphabet => 'Full game (A → Z)';
+
+  @override
+  String get fullAlphabetDesc => '26 rounds, every letter of the alphabet once';
+
+  @override
+  String get myCategories => 'My categories';
+
+  @override
+  String get myCategoriesNote =>
+      'They are added to the grid. Answers accepted by contest are remembered, and the AI uses them afterwards.';
+
+  @override
+  String get noCustomCategories => 'No custom category yet.';
+
+  @override
+  String learnedCount(int count) {
+    return '$count words learned';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get onlineConnecting => 'Connecting to the server…';
+
+  @override
+  String get onlineError =>
+      'Server unreachable. Check your connection or the server address in Settings.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get chooseCountry => 'Your country (for the country ranking)';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get roomCodeHint => '6-character code';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get friends => 'Friends';
+
+  @override
+  String get leaderboards => 'Rankings';
+
+  @override
+  String get teamsToggle => 'Teams (2 vs 2 or more)';
+
+  @override
+  String get maxPlayers => 'Max players';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get roomCode => 'Game code';
+
+  @override
+  String get codeCopied => 'Code copied!';
+
+  @override
+  String playersCount(int count, int max) {
+    return '$count/$max players';
+  }
+
+  @override
+  String get host => 'Host';
+
+  @override
+  String get needTwoPlayers => 'At least 2 players needed';
+
+  @override
+  String get waitingHost => 'Waiting for the host…';
+
+  @override
+  String get publicAutostart => 'Finding players… the game starts by itself.';
+
+  @override
+  String get invite => 'Invite';
+
+  @override
+  String inviteSent(String name) {
+    return 'Invitation sent to $name';
+  }
+
+  @override
+  String invitationFrom(String name) {
+    return '$name invites you to play';
+  }
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get chatHint => 'Write a message…';
+
+  @override
+  String get noMessages => 'No messages yet.';
+
+  @override
+  String teamN(int current) {
+    return 'Team $current';
+  }
+
+  @override
+  String get waitingAnswers => 'Collecting answers…';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get contestOpen => 'Contested: vote!';
+
+  @override
+  String get contestRejected => 'Rejected by the players';
+
+  @override
+  String votes(int yes, int no) {
+    return '👍 $yes · 👎 $no';
+  }
+
+  @override
+  String get lbGlobal => 'World';
+
+  @override
+  String get lbCountry => 'My country';
+
+  @override
+  String get lbSeason => 'Season';
+
+  @override
+  String get lbAllTime => 'All time';
+
+  @override
+  String yourRank(int rank) {
+    return 'Your rank: $rank';
+  }
+
+  @override
+  String get noEntries => 'Nobody yet. Play an online game!';
+
+  @override
+  String winsGames(int wins, int count) {
+    return '$wins W · $count games';
+  }
+
+  @override
+  String get myFriendCode => 'My friend code';
+
+  @override
+  String get addFriend => 'Add a friend';
+
+  @override
+  String get friendCodeHint => 'Your friend\'s code';
+
+  @override
+  String get requests => 'Requests';
+
+  @override
+  String get pendingSent => 'Pending';
+
+  @override
+  String versus(int count, int wins, int losses) {
+    return '$count games together · $wins W – $losses L';
+  }
+
+  @override
+  String get noFriends => 'Add your friends with their friend code.';
+
+  @override
+  String get friendAdded => 'Request sent!';
+
+  @override
+  String get serverUrl => 'Online server';
+
+  @override
+  String get errGameStarted => 'The game has already started.';
+
+  @override
+  String get errRoomFull => 'This room is full.';
+
+  @override
+  String get errNotFound => 'Code not found.';
+
+  @override
+  String get errGeneric => 'Oops, something went wrong. Try again.';
+
+  @override
+  String playerJoined(String name) {
+    return '$name joined';
+  }
+
+  @override
+  String playerLeft(String name) {
+    return '$name left';
+  }
+
+  @override
+  String get leaveRoom => 'Leave room';
+
+  @override
+  String teamWins(int current) {
+    return 'Team $current wins!';
+  }
+
+  @override
+  String get onlineGame => 'Online game';
+
+  @override
+  String get submittedWaiting => 'Answers sent. Waiting for the others…';
+
+  @override
   String get dailyAlreadyPlayed =>
       'Already played today. Replay to beat your score.';
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/dictionary.dart';
 import '../../game/scoring.dart';
+import '../../online/online_session.dart';
 import '../../state/settings_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -73,6 +74,54 @@ class SettingsTab extends StatelessWidget {
             ],
           ),
         ),
+        SectionTitle(
+          l.myCategories,
+          trailing: IconButton(
+            tooltip: l.addCategory,
+            icon: const Icon(Icons.add_circle_rounded, color: AppColors.cyan),
+            onPressed: () => addCategoryDialog(context),
+          ),
+        ),
+        GlassCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              if (s.customCategories.isEmpty)
+                ListTile(
+                  leading: const Icon(Icons.category_outlined),
+                  title: Text(l.noCustomCategories),
+                  onTap: () => addCategoryDialog(context),
+                ),
+              for (final name in s.customCategories)
+                ListTile(
+                  leading: const Icon(
+                    Icons.edit_note_rounded,
+                    color: AppColors.cyan,
+                  ),
+                  title: Text(name),
+                  subtitle: Text(
+                    l.learnedCount(
+                      s.learnedCount(context.gameLanguage, 'custom:$name'),
+                    ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: l.delete,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => s.removeCustomCategory(name),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Text(
+            l.myCategoriesNote,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        SectionTitle(l.serverUrl),
+        const _ServerField(),
         SectionTitle(l.scoringRules),
         GlassCard(
           child: Column(
@@ -87,6 +136,89 @@ class SettingsTab extends StatelessWidget {
         SectionTitle(l.about),
         GlassCard(child: Text(l.aboutBody)),
       ],
+    );
+  }
+}
+
+/// Asks for a category name and saves it in the settings.
+Future<String?> addCategoryDialog(BuildContext context) async {
+  final l = context.l10n;
+  final controller = TextEditingController();
+  final name = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.addCategory),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 28,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: l.customCategoryHint),
+            onSubmitted: (v) => Navigator.pop(ctx, v),
+          ),
+          Text(l.customCategoryNote, style: Theme.of(ctx).textTheme.bodySmall),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, controller.text),
+          child: Text(l.add),
+        ),
+      ],
+    ),
+  );
+  final trimmed = name?.trim() ?? '';
+  if (trimmed.isEmpty || !context.mounted) return null;
+  context.read<SettingsController>().addCustomCategory(trimmed);
+  return trimmed;
+}
+
+class _ServerField extends StatefulWidget {
+  const _ServerField();
+
+  @override
+  State<_ServerField> createState() => _ServerFieldState();
+}
+
+class _ServerFieldState extends State<_ServerField> {
+  late final _controller = TextEditingController(
+    text: context.read<SettingsController>().serverUrl,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final settings = context.read<SettingsController>();
+    final url = _controller.text.trim();
+    if (url == settings.serverUrl) return;
+    settings.update((s) => s.serverUrl = url);
+    // A new server means a new account there.
+    context.read<OnlineSession>().reset(forgetAccount: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      keyboardType: TextInputType.url,
+      autocorrect: false,
+      decoration: InputDecoration(
+        hintText: defaultServerUrl,
+        prefixIcon: const Icon(Icons.dns_rounded),
+      ),
+      onSubmitted: (_) => _save(),
+      onTapOutside: (_) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        _save();
+      },
     );
   }
 }

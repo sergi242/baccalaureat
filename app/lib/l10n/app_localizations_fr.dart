@@ -457,6 +457,230 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trophyDailyPlayer => 'Défi du jour relevé';
 
   @override
+  String get fullAlphabet => 'Partie complète (A → Z)';
+
+  @override
+  String get fullAlphabetDesc =>
+      '26 manches, chaque lettre de l\'alphabet une fois';
+
+  @override
+  String get myCategories => 'Mes catégories';
+
+  @override
+  String get myCategoriesNote =>
+      'Elles s\'ajoutent à la grille. Les réponses validées par contestation sont retenues, et les IA s\'en servent ensuite.';
+
+  @override
+  String get noCustomCategories => 'Aucune catégorie perso pour l\'instant.';
+
+  @override
+  String learnedCount(int count) {
+    return '$count mots appris';
+  }
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get onlineConnecting => 'Connexion au serveur…';
+
+  @override
+  String get onlineError =>
+      'Serveur injoignable. Vérifie ta connexion ou l\'adresse du serveur dans les Réglages.';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get chooseCountry => 'Ton pays (pour le classement par pays)';
+
+  @override
+  String get continueLabel => 'Continuer';
+
+  @override
+  String get roomCodeHint => 'Code à 6 caractères';
+
+  @override
+  String get join => 'Rejoindre';
+
+  @override
+  String get friends => 'Amis';
+
+  @override
+  String get leaderboards => 'Classements';
+
+  @override
+  String get teamsToggle => 'Équipes (2 contre 2 ou plus)';
+
+  @override
+  String get maxPlayers => 'Joueurs max';
+
+  @override
+  String get create => 'Créer';
+
+  @override
+  String get roomCode => 'Code de la partie';
+
+  @override
+  String get codeCopied => 'Code copié !';
+
+  @override
+  String playersCount(int count, int max) {
+    return '$count/$max joueurs';
+  }
+
+  @override
+  String get host => 'Hôte';
+
+  @override
+  String get needTwoPlayers => 'Il faut au moins 2 joueurs';
+
+  @override
+  String get waitingHost => 'En attente de l\'hôte…';
+
+  @override
+  String get publicAutostart =>
+      'Recherche de joueurs… la partie démarre toute seule.';
+
+  @override
+  String get invite => 'Inviter';
+
+  @override
+  String inviteSent(String name) {
+    return 'Invitation envoyée à $name';
+  }
+
+  @override
+  String invitationFrom(String name) {
+    return '$name t\'invite à jouer';
+  }
+
+  @override
+  String get chat => 'Chat';
+
+  @override
+  String get chatHint => 'Écris un message…';
+
+  @override
+  String get noMessages => 'Pas encore de messages.';
+
+  @override
+  String teamN(int current) {
+    return 'Équipe $current';
+  }
+
+  @override
+  String get waitingAnswers => 'Récupération des réponses…';
+
+  @override
+  String get accept => 'Valider';
+
+  @override
+  String get reject => 'Refuser';
+
+  @override
+  String get contestOpen => 'Contestation : votez !';
+
+  @override
+  String get contestRejected => 'Refusé par les joueurs';
+
+  @override
+  String votes(int yes, int no) {
+    return '👍 $yes · 👎 $no';
+  }
+
+  @override
+  String get lbGlobal => 'Monde';
+
+  @override
+  String get lbCountry => 'Mon pays';
+
+  @override
+  String get lbSeason => 'Saison';
+
+  @override
+  String get lbAllTime => 'Depuis toujours';
+
+  @override
+  String yourRank(int rank) {
+    return 'Ta place : $rank';
+  }
+
+  @override
+  String get noEntries =>
+      'Personne pour l\'instant. Joue une partie en ligne !';
+
+  @override
+  String winsGames(int wins, int count) {
+    return '$wins V · $count parties';
+  }
+
+  @override
+  String get myFriendCode => 'Mon code ami';
+
+  @override
+  String get addFriend => 'Ajouter un ami';
+
+  @override
+  String get friendCodeHint => 'Code ami de ton pote';
+
+  @override
+  String get requests => 'Demandes reçues';
+
+  @override
+  String get pendingSent => 'En attente';
+
+  @override
+  String versus(int count, int wins, int losses) {
+    return '$count parties ensemble · $wins V – $losses D';
+  }
+
+  @override
+  String get noFriends => 'Ajoute tes amis avec leur code ami.';
+
+  @override
+  String get friendAdded => 'Demande envoyée !';
+
+  @override
+  String get serverUrl => 'Serveur en ligne';
+
+  @override
+  String get errGameStarted => 'La partie a déjà commencé.';
+
+  @override
+  String get errRoomFull => 'Ce salon est complet.';
+
+  @override
+  String get errNotFound => 'Code introuvable.';
+
+  @override
+  String get errGeneric => 'Oups, une erreur. Réessaie.';
+
+  @override
+  String playerJoined(String name) {
+    return '$name a rejoint';
+  }
+
+  @override
+  String playerLeft(String name) {
+    return '$name est parti';
+  }
+
+  @override
+  String get leaveRoom => 'Quitter le salon';
+
+  @override
+  String teamWins(int current) {
+    return 'L\'équipe $current gagne !';
+  }
+
+  @override
+  String get onlineGame => 'Partie en ligne';
+
+  @override
+  String get submittedWaiting => 'Réponses envoyées. En attente des autres…';
+
+  @override
   String get dailyAlreadyPlayed =>
       'Défi déjà joué aujourd\'hui. Tu peux rejouer pour améliorer ton score.';
 }

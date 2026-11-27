@@ -40,6 +40,7 @@ class _SetupScreenState extends State<SetupScreen> {
   };
   late BotDifficulty _difficulty = difficultyFromName(_settings.difficulty);
   late bool _excludeHard = _settings.excludeHardLetters;
+  bool _fullAlphabet = false;
 
   bool get _hasRounds =>
       widget.mode == GameMode.classic || widget.mode == GameMode.duel;
@@ -110,10 +111,11 @@ class _SetupScreenState extends State<SetupScreen> {
       mode: widget.mode,
       categoryIds: ordered,
       roundSeconds: _seconds,
-      rounds: _rounds,
+      rounds: _hasRounds && _fullAlphabet ? allLetters.length : _rounds,
       botCount: _hasBots ? _bots : 0,
       difficulty: _difficulty,
-      letters: _settings.letters,
+      letters: _hasRounds && _fullAlphabet ? allLetters : _settings.letters,
+      fullAlphabet: _hasRounds && _fullAlphabet,
     );
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -221,12 +223,31 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                     if (_hasRounds) ...[
                       SectionTitle(l.roundsLabel),
-                      _Choices<int>(
-                        values: const [3, 5, 7, 10],
-                        selected: _rounds,
-                        label: (v) => '$v',
-                        onChanged: (v) => setState(() => _rounds = v),
+                      GlassCard(
+                        glow: _fullAlphabet ? AppColors.amber : null,
+                        padding: EdgeInsets.zero,
+                        child: SwitchListTile(
+                          secondary: const Text(
+                            'A→Z',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.amber,
+                            ),
+                          ),
+                          title: Text(l.fullAlphabet),
+                          subtitle: Text(l.fullAlphabetDesc),
+                          value: _fullAlphabet,
+                          onChanged: (v) => setState(() => _fullAlphabet = v),
+                        ),
                       ),
+                      const SizedBox(height: 10),
+                      if (!_fullAlphabet)
+                        _Choices<int>(
+                          values: const [3, 5, 7, 10],
+                          selected: _rounds,
+                          label: (v) => '$v',
+                          onChanged: (v) => setState(() => _rounds = v),
+                        ),
                     ],
                     if (widget.mode == GameMode.classic ||
                         widget.mode == GameMode.battleRoyale) ...[
@@ -250,12 +271,13 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ],
                     const SizedBox(height: 12),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.hardLetters),
-                      value: _excludeHard,
-                      onChanged: (v) => setState(() => _excludeHard = v),
-                    ),
+                    if (!(_hasRounds && _fullAlphabet))
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l.hardLetters),
+                        value: _excludeHard,
+                        onChanged: (v) => setState(() => _excludeHard = v),
+                      ),
                   ],
                 ),
               ),
