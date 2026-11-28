@@ -61,7 +61,10 @@ class _EndpointChannel implements Channel {
 
   @override
   Future<void> close() async {
-    await Nearby().disconnectFromEndpoint(endpointId);
+    _open.remove(endpointId);
+    try {
+      await Nearby().disconnectFromEndpoint(endpointId);
+    } catch (_) {}
     onGone();
   }
 
@@ -123,6 +126,9 @@ class NearbyHostListener implements HostListener {
   Future<void> stop() async {
     await Nearby().stopAdvertising();
     await Nearby().stopAllEndpoints();
+    for (final channel in _open.values.toList()) {
+      channel.onGone();
+    }
     _open.clear();
     await _channels.close();
   }
@@ -168,24 +174,42 @@ class NearbyDiscovery implements Discovery {
 
   Future<Channel> _connect(String endpointId) {
     final done = Completer<Channel>();
-    Nearby().requestConnection(
-      myName,
-      endpointId,
-      onConnectionInitiated: (id, info) {
-        Nearby().acceptConnection(id, onPayLoadRecieved: _onPayload);
+    // A failure (unknown or already connected endpoint) comes back as a
+    // PlatformException: report it at once instead of waiting for the timeout.
+    Nearby()
+        .requestConnection(
+          myName,
+          endpointId,
+          onConnectionInitiated: (id, info) {
+            Nearby().acceptConnection(id, onPayLoadRecieved: _onPayload);
+          },
+          onConnectionResult: (id, status) {
+            if (status == Status.CONNECTED) {
+              if (done.isCompleted) {
+                // Too late (the caller gave up): do not keep a ghost guest.
+                Nearby().disconnectFromEndpoint(id);
+                return;
+              }
+              Nearby().stopDiscovery(); // one radio job at a time
+              done.complete(_open[id] = _EndpointChannel(id));
+            } else if (!done.isCompleted) {
+              done.completeError(StateError('nearby_$status'));
+            }
+          },
+          onDisconnected: _onGone,
+        )
+        .catchError((Object e) {
+          if (!done.isCompleted) done.completeError(e);
+          return false;
+        });
+    return done.future.timeout(
+      const Duration(seconds: 20),
+      onTimeout: () {
+        // The plugin can swallow an unknown result code: give up cleanly.
+        Nearby().disconnectFromEndpoint(endpointId);
+        throw TimeoutException('nearby connect');
       },
-      onConnectionResult: (id, status) {
-        if (done.isCompleted) return;
-        if (status == Status.CONNECTED) {
-          Nearby().stopDiscovery(); // one radio job at a time
-          done.complete(_open[id] = _EndpointChannel(id));
-        } else {
-          done.completeError(StateError('nearby_$status'));
-        }
-      },
-      onDisconnected: _onGone,
     );
-    return done.future.timeout(const Duration(seconds: 20));
   }
 
   @override

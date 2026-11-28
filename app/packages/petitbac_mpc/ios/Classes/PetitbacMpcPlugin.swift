@@ -96,7 +96,12 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
         result(FlutterError(code: "send_failed", message: "\(error)", details: nil))
       }
     case "disconnect":
-      if let id = args["peerId"] as? String, let peer = peers[id] {
+      // cancelConnectPeer only cancels a connection still being set up. A guest
+      // has a single peer (the host), so it leaves the whole session; the host
+      // drops its guests together with `stop`.
+      if advertiser == nil {
+        session.disconnect()
+      } else if let id = args["peerId"] as? String, let peer = peers[id] {
         session.cancelConnectPeer(peer)
       }
       result(nil)
@@ -105,7 +110,10 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
       advertiser = nil
       browser?.stopBrowsingForPeers()
       browser = nil
+      let gone = session.connectedPeers.map { $0.displayName }
+      session.delegate = nil  // late callbacks of the old session must not leak
       session.disconnect()
+      for id in gone { emit(["type": "disconnected", "peerId": id]) }
       session = PetitbacMpcPlugin.makeSession(peer: myPeer)
       session.delegate = self
       peers.removeAll()
@@ -127,8 +135,14 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
     return nil
   }
 
+  /// Multipeer calls its delegates on background queues, Flutter on the main
+  /// one: `peers` and the event sink are only touched on the main queue.
+  private func onMain(_ work: @escaping () -> Void) {
+    if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+  }
+
   private func emit(_ event: [String: Any]) {
-    DispatchQueue.main.async { self.sink?(event) }
+    onMain { self.sink?(event) }
   }
 
   // MARK: - Browser (guest)
@@ -137,8 +151,10 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
     _ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID,
     withDiscoveryInfo info: [String: String]?
   ) {
-    peers[peerID.displayName] = peerID
-    emit(["type": "found", "peerId": peerID.displayName, "info": info?["a"] ?? ""])
+    onMain {
+      self.peers[peerID.displayName] = peerID
+      self.sink?(["type": "found", "peerId": peerID.displayName, "info": info?["a"] ?? ""])
+    }
   }
 
   public func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
@@ -155,8 +171,10 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
     _ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID,
     withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void
   ) {
-    peers[peerID.displayName] = peerID
-    invitationHandler(true, session)
+    onMain { self.peers[peerID.displayName] = peerID }
+    // A session holds at most kMCSessionMaximumNumberOfPeers peers, host included.
+    invitationHandler(
+      session.connectedPeers.count < kMCSessionMaximumNumberOfPeers - 1, session)
   }
 
   public func advertiser(
@@ -170,8 +188,10 @@ public class PetitbacMpcPlugin: NSObject, FlutterPlugin, FlutterStreamHandler,
   public func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
     switch state {
     case .connected:
-      peers[peerID.displayName] = peerID
-      emit(["type": "connected", "peerId": peerID.displayName])
+      onMain {
+        self.peers[peerID.displayName] = peerID
+        self.sink?(["type": "connected", "peerId": peerID.displayName])
+      }
     case .notConnected:
       emit(["type": "disconnected", "peerId": peerID.displayName])
     case .connecting:

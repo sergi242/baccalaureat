@@ -11,5 +11,6 @@ Pod::Spec.new do |s|
   s.dependency 'Flutter'
   s.platform         = :ios, '12.0'
   s.swift_version    = '5.0'
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.frameworks       = 'MultipeerConnectivity'
 end
