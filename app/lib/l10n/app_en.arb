@@ -283,5 +283,11 @@
   "leaveTournament": "Leave the tournament",
   "tournamentMatchLoser": "Too bad! You can follow the rest of the bracket.",
   "pushInvite": "{name} invites you to play",
+  "nearbyWifi": "Wi-Fi",
+  "nearbyBluetooth": "Bluetooth",
+  "nearbyTechHint": "Wi-Fi: all phones on the same network or hotspot. Bluetooth: no network, Android with Android and iPhone with iPhone.",
+  "bluetoothPermission": "Allow Bluetooth and nearby devices to play without a network.",
+  "bluetoothFailed": "Bluetooth unavailable (off, permission refused, or no Google services). Wi-Fi stays on.",
+  "hostingOn": "Room visible on {tech}",
   "dailyAlreadyPlayed": "Already played today. Replay to beat your score."
 }

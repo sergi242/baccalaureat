@@ -1,0 +1,18 @@
+name: petitbac_mpc
+description: Apple Multipeer Connectivity bridge for iPhone-to-iPhone nearby play.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.3.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: PetitbacMpcPlugin

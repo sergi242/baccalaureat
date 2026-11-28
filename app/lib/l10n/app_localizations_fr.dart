@@ -964,6 +964,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get nearbyWifi => 'Wi-Fi';
+
+  @override
+  String get nearbyBluetooth => 'Bluetooth';
+
+  @override
+  String get nearbyTechHint =>
+      'Wi-Fi : tous les téléphones sur le même réseau ou partage de connexion. Bluetooth : sans réseau, Android avec Android et iPhone avec iPhone.';
+
+  @override
+  String get bluetoothPermission =>
+      'Autorise le Bluetooth et les appareils à proximité pour jouer sans réseau.';
+
+  @override
+  String get bluetoothFailed =>
+      'Bluetooth indisponible (désactivé, autorisation refusée ou téléphone sans services Google). Le Wi-Fi reste actif.';
+
+  @override
+  String hostingOn(String tech) {
+    return 'Salon visible en $tech';
+  }
+
+  @override
   String get dailyAlreadyPlayed =>
       'Défi déjà joué aujourd\'hui. Tu peux rejouer pour améliorer ton score.';
 }

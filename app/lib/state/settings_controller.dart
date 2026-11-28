@@ -30,6 +30,10 @@ class SettingsController extends ChangeNotifier {
   String? languageCode;
   bool sound = true;
   bool haptics = true;
+
+  /// Technologies used by the Duel Room (nearby play).
+  bool nearbyWifi = true;
+  bool nearbyBluetooth = true;
   bool excludeHardLetters = true;
   int roundSeconds = 90;
   int rounds = 5;
@@ -78,6 +82,8 @@ class SettingsController extends ChangeNotifier {
     languageCode = j['languageCode'] as String?;
     sound = j['sound'] as bool? ?? sound;
     haptics = j['haptics'] as bool? ?? haptics;
+    nearbyWifi = j['nearbyWifi'] as bool? ?? nearbyWifi;
+    nearbyBluetooth = j['nearbyBluetooth'] as bool? ?? nearbyBluetooth;
     excludeHardLetters = j['excludeHardLetters'] as bool? ?? excludeHardLetters;
     roundSeconds = j['roundSeconds'] as int? ?? roundSeconds;
     rounds = j['rounds'] as int? ?? rounds;
@@ -103,6 +109,8 @@ class SettingsController extends ChangeNotifier {
     'languageCode': languageCode,
     'sound': sound,
     'haptics': haptics,
+    'nearbyWifi': nearbyWifi,
+    'nearbyBluetooth': nearbyBluetooth,
     'excludeHardLetters': excludeHardLetters,
     'roundSeconds': roundSeconds,
     'rounds': rounds,

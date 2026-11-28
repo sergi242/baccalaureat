@@ -45,6 +45,10 @@ dependencies:
   flutter_svg: ^2.5.1
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
+  nearby_connections: ^4.3.0
+  permission_handler: ^13.0.2
+  petitbac_mpc:
+    path: packages/petitbac_mpc
 
 dev_dependencies:
   flutter_test:

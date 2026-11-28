@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../game/game_controller.dart' show GameSummary;
 import '../../models/game_mode.dart';
 import '../../models/round_result.dart';
-import '../../nearby/lan.dart' show LanHost, localAddresses;
+import '../../nearby/lan.dart' show NearbyTechLabel, RoomServer, localAddresses;
 import '../../state/profile_controller.dart';
 import '../../ui/widgets/avatars.dart';
 import '../../ui/widgets/radar.dart';
@@ -53,7 +53,7 @@ class OnlineRoomScreen extends StatefulWidget {
   final RoomTransport? transport;
 
   /// Set when this phone hosts the nearby game: stopped on leave.
-  final LanHost? nearbyHost;
+  final RoomServer? nearbyHost;
 
   @override
   State<OnlineRoomScreen> createState() => _OnlineRoomScreenState();
@@ -281,7 +281,12 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
   Widget _body() {
     switch (room.phase) {
       case OnlinePhase.lobby:
-        return _Lobby(room: room, onLeave: _leave, onAct: _act);
+        return _Lobby(
+          room: room,
+          onLeave: _leave,
+          onAct: _act,
+          visibleOn: widget.nearbyHost?.techs.map((t) => t.label).join(' + '),
+        );
       case OnlinePhase.drawing:
         final r = room.state.round!;
         return Column(
@@ -669,7 +674,11 @@ class _Lobby extends StatelessWidget {
     required this.room,
     required this.onLeave,
     required this.onAct,
+    this.visibleOn,
   });
+
+  /// Nearby host: the technologies the room is visible on ("Wi-Fi + Bluetooth").
+  final String? visibleOn;
 
   final RoomController room;
   final VoidCallback onLeave;
@@ -745,7 +754,13 @@ class _Lobby extends StatelessWidget {
                               const Icon3D('phone', size: 32),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text(l.yourAddress(snap.data!.first)),
+                                child: Text(
+                                  [
+                                    if (visibleOn != null)
+                                      l.hostingOn(visibleOn!),
+                                    l.yourAddress(snap.data!.first),
+                                  ].join('\n'),
+                                ),
                               ),
                             ],
                           ),

@@ -622,5 +622,18 @@
       }
     }
   },
+  "nearbyWifi": "Wi-Fi",
+  "nearbyBluetooth": "Bluetooth",
+  "nearbyTechHint": "Wi-Fi : tous les téléphones sur le même réseau ou partage de connexion. Bluetooth : sans réseau, Android avec Android et iPhone avec iPhone.",
+  "bluetoothPermission": "Autorise le Bluetooth et les appareils à proximité pour jouer sans réseau.",
+  "bluetoothFailed": "Bluetooth indisponible (désactivé, autorisation refusée ou téléphone sans services Google). Le Wi-Fi reste actif.",
+  "hostingOn": "Salon visible en {tech}",
+  "@hostingOn": {
+    "placeholders": {
+      "tech": {
+        "type": "String"
+      }
+    }
+  },
   "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
 }

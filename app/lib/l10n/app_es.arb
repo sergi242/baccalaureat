@@ -283,5 +283,11 @@
   "leaveTournament": "Salir del torneo",
   "tournamentMatchLoser": "¡Qué lástima! Puedes seguir el resto del cuadro.",
   "pushInvite": "{name} te invita a jugar",
+  "nearbyWifi": "Wi-Fi",
+  "nearbyBluetooth": "Bluetooth",
+  "nearbyTechHint": "Wi-Fi: todos los teléfonos en la misma red o punto de acceso. Bluetooth: sin red, Android con Android y iPhone con iPhone.",
+  "bluetoothPermission": "Permite el Bluetooth y los dispositivos cercanos para jugar sin red.",
+  "bluetoothFailed": "Bluetooth no disponible (apagado, permiso rechazado o sin servicios de Google). El Wi-Fi sigue activo.",
+  "hostingOn": "Sala visible en {tech}",
   "dailyAlreadyPlayed": "Ya jugaste hoy. Repite para mejorar tu puntuación."
 }

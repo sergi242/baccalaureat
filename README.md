@@ -27,7 +27,7 @@ est acceptée ; en ligne, elle deviendra un vote des joueurs.
 cd app
 flutter pub get
 flutter run            # téléphone ou émulateur branché
-flutter test           # 33 tests
+flutter test           # 47 tests
 ```
 
 Flutter 3.50+ (Dart 3.14). L'app utilise `package:material_ui`.
@@ -84,21 +84,43 @@ cd app && E2E_API_URL=http://127.0.0.1:8000 flutter test test/e2e
 SVG (personnages illustrés, robots pour l'IA, icônes couleur, drapeaux ronds). Le réglage système « réduire les
 animations » coupe l'animation du fond.
 
-**Duel Room (à proximité)** : jouer avec les gens autour de soi, sans
-internet. Un téléphone crée le salon et en devient l'arbitre (mêmes règles
-que le serveur) ; les autres le voient apparaître sur un radar et le
-rejoignent.
-- Fonctionne sur le même Wi-Fi, ou via le **partage de connexion** d'un des
-  téléphones (aucune connexion internet nécessaire).
-- Découverte automatique par annonces UDP ; si un réseau les bloque,
-  « Rejoindre par adresse » avec l'IP affichée sur le téléphone hôte.
-- **Bluetooth : pas pris en charge.** Android (Nearby Connections) et iOS
-  (Multipeer Connectivity) n'utilisent pas le même protocole Bluetooth, donc
-  un iPhone et un Android ne pourraient pas jouer ensemble. Le partage de
-  connexion couvre le même besoin (pas d'internet) entre toutes les marques.
-- iOS : la découverte automatique par diffusion UDP demande l'autorisation
-  Apple « multicast networking » ; sans elle, l'iPhone peut toujours créer un
-  salon ou rejoindre par adresse.
+**Duel Room (à proximité)** : jouer avec les gens autour de soi, sans internet. Un
+téléphone crée le salon et en devient l'arbitre (mêmes règles que le serveur) ; les
+autres le voient sur un radar et le rejoignent. Chaque salon affiche comment on le
+rejoint, et un même salon vu par deux moyens n'apparaît qu'une fois.
+
+| Moyen | Qui peut jouer ensemble | Comment |
+| --- | --- | --- |
+| **Wi-Fi** | tous les téléphones, iPhone et Android mélangés | même réseau Wi-Fi, ou partage de connexion d'un des téléphones ; aucun internet nécessaire |
+| **Bluetooth, Android** | Android avec Android | Google Nearby Connections (paquet `nearby_connections`) |
+| **Bluetooth, iPhone** | iPhone avec iPhone | Apple Multipeer Connectivity, via un petit module Swift maison (`app/packages/petitbac_mpc`) |
+
+Un iPhone et un Android ne peuvent jouer ensemble que par le Wi-Fi : les deux
+Bluetooth ne se parlent pas. Wi-Fi et Bluetooth se règlent (puces) dans l'écran Duel
+Room ; l'hôte peut proposer son salon sur les deux à la fois, et les invités le
+rejoignent par le Wi-Fi en priorité.
+
+Le protocole de jeu est le même partout (`RoomServer`, `ChannelTransport`) ; seul le
+« tuyau » change (`Channel`). Si le Bluetooth est refusé ou éteint, le Wi-Fi reste actif.
+
+Limites à connaître, **non testées ici (pas de téléphone)** :
+- Le code Bluetooth Android et le module Swift iPhone n'ont **jamais tourné sur un
+  vrai appareil** (pas de SDK Android, pas de Xcode ni de compilateur Swift ici). Le
+  module Swift n'a même pas été compilé. Ce qui est testé : le protocole, le découpage
+  des gros messages, la fusion Wi-Fi + Bluetooth, et la partie Dart de l'iPhone avec un
+  faux module natif.
+- « Bluetooth » est le nom courant : Android et iPhone utilisent le Bluetooth pour se
+  trouver, puis souvent le Wi-Fi direct pour échanger. Une dizaine de joueurs est
+  réaliste en Wi-Fi ; en Bluetooth, compter plutôt 4 à 7 invités (non mesuré).
+- Android : il faut les services Google (pas de Huawei récent), le Bluetooth allumé
+  et les autorisations « appareils à proximité » (et la localisation avant Android 13).
+- iPhone : l'app doit rester au premier plan (iOS suspend Multipeer en arrière-plan).
+- Hôte Android en Bluetooth : le passage en Wi-Fi direct peut couper le Wi-Fi de
+  l'hôte, donc ses invités Wi-Fi. En cas de doute, désactiver Bluetooth ou Wi-Fi.
+- iPhone, découverte Wi-Fi : depuis iOS 14, la diffusion UDP demande une autorisation
+  spéciale d'Apple (`multicast networking`) que l'app n'a pas. La découverte Wi-Fi
+  peut donc ne pas fonctionner sur iPhone ; le Bluetooth iPhone ou « Rejoindre par
+  adresse » restent possibles.
 
 **Défis**
 - 3 **missions du jour** (jouer, trouver des mots uniques, dire STOP en

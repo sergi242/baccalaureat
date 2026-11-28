@@ -1800,6 +1800,42 @@ abstract class AppLocalizations {
   /// **'{name} t\'invite à jouer'**
   String pushInvite(String name);
 
+  /// No description provided for @nearbyWifi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi'**
+  String get nearbyWifi;
+
+  /// No description provided for @nearbyBluetooth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bluetooth'**
+  String get nearbyBluetooth;
+
+  /// No description provided for @nearbyTechHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Wi-Fi : tous les téléphones sur le même réseau ou partage de connexion. Bluetooth : sans réseau, Android avec Android et iPhone avec iPhone.'**
+  String get nearbyTechHint;
+
+  /// No description provided for @bluetoothPermission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise le Bluetooth et les appareils à proximité pour jouer sans réseau.'**
+  String get bluetoothPermission;
+
+  /// No description provided for @bluetoothFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bluetooth indisponible (désactivé, autorisation refusée ou téléphone sans services Google). Le Wi-Fi reste actif.'**
+  String get bluetoothFailed;
+
+  /// No description provided for @hostingOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salon visible en {tech}'**
+  String hostingOn(String tech);
+
   /// No description provided for @dailyAlreadyPlayed.
   ///
   /// In fr, this message translates to:

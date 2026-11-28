@@ -959,6 +959,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get nearbyWifi => 'Wi-Fi';
+
+  @override
+  String get nearbyBluetooth => 'Bluetooth';
+
+  @override
+  String get nearbyTechHint =>
+      'Wi-Fi: all phones on the same network or hotspot. Bluetooth: no network, Android with Android and iPhone with iPhone.';
+
+  @override
+  String get bluetoothPermission =>
+      'Allow Bluetooth and nearby devices to play without a network.';
+
+  @override
+  String get bluetoothFailed =>
+      'Bluetooth unavailable (off, permission refused, or no Google services). Wi-Fi stays on.';
+
+  @override
+  String hostingOn(String tech) {
+    return 'Room visible on $tech';
+  }
+
+  @override
   String get dailyAlreadyPlayed =>
       'Already played today. Replay to beat your score.';
 }

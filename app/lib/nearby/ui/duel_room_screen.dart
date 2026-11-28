@@ -19,65 +19,103 @@ import '../lan.dart';
 /// Stable id of this phone in nearby games (to come back after a drop).
 Future<String> _deviceToken() async {
   final prefs = await SharedPreferences.getInstance();
-  return prefs.getString('nearby.token') ??
-      await (() async {
-        final t = newPlayerToken();
-        await prefs.setString('nearby.token', t);
-        return t;
-      })();
+  final saved = prefs.getString('nearby.token');
+  if (saved != null) return saved;
+  final token = newPlayerToken();
+  await prefs.setString('nearby.token', token);
+  return token;
 }
 
-/// Hosts a nearby room with these settings (same body as an online room)
-/// and opens it.
+String techLabel(Set<NearbyTech> techs, String wifi, String bluetooth) {
+  final names = [
+    if (techs.contains(NearbyTech.wifi)) wifi,
+    if (techs.contains(NearbyTech.bluetooth)) bluetooth,
+  ];
+  return names.join(' + ');
+}
+
+/// Hosts a nearby room with these settings (same body as an online room),
+/// visible on Wi-Fi and/or Bluetooth, and opens it.
 Future<void> hostNearbyRoom(
   BuildContext context,
   Map<String, dynamic> body,
 ) async {
   final profile = context.read<ProfileController>();
   final settings = context.read<SettingsController>();
+  final l = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
   final dictionary = await context.loadDictionary();
+  if (!context.mounted) return;
+
+  var direct = settings.nearbyBluetooth && directSupported;
+  if (direct && !await ensureDirectPermissions()) {
+    direct = false;
+    messenger.showSnackBar(SnackBar(content: Text(l.bluetoothPermission)));
+  }
   final engine = LocalRoomEngine(
     dictionary: dictionary,
     settings: body,
     mode: body['mode'] as String? ?? 'classic',
     onLearn: (cat, w) => settings.learn(dictionary.language, cat, w),
   );
-  final host = LanHost(engine, name: profile.pseudo, avatar: profile.avatar);
+  final server = RoomServer(
+    engine,
+    name: profile.pseudo,
+    avatar: profile.avatar,
+  );
   try {
-    await host.start();
-    final (transport, bundle) = await LanTransport.connect(
-      host: '127.0.0.1',
-      port: host.port,
+    for (final listener in createHostListeners(
+      wifi: settings.nearbyWifi,
+      direct: direct,
+    )) {
+      await server.addListener(listener);
+    }
+    if (server.techs.isEmpty) throw StateError('no_technology');
+    if (settings.nearbyBluetooth &&
+        directSupported &&
+        !server.techs.contains(NearbyTech.bluetooth)) {
+      messenger.showSnackBar(SnackBar(content: Text(l.bluetoothFailed)));
+    }
+    // The host plays like everybody else, through an in-memory pipe.
+    final (hostSide, playerSide) = memoryChannelPair();
+    server.attach(hostSide);
+    final (transport, bundle) = await ChannelTransport.connect(
+      playerSide,
       name: profile.pseudo,
       avatar: profile.avatar,
       token: await _deviceToken(),
     );
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      await server.stop();
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => OnlineRoomScreen(
           bundle: bundle,
           transport: transport,
-          nearbyHost: host,
+          nearbyHost: server,
         ),
       ),
     );
   } catch (e) {
-    await host.stop();
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.errGeneric)));
-    }
+    await server.stop();
+    messenger.showSnackBar(SnackBar(content: Text(l.errGeneric)));
   }
 }
 
-Future<void> joinNearbyRoom(BuildContext context, String host, int port) async {
+/// Opens a room found on the radar (any technology) or typed by address.
+Future<void> joinNearbyChannel(
+  BuildContext context,
+  Future<Channel> Function() connect,
+) async {
   final profile = context.read<ProfileController>();
   final l = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
   try {
-    final (transport, bundle) = await LanTransport.connect(
-      host: host,
-      port: port,
+    final channel = await connect();
+    final (transport, bundle) = await ChannelTransport.connect(
+      channel,
       name: profile.pseudo,
       avatar: profile.avatar,
       token: await _deviceToken(),
@@ -89,22 +127,19 @@ Future<void> joinNearbyRoom(BuildContext context, String host, int port) async {
       ),
     );
   } on ApiException catch (e) {
-    if (!context.mounted) return;
     final text = switch (e.code) {
       'game_already_started' => l.errGameStarted,
       'room_full' => l.errRoomFull,
       _ => l.onlineError,
     };
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    messenger.showSnackBar(SnackBar(content: Text(text)));
   } catch (_) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.onlineError)));
-    }
+    messenger.showSnackBar(SnackBar(content: Text(l.onlineError)));
   }
 }
 
-/// "Duel Room": finds games hosted by phones around (same Wi-Fi or hotspot).
+/// "Duel Room": finds games hosted by phones around, over Wi-Fi (everyone)
+/// and Bluetooth (Android with Android, iPhone with iPhone).
 class DuelRoomScreen extends StatefulWidget {
   const DuelRoomScreen({super.key});
 
@@ -113,24 +148,61 @@ class DuelRoomScreen extends StatefulWidget {
 }
 
 class _DuelRoomScreenState extends State<DuelRoomScreen> {
-  final _discovery = LanDiscovery();
-  StreamSubscription<List<NearbyRoom>>? _sub;
-  List<NearbyRoom> _rooms = const [];
+  MergedDiscovery? _discovery;
+  StreamSubscription<List<DiscoveredRoom>>? _sub;
+  List<DiscoveredRoom> _rooms = const [];
+  bool _bluetoothFailed = false;
 
   @override
   void initState() {
     super.initState();
-    if (lanSupported) {
-      _discovery.start().then((_) {
-        _sub = _discovery.rooms.listen((r) => setState(() => _rooms = r));
-      }, onError: (_) {});
+    _startRadar();
+  }
+
+  Future<void> _startRadar() async {
+    // Read everything from the context before the first await.
+    final settings = context.read<SettingsController>();
+    final profile = context.read<ProfileController>();
+    await _stopRadar();
+    if (!nearbySupported || !mounted) return;
+    var direct = settings.nearbyBluetooth && directSupported;
+    if (direct && !await ensureDirectPermissions()) {
+      direct = false;
+      if (mounted) setState(() => _bluetoothFailed = true);
     }
+    if (!mounted) return;
+    final merged = MergedDiscovery(
+      createDiscoveries(
+        profile.pseudo,
+        wifi: settings.nearbyWifi,
+        direct: direct,
+      ),
+    );
+    _discovery = merged;
+    await merged.start();
+    if (!mounted) return;
+    setState(() {
+      _bluetoothFailed =
+          _bluetoothFailed || merged.failures.containsKey(NearbyTech.bluetooth);
+    });
+    _sub = merged.rooms.listen((r) {
+      if (mounted) setState(() => _rooms = r);
+    });
+  }
+
+  Future<void> _stopRadar() async {
+    await _sub?.cancel();
+    _sub = null;
+    final d = _discovery;
+    _discovery = null;
+    _rooms = const [];
+    await d?.stop();
   }
 
   @override
   void dispose() {
     _sub?.cancel();
-    _discovery.stop();
+    _discovery?.stop();
     super.dispose();
   }
 
@@ -163,18 +235,28 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
     final a = address?.trim() ?? '';
     if (a.isEmpty || !mounted) return;
     final parts = a.split(':');
-    await joinNearbyRoom(
-      context,
-      parts.first,
-      parts.length > 1 ? int.tryParse(parts[1]) ?? nearbyPort : nearbyPort,
-    );
+    final port = parts.length > 1
+        ? int.tryParse(parts[1]) ?? nearbyPort
+        : nearbyPort;
+    await joinNearbyChannel(context, () => connectByAddress(parts.first, port));
+  }
+
+  void _toggle({bool? wifi, bool? bluetooth}) {
+    context.read<SettingsController>().update((s) {
+      if (wifi != null) s.nearbyWifi = wifi;
+      if (bluetooth != null) s.nearbyBluetooth = bluetooth;
+      // Keep at least one technology on.
+      if (!s.nearbyWifi && !s.nearbyBluetooth) s.nearbyWifi = true;
+    });
+    _startRadar();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final profile = context.watch<ProfileController>();
-    final open = _rooms.where((r) => r.open).toList();
+    final settings = context.watch<SettingsController>();
+    final open = _rooms.where((r) => r.advert.open).toList();
     return Scaffold(
       appBar: AppBar(
         title: Text(l.duelRoom),
@@ -182,7 +264,7 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
           IconButton(
             tooltip: l.joinByIp,
             icon: const Icon(Icons.dialpad_rounded),
-            onPressed: lanSupported ? _joinByAddress : null,
+            onPressed: nearbySupported ? _joinByAddress : null,
           ),
         ],
       ),
@@ -205,18 +287,20 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                       ),
                       for (final r in open)
                         RadarPlayer(
-                          key: r.id,
-                          avatar: r.avatar,
-                          name: r.name,
-                          badge: l.playersCount(r.players, r.maxPlayers),
-                          onTap: () => joinNearbyRoom(context, r.host, r.port),
+                          key: r.advert.id,
+                          avatar: r.advert.avatar,
+                          name: r.advert.name,
+                          badge:
+                              '${l.playersCount(r.advert.players, r.advert.max)}'
+                              ' · ${techLabel(r.techs, l.nearbyWifi, l.nearbyBluetooth)}',
+                          onTap: () => joinNearbyChannel(context, r.connect),
                         ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      !lanSupported
+                      !nearbySupported
                           ? l.nearbyUnsupported
                           : open.isEmpty
                           ? l.nearbySearching
@@ -227,7 +311,27 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      FilterChip(
+                        avatar: const Icon3D('globe', size: 20),
+                        label: Text(l.nearbyWifi),
+                        selected: settings.nearbyWifi,
+                        onSelected: (v) => _toggle(wifi: v),
+                      ),
+                      if (directSupported)
+                        FilterChip(
+                          avatar: const Icon3D('phone', size: 20),
+                          label: Text(l.nearbyBluetooth),
+                          selected: settings.nearbyBluetooth,
+                          onSelected: (v) => _toggle(bluetooth: v),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   GlassCard(
                     child: Row(
                       children: [
@@ -237,6 +341,19 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l.nearbyTechHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  if (_bluetoothFailed && settings.nearbyBluetooth)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        l.bluetoothFailed,
+                        style: const TextStyle(color: AppColors.amber),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -245,12 +362,18 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
               child: NeonButton(
                 label: l.hostRoom,
                 icon: Icons.add_rounded,
-                onPressed: lanSupported
-                    ? () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const CreateRoomScreen(nearby: true),
-                        ),
-                      )
+                onPressed: nearbySupported
+                    ? () async {
+                        await _stopRadar(); // a phone is host or guest, not both
+                        if (!context.mounted) return;
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                const CreateRoomScreen(nearby: true),
+                          ),
+                        );
+                        if (mounted) _startRadar();
+                      }
                     : null,
               ),
             ),
