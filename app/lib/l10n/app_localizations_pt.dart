@@ -1177,4 +1177,57 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dailyAlreadyPlayed =>
       'Já jogou hoje. Jogue de novo para melhorar.';
+
+  @override
+  String get messages => 'Mensagens';
+
+  @override
+  String get friendsMenu => 'Amigos';
+
+  @override
+  String get newMessage => 'Nova mensagem';
+
+  @override
+  String get pickFriend => 'Escolha um amigo';
+
+  @override
+  String get noConversations => 'Nenhuma conversa';
+
+  @override
+  String get noConversationsHint => 'Escreva a um amigo para começar.';
+
+  @override
+  String get noMessagesYet => 'Diga olá!';
+
+  @override
+  String get typeMessage => 'Digite uma mensagem…';
+
+  @override
+  String get voiceMessage => 'Mensagem de voz';
+
+  @override
+  String get recordingTitle => 'Gravando…';
+
+  @override
+  String get recordingHint =>
+      'Toque no microfone para enviar, na lixeira para cancelar.';
+
+  @override
+  String get micPermission =>
+      'Permita o microfone para enviar mensagens de voz.';
+
+  @override
+  String get sendFailed => 'Mensagem não enviada. Tente de novo.';
+
+  @override
+  String get voiceUnavailable => 'Mensagens de voz não estão disponíveis aqui.';
+
+  @override
+  String get notFriendsChat => 'Só amigos podem escrever para você.';
+
+  @override
+  String get addFriendsFirst => 'Adicione amigos para conversar.';
+
+  @override
+  String get addFriendsAction => 'Adicionar amigos';
 }

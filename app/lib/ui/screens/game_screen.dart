@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../audio/sfx.dart';
 import '../../data/dictionary.dart';
 import '../../game/game_controller.dart';
 import '../../models/game_mode.dart';
@@ -99,12 +100,14 @@ class _GameScreenState extends State<GameScreen> {
         game.secondsLeft <= 5 &&
         game.secondsLeft > 0) {
       _haptic(HapticFeedback.selectionClick);
+      Sfx.play(Sound.tick);
     }
 
     if (game.phase != _lastPhase) {
       final previous = _lastPhase;
       _lastPhase = game.phase;
       if (game.phase == GamePhase.playing) {
+        Sfx.play(Sound.start);
         for (final f in _fields.values) {
           f.clear();
         }
@@ -116,7 +119,7 @@ class _GameScreenState extends State<GameScreen> {
       if (game.phase == GamePhase.roundOver && previous == GamePhase.playing) {
         FocusManager.instance.primaryFocus?.unfocus();
         _haptic(HapticFeedback.heavyImpact);
-        if (settings.sound) SystemSound.play(SystemSoundType.alert);
+        Sfx.play(Sound.stop);
         setState(() => _showStopFlash = true);
         Timer(const Duration(milliseconds: 1400), () {
           if (mounted) setState(() => _showStopFlash = false);
@@ -137,6 +140,7 @@ class _GameScreenState extends State<GameScreen> {
   void _finish() {
     final summary = game.summary();
     final (xp, trophies) = context.read<ProfileController>().record(summary);
+    Sfx.play(summary.won ? Sound.win : Sound.lose);
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 500),

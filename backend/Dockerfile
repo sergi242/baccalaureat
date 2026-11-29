@@ -10,7 +10,7 @@ FROM dunglas/frankenphp:1-php8.4
 RUN install-php-extensions pdo_pgsql redis pcntl opcache intl zip
 WORKDIR /app
 COPY --from=vendor /app /app
-RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/app/private/voice storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

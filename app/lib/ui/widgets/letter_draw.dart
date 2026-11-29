@@ -1,6 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/services.dart';
+
+import '../../audio/sfx.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -51,6 +54,7 @@ class _LetterDrawState extends State<LetterDraw> with TickerProviderStateMixin {
         widget.pool[random.nextInt(widget.pool.length)],
       widget.letter,
     ];
+    Sfx.play(Sound.draw);
     _spin.addListener(_onSpinTick);
     _spin.forward().then((_) async {
       if (!mounted) return;

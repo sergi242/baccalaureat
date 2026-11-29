@@ -53,6 +53,8 @@ services:
     <<: *app
     expose: ["8000"]
     ports: ["127.0.0.1:8100:8000"] # for a host nginx
+    volumes:
+      - voicedata:/app/storage/app/private # voice notes survive rebuilds
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
       interval: 15s
@@ -94,6 +96,7 @@ services:
     depends_on: [app, reverb]
 
 volumes:
+  voicedata:
   pgdata:
   redisdata:
   caddy_data:

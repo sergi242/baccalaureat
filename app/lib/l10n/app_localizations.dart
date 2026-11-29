@@ -2219,6 +2219,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Défi déjà joué aujourd\'hui. Tu peux rejouer pour améliorer ton score.'**
   String get dailyAlreadyPlayed;
+
+  /// No description provided for @messages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @friendsMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get friendsMenu;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau message'**
+  String get newMessage;
+
+  /// No description provided for @pickFriend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis un ami'**
+  String get pickFriend;
+
+  /// No description provided for @noConversations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune conversation'**
+  String get noConversations;
+
+  /// No description provided for @noConversationsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris à un ami pour commencer à discuter.'**
+  String get noConversationsHint;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dis bonjour !'**
+  String get noMessagesYet;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écris un message…'**
+  String get typeMessage;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get voiceMessage;
+
+  /// No description provided for @recordingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement…'**
+  String get recordingTitle;
+
+  /// No description provided for @recordingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche le micro pour envoyer, la corbeille pour annuler.'**
+  String get recordingHint;
+
+  /// No description provided for @micPermission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorise le micro pour envoyer des messages vocaux.'**
+  String get micPermission;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message non envoyé. Réessaie.'**
+  String get sendFailed;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages vocaux ne sont pas disponibles ici.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @notFriendsChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls tes amis peuvent t\'écrire.'**
+  String get notFriendsChat;
+
+  /// No description provided for @addFriendsFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute des amis pour discuter avec eux.'**
+  String get addFriendsFirst;
+
+  /// No description provided for @addFriendsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des amis'**
+  String get addFriendsAction;
 }
 
 class _AppLocalizationsDelegate

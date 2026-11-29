@@ -4,6 +4,7 @@ use App\Game\Dictionary;
 use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DailyController;
+use App\Http\Controllers\Api\DirectMessageController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\RoomController;
@@ -56,6 +57,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('friends', [FriendController::class, 'store']);
     Route::post('friends/{user}/accept', [FriendController::class, 'accept']);
     Route::delete('friends/{user}', [FriendController::class, 'destroy']);
+
+    Route::get('messages', [DirectMessageController::class, 'index']);
+    Route::get('messages/audio/{message}', [DirectMessageController::class, 'audio']);
+    Route::get('messages/{user}', [DirectMessageController::class, 'show']);
+    Route::post('messages/{user}', [DirectMessageController::class, 'store'])->middleware('throttle:30,1');
 
     Route::get('leaderboard', [LeaderboardController::class, 'index']);
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -61,6 +62,51 @@ class Api {
   Future<dynamic> patch(String path, Object body) =>
       _send('PATCH', path, body: body);
   Future<dynamic> delete(String path) => _send('DELETE', path);
+
+  /// Sends a file with a few text fields (voice note).
+  Future<dynamic> postFile(
+    String path, {
+    required String field,
+    required Uint8List bytes,
+    required String filename,
+    Map<String, String> fields = const {},
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..headers.addAll({
+        'Accept': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      })
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes(field, bytes, filename: filename),
+      );
+    final response = await http.Response.fromStream(
+      await _http.send(request).timeout(const Duration(seconds: 30)),
+    );
+    final text = utf8.decode(response.bodyBytes);
+    final data = text.isEmpty ? null : jsonDecode(text);
+    if (response.statusCode >= 400) {
+      final code = data is Map && data['message'] is String
+          ? data['message'] as String
+          : 'http_${response.statusCode}';
+      throw ApiException(response.statusCode, code);
+    }
+    return data;
+  }
+
+  /// Downloads a file that needs the account token (voice note).
+  Future<Uint8List> getBytes(String path) async {
+    final response = await _http
+        .get(
+          _uri(path),
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        )
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode >= 400) {
+      throw ApiException(response.statusCode, 'http_${response.statusCode}');
+    }
+    return response.bodyBytes;
+  }
 
   /// Pusher protocol channel authorization (`/api/broadcasting/auth`).
   Future<Map<String, dynamic>> authorizeChannel(

@@ -708,5 +708,22 @@
   "profileSetup": "Configurer mon profil",
   "wizModeTeams": "Équipes",
   "wizModeSolo": "Chacun pour soi",
-  "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score."
+  "dailyAlreadyPlayed": "Défi déjà joué aujourd'hui. Tu peux rejouer pour améliorer ton score.",
+  "messages": "Messages",
+  "friendsMenu": "Amis",
+  "newMessage": "Nouveau message",
+  "pickFriend": "Choisis un ami",
+  "noConversations": "Aucune conversation",
+  "noConversationsHint": "Écris à un ami pour commencer à discuter.",
+  "noMessagesYet": "Dis bonjour !",
+  "typeMessage": "Écris un message…",
+  "voiceMessage": "Message vocal",
+  "recordingTitle": "Enregistrement…",
+  "recordingHint": "Touche le micro pour envoyer, la corbeille pour annuler.",
+  "micPermission": "Autorise le micro pour envoyer des messages vocaux.",
+  "sendFailed": "Message non envoyé. Réessaie.",
+  "voiceUnavailable": "Les messages vocaux ne sont pas disponibles ici.",
+  "notFriendsChat": "Seuls tes amis peuvent t'écrire.",
+  "addFriendsFirst": "Ajoute des amis pour discuter avec eux.",
+  "addFriendsAction": "Ajouter des amis"
 }

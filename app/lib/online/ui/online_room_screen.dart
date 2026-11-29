@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../audio/sfx.dart';
 import '../../game/game_controller.dart' show GameSummary;
 import '../../models/game_mode.dart';
 import '../../models/round_result.dart';
@@ -113,6 +114,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
     }
     if (phase != _lastPhase) {
       if (phase == OnlinePhase.playing) {
+        Sfx.play(Sound.start);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final first = room.state.categories.firstOrNull;
           if (first != null) _focusFor(first.id).requestFocus();
@@ -122,7 +124,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
           phase == OnlinePhase.collecting) {
         FocusManager.instance.primaryFocus?.unfocus();
         _haptic(HapticFeedback.heavyImpact);
-        if (settings.sound) SystemSound.play(SystemSoundType.alert);
+        Sfx.play(Sound.stop);
         final by = room.state.round?.stoppedBy;
         final l = context.l10n;
         _showFlash(
@@ -147,6 +149,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
     final ranking = room.state.ranking ?? const [];
     final me = ranking.where((r) => r.userId == room.myId).firstOrNull;
     if (me == null) return;
+    Sfx.play(me.rank == 1 ? Sound.win : Sound.lose);
     final stats = room.myStats;
     context.read<ProfileController>().record(
       GameSummary(
@@ -179,6 +182,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
       case 'chat':
         final m = data['message'] as ChatMessage;
         if (m.userId != room.myId) {
+          Sfx.play(Sound.message);
           _showToast('${room.state.player(m.userId)?.name ?? '?'} : ${m.body}');
         }
     }

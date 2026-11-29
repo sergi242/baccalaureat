@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../audio/sfx.dart';
 import '../theme/app_theme.dart';
 import 'avatars.dart';
 
@@ -60,6 +61,7 @@ class _NeonButtonState extends State<NeonButton> {
         onTap: enabled
             ? () {
                 HapticFeedback.lightImpact();
+                Sfx.play(Sound.tap);
                 widget.onPressed!();
               }
             : null,

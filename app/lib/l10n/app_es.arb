@@ -352,5 +352,22 @@
   "profileSetup": "Configurar mi perfil",
   "wizModeTeams": "Equipos",
   "wizModeSolo": "Individual",
-  "dailyAlreadyPlayed": "Ya jugaste hoy. Repite para mejorar tu puntuación."
+  "dailyAlreadyPlayed": "Ya jugaste hoy. Repite para mejorar tu puntuación.",
+  "messages": "Mensajes",
+  "friendsMenu": "Amigos",
+  "newMessage": "Nuevo mensaje",
+  "pickFriend": "Elige un amigo",
+  "noConversations": "Sin conversaciones",
+  "noConversationsHint": "Escribe a un amigo para empezar.",
+  "noMessagesYet": "¡Saluda!",
+  "typeMessage": "Escribe un mensaje…",
+  "voiceMessage": "Mensaje de voz",
+  "recordingTitle": "Grabando…",
+  "recordingHint": "Toca el micro para enviar, la papelera para cancelar.",
+  "micPermission": "Permite el micrófono para enviar mensajes de voz.",
+  "sendFailed": "Mensaje no enviado. Inténtalo de nuevo.",
+  "voiceUnavailable": "Los mensajes de voz no están disponibles aquí.",
+  "notFriendsChat": "Solo tus amigos pueden escribirte.",
+  "addFriendsFirst": "Añade amigos para hablar con ellos.",
+  "addFriendsAction": "Añadir amigos"
 }

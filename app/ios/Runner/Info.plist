@@ -8,6 +8,8 @@
 		<string>_petitbac._tcp</string>
 		<string>_petitbac._udp</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pour envoyer des messages vocaux à tes amis.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Pour jouer avec les personnes autour de toi (Duel Room).</string>
 	<key>NSAppTransportSecurity</key>

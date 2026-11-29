@@ -7,6 +7,7 @@ import '../push/push_service.dart';
 import '../state/profile_controller.dart';
 import '../state/settings_controller.dart';
 import 'api.dart';
+import 'direct_messages.dart';
 import 'models.dart';
 import 'tournament_models.dart';
 import 'realtime.dart';
@@ -63,12 +64,20 @@ class OnlineSession extends ChangeNotifier {
   final _invitations = StreamController<Invitation>.broadcast();
   final _friendEvents = StreamController<String>.broadcast();
   final _matchReady = StreamController<MatchReady>.broadcast();
+  final _dms = StreamController<(DirectMessage, OnlineUser)>.broadcast();
+
+  /// Messages not read yet (badge of the Messages button).
+  int unreadMessages = 0;
+
+  /// Friend whose chat is open: their messages are read at once.
+  int? openChatWith;
   StreamSubscription<RealtimeEvent>? _eventsSub;
   Future<void>? _pending;
 
   Stream<Invitation> get invitations => _invitations.stream;
   Stream<String> get friendEvents => _friendEvents.stream;
   Stream<MatchReady> get matchReady => _matchReady.stream;
+  Stream<(DirectMessage, OnlineUser)> get directMessages => _dms.stream;
   String? get country => _prefs.getString(_countryKey);
   String get serverUrl {
     final url = settings.serverUrl.trim();
@@ -133,6 +142,7 @@ class OnlineSession extends ChangeNotifier {
       await _openRealtime();
       status = OnlineStatus.ready;
       _startPush();
+      refreshUnread();
     } catch (e) {
       status = OnlineStatus.error;
       error = e.toString();
@@ -191,6 +201,18 @@ class OnlineSession extends ChangeNotifier {
             e.data['round'] as int,
           ),
         );
+      } else if (e.name == 'dm.new') {
+        final m = DirectMessage.fromJson(
+          e.data['message'] as Map<String, dynamic>,
+        );
+        final from = OnlineUser.fromJson(
+          e.data['from'] as Map<String, dynamic>,
+        );
+        if (openChatWith != from.id) {
+          unreadMessages++;
+          notifyListeners();
+        }
+        _dms.add((m, from));
       } else {
         _friendEvents.add(e.name);
       }
@@ -277,6 +299,58 @@ class OnlineSession extends ChangeNotifier {
 
   Future<void> removeFriend(int id) => api!.delete('friends/$id');
 
+  // ----------------------------------------------------------- messages
+
+  Future<List<Conversation>> conversations() async {
+    final j = await api!.get('messages') as Map<String, dynamic>;
+    unreadMessages = j['unread'] as int? ?? 0;
+    notifyListeners();
+    return (j['conversations'] as List)
+        .map((e) => Conversation.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> refreshUnread() async {
+    try {
+      await conversations();
+    } catch (_) {}
+  }
+
+  /// Last messages with [userId], oldest first. Marks theirs as read.
+  Future<List<DirectMessage>> thread(int userId, {int? before}) async {
+    final j = await api!.get('messages/$userId', {
+      if (before != null) 'before': '$before',
+    }) as Map<String, dynamic>;
+    refreshUnread();
+    return (j['messages'] as List)
+        .map((e) => DirectMessage.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<DirectMessage> sendText(int userId, String body) async =>
+      DirectMessage.fromJson(
+        (await api!.post('messages/$userId', {'body': body}))['message']
+            as Map<String, dynamic>,
+      );
+
+  Future<DirectMessage> sendVoice(
+    int userId,
+    Uint8List bytes,
+    int seconds,
+  ) async => DirectMessage.fromJson(
+    (await api!.postFile(
+          'messages/$userId',
+          field: 'audio',
+          bytes: bytes,
+          filename: 'voice.m4a',
+          fields: {'seconds': '$seconds'},
+        ))['message']
+        as Map<String, dynamic>,
+  );
+
+  Future<Uint8List> voiceBytes(int messageId) =>
+      api!.getBytes('messages/audio/$messageId');
+
   Future<void> invite(String roomCode, int userId) =>
       api!.post('rooms/$roomCode/invite', {'user_id': userId});
 
@@ -290,6 +364,7 @@ class OnlineSession extends ChangeNotifier {
     _invitations.close();
     _friendEvents.close();
     _matchReady.close();
+    _dms.close();
     super.dispose();
   }
 }
