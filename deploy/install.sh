@@ -55,7 +55,7 @@ for h in "$API" "$WS"; do
 done
 
 say "4/6 Configuration (.env)"
-if [ -f .env ] && ! grep -q "CHANGE\|docker compose" .env; then
+if [ -f .env ] && ! grep -qE '^[^#]*(CHANGE|example\.com|docker compose)' .env; then
   echo ".env already filled, kept as is."
 else
   cp .env.production.example .env
@@ -70,8 +70,8 @@ else
   chmod 600 .env
   echo ".env generated with fresh secrets."
 fi
-if grep -q "CHANGE\|example.com" .env; then
-  echo "!! .env still has placeholders:"; grep -n "CHANGE\|example.com" .env; exit 1
+if grep -qE '^[^#]*(CHANGE|example\.com)' .env; then
+  echo "!! .env still has placeholders:"; grep -nE '^[^#]*(CHANGE|example\.com)' .env; exit 1
 fi
 
 say "5/6 Firewall + build + start"
