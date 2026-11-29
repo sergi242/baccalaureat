@@ -52,6 +52,7 @@ services:
   app:
     <<: *app
     expose: ["8000"]
+    ports: ["127.0.0.1:8100:8000"] # for a host nginx
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
       interval: 15s
@@ -62,6 +63,7 @@ services:
     <<: *app
     command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
     expose: ["8080"]
+    ports: ["127.0.0.1:8101:8080"] # for a host nginx
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8080) ? 0 : 1);"]
       interval: 15s
@@ -79,6 +81,7 @@ services:
 
   caddy:
     image: caddy:2
+    profiles: ["caddy"] # only when nothing else owns ports 80/443
     restart: unless-stopped
     ports: ["80:80", "443:443"]
     environment:

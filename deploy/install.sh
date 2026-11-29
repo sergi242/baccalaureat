@@ -79,7 +79,60 @@ if command -v ufw >/dev/null 2>&1; then
   $SUDO ufw allow 22/tcp >/dev/null 2>&1 || true
   $SUDO ufw allow 80,443/tcp >/dev/null 2>&1 || true
 fi
-docker compose up -d --build
+# Who owns ports 80/443? An existing nginx/apache keeps them (we sit behind
+# it); otherwise our own Caddy takes them and handles HTTPS.
+if $SUDO ss -tlnp 2>/dev/null | grep -qE ':(80|443) ' && ! docker ps --format '{{.Names}}' | grep -q caddy; then
+  MODE=nginx
+else
+  MODE=caddy
+fi
+echo "front: $MODE"
+if [ "$MODE" = caddy ]; then
+  COMPOSE_PROFILES=caddy docker compose up -d --build
+else
+  docker compose up -d --build
+  command -v nginx >/dev/null 2>&1 || { echo "!! ports 80/443 are used but not by nginx; stop that service or proxy $API -> 127.0.0.1:8100 and $WS -> 127.0.0.1:8101 yourself."; exit 1; }
+  CONF=/etc/nginx/sites-available/petitbac
+  $SUDO tee "$CONF" >/dev/null <<NGINX
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $API;
+    client_max_body_size 10m;
+    location / {
+        proxy_pass http://127.0.0.1:8100;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $WS;
+    location / {
+        proxy_pass http://127.0.0.1:8101;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+}
+NGINX
+  $SUDO ln -sf "$CONF" /etc/nginx/sites-enabled/petitbac
+  $SUDO nginx -t
+  $SUDO systemctl reload nginx
+  if ! command -v certbot >/dev/null 2>&1; then
+    $SUDO apt-get install -y certbot python3-certbot-nginx
+  fi
+  $SUDO certbot --nginx --non-interactive --agree-tos --redirect \
+    --register-unsafely-without-email -d "$API" -d "$WS"
+fi
 docker compose ps
 
 say "6/6 Health check"
@@ -95,6 +148,6 @@ if [ "$ok" = 1 ]; then
   echo "App build:  flutter build apk --release --dart-define=API_URL=https://$API"
 else
   echo "!! https://$API/up not answering yet (certificate or DNS pending?)."
-  echo "   docker compose logs --tail=60 caddy app"
+  echo "   docker compose logs --tail=60 app reverb"
   exit 1
 fi
