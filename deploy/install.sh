@@ -91,7 +91,7 @@ if [ "$MODE" = caddy ]; then
   COMPOSE_PROFILES=caddy docker compose up -d --build
 else
   docker compose up -d --build
-  command -v nginx >/dev/null 2>&1 || { echo "!! ports 80/443 are used but not by nginx; stop that service or proxy $API -> 127.0.0.1:8100 and $WS -> 127.0.0.1:8101 yourself."; exit 1; }
+  [ -x /usr/sbin/nginx ] || command -v nginx >/dev/null 2>&1 || { echo "!! ports 80/443 are used but not by nginx; stop that service or proxy $API -> 127.0.0.1:8100 and $WS -> 127.0.0.1:8101 yourself."; exit 1; }
   CONF=/etc/nginx/sites-available/petitbac
   $SUDO tee "$CONF" >/dev/null <<NGINX
 server {
@@ -125,7 +125,7 @@ server {
 }
 NGINX
   $SUDO ln -sf "$CONF" /etc/nginx/sites-enabled/petitbac
-  $SUDO nginx -t
+  $SUDO /usr/sbin/nginx -t
   $SUDO systemctl reload nginx
   if ! command -v certbot >/dev/null 2>&1; then
     $SUDO apt-get install -y certbot python3-certbot-nginx
