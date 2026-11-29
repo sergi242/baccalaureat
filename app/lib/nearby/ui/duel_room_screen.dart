@@ -290,9 +290,10 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                           key: r.advert.id,
                           avatar: r.advert.avatar,
                           name: r.advert.name,
+                          // Two lines: the radar label is narrow.
                           badge:
-                              '${l.playersCount(r.advert.players, r.advert.max)}'
-                              ' · ${techLabel(r.techs, l.nearbyWifi, l.nearbyBluetooth)}',
+                              '${l.playersCount(r.advert.players, r.advert.max)}\n'
+                              '${techLabel(r.techs, l.nearbyWifi, l.nearbyBluetooth)}',
                           onTap: () => joinNearbyChannel(context, r.connect),
                         ),
                     ],

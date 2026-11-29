@@ -193,7 +193,8 @@ class _RadarRoomState extends State<RadarRoom>
                                 ],
                               ),
 
-                              maxLines: 1,
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 12,
