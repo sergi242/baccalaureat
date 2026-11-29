@@ -81,7 +81,7 @@ if command -v ufw >/dev/null 2>&1; then
 fi
 # Who owns ports 80/443? An existing nginx/apache keeps them (we sit behind
 # it); otherwise our own Caddy takes them and handles HTTPS.
-if $SUDO ss -tlnp 2>/dev/null | grep -qE ':(80|443) ' && ! docker ps --format '{{.Names}}' | grep -q caddy; then
+if ss -tln 2>/dev/null | grep -qE ':(80|443) ' && ! docker ps --format '{{.Names}}' | grep -q caddy; then
   MODE=nginx
 else
   MODE=caddy
@@ -90,6 +90,7 @@ echo "front: $MODE"
 if [ "$MODE" = caddy ]; then
   COMPOSE_PROFILES=caddy docker compose up -d --build
 else
+  docker rm -f deploy-caddy-1 >/dev/null 2>&1 || true
   docker compose up -d --build
   [ -x /usr/sbin/nginx ] || command -v nginx >/dev/null 2>&1 || { echo "!! ports 80/443 are used but not by nginx; stop that service or proxy $API -> 127.0.0.1:8100 and $WS -> 127.0.0.1:8101 yourself."; exit 1; }
   CONF=/etc/nginx/sites-available/petitbac
