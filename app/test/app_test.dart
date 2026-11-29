@@ -19,14 +19,13 @@ void main() {
     await tester.pumpWidget(PetitBacApp(prefs: prefs));
     await settle(tester);
 
-    expect(find.text('Bienvenue !'), findsOneWidget);
+    expect(find.text("Comment t'appelles-tu ?"), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Sam');
     await tester.pump();
-    await tester.scrollUntilVisible(
-      find.text("C'est parti !"),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.tap(find.text('Continuer'));
+    await settle(tester);
+    await tester.tap(find.text('Continuer'));
+    await settle(tester);
     await tester.tap(find.text("C'est parti !"));
     await settle(tester);
 

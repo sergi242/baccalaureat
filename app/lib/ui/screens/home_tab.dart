@@ -4,10 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/game_mode.dart';
 import '../../nearby/ui/duel_room_screen.dart';
 import '../../online/ui/create_room_screen.dart';
-import '../../online/ui/friends_screen.dart';
-import '../../online/ui/leaderboard_screen.dart';
 import '../../online/ui/online_gate.dart';
-import '../../online/ui/tournament_screens.dart';
 import '../../state/profile_controller.dart';
 import '../game_launcher.dart';
 import '../helpers.dart';
@@ -16,16 +13,13 @@ import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 
 class HomeTab extends StatelessWidget {
-  const HomeTab({super.key, this.onOpenChallenges});
-
-  /// Switches the bottom bar to the challenges tab.
-  final VoidCallback? onOpenChallenges;
+  const HomeTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
       children: [
         const _ProfileHeader(),
         const SizedBox(height: 18),
@@ -62,7 +56,6 @@ class HomeTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        _ChallengesCard(onTap: onOpenChallenges),
         SectionTitle(l.gameModes),
         SizedBox(
           height: 168,
@@ -270,78 +263,6 @@ class _BigTile extends StatelessWidget {
   }
 }
 
-class _ChallengesCard extends StatelessWidget {
-  const _ChallengesCard({this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final p = context.watch<ProfileController>();
-    final missions = p.missions();
-    final done = missions.where(p.missionDone).length;
-    final toClaim = p.missionsToClaim;
-    return GlassCard(
-      gradient: AppColors.warmGradient,
-      onTap: onTap,
-      child: Row(
-        children: [
-          const Icon3D('trophy', size: 60),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.challenges,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  l.dailyMissions,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    for (var i = 0; i < missions.length; i++)
-                      Container(
-                        width: 26,
-                        height: 10,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          color: i < done
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                    Text(
-                      '$done/${missions.length}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (toClaim > 0)
-            Badge(
-              label: Text('$toClaim'),
-              backgroundColor: AppColors.red,
-              child: const Icon3D('gift', size: 46),
-            )
-          else
-            const Icon(Icons.chevron_right_rounded, size: 32),
-        ],
-      ),
-    );
-  }
-}
-
 class _ModeTile extends StatelessWidget {
   const _ModeTile({required this.mode});
 
@@ -380,10 +301,16 @@ class _ModeTile extends StatelessWidget {
 }
 
 /// Signs in first, then opens an online screen.
-Future<void> _push(BuildContext context, Widget screen) async {
+Future<void> _push(
+  BuildContext context,
+  Widget screen, {
+  bool root = false,
+}) async {
   if (!await ensureOnline(context) || !context.mounted) return;
-  await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => screen));
+  await Navigator.of(
+    context,
+    rootNavigator: root,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
 }
 
 class _FriendsGrid extends StatelessWidget {
@@ -391,23 +318,16 @@ class _FriendsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final items = <(String, String, VoidCallback?)>[
-      ('team', l.createRoom, () => _push(context, const CreateRoomScreen())),
+      (
+        'team',
+        l.createRoom,
+        () => _push(context, const CreateRoomScreen(), root: true),
+      ),
       ('code_entry', l.joinRoom, () => joinWithCodeDialog(context)),
       (
         'team',
         l.teamMode,
-        () => _push(context, const CreateRoomScreen(teams: true)),
-      ),
-      ('heart', l.friends, () => _push(context, const FriendsScreen())),
-      (
-        'chart',
-        l.leaderboards,
-        () => _push(context, const LeaderboardScreen()),
-      ),
-      (
-        'ribbon',
-        l.tournaments,
-        () => _push(context, const TournamentsScreen()),
+        () => _push(context, const CreateRoomScreen(teams: true), root: true),
       ),
     ];
     return GridView.count(

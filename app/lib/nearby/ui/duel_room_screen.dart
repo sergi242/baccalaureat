@@ -36,7 +36,7 @@ String techLabel(Set<NearbyTech> techs, String wifi, String bluetooth) {
 
 /// Hosts a nearby room with these settings (same body as an online room),
 /// visible on Wi-Fi and/or Bluetooth, and opens it.
-Future<void> hostNearbyRoom(
+Future<bool> hostNearbyRoom(
   BuildContext context,
   Map<String, dynamic> body,
 ) async {
@@ -45,7 +45,7 @@ Future<void> hostNearbyRoom(
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final dictionary = await context.loadDictionary();
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
 
   var direct = settings.nearbyBluetooth && directSupported;
   if (direct && !await ensureDirectPermissions()) {
@@ -87,9 +87,9 @@ Future<void> hostNearbyRoom(
     );
     if (!context.mounted) {
       await server.stop();
-      return;
+      return false;
     }
-    await Navigator.of(context).push(
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => OnlineRoomScreen(
           bundle: bundle,
@@ -98,9 +98,11 @@ Future<void> hostNearbyRoom(
         ),
       ),
     );
+    return true;
   } catch (e) {
     await server.stop();
     messenger.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    return false;
   }
 }
 
@@ -121,7 +123,7 @@ Future<void> joinNearbyChannel(
       token: await _deviceToken(),
     );
     if (!context.mounted) return;
-    await Navigator.of(context).push(
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => OnlineRoomScreen(bundle: bundle, transport: transport),
       ),
@@ -367,7 +369,7 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
                     ? () async {
                         await _stopRadar(); // a phone is host or guest, not both
                         if (!context.mounted) return;
-                        await Navigator.of(context).push(
+                        await Navigator.of(context, rootNavigator: true).push(
                           MaterialPageRoute<void>(
                             builder: (_) =>
                                 const CreateRoomScreen(nearby: true),

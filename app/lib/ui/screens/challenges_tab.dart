@@ -11,6 +11,7 @@ import '../helpers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
+import '../widgets/states.dart';
 
 class ChallengesTab extends StatelessWidget {
   const ChallengesTab({super.key});
@@ -27,18 +28,9 @@ class ChallengesTab extends StatelessWidget {
     final p = context.watch<ProfileController>();
     final solo = p.dailyScore(DateTime.now());
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
       children: [
-        Row(
-          children: [
-            const Icon3D('trophy', size: 48),
-            const SizedBox(width: 10),
-            Text(
-              l.challenges,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
+        TabHeader(title: l.challenges, icon: 'trophy'),
         SectionTitle(l.dailyMissions),
         for (final m in p.missions()) _MissionCard(mission: m),
         SectionTitle(l.onlineDaily),

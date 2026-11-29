@@ -8,7 +8,7 @@ import '../models/game_mode.dart';
 import '../state/settings_controller.dart';
 import 'helpers.dart';
 import 'screens/game_screen.dart';
-import 'screens/setup_screen.dart';
+import 'screens/setup_wizard_screen.dart';
 
 BotDifficulty difficultyFromName(String name) =>
     BotDifficulty.values.asNameMap()[name] ?? BotDifficulty.medium;
@@ -39,7 +39,7 @@ GameConfig dailyConfig(Dictionary dictionary, DateTime day) {
 Future<void> openGame(BuildContext context, GameConfig config) async {
   final dictionary = await context.loadDictionary();
   if (!context.mounted) return;
-  await Navigator.of(context).push(
+  await Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       builder: (_) => GameScreen(config: config, dictionary: dictionary),
     ),
@@ -78,6 +78,7 @@ Future<void> launchMode(
       ),
     );
   }
-  await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => SetupScreen(mode: mode)));
+  await Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(builder: (_) => SetupWizardScreen(mode: mode)),
+  );
 }

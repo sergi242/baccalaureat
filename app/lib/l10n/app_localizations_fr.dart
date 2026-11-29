@@ -987,6 +987,198 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get navPlay => 'Jouer';
+
+  @override
+  String get navCommunity => 'Communauté';
+
+  @override
+  String get navTournaments => 'Tournois';
+
+  @override
+  String get navChallenges => 'Défis';
+
+  @override
+  String get tabStats => 'Stats';
+
+  @override
+  String get tabTrophies => 'Trophées';
+
+  @override
+  String get tabHistory => 'Historique';
+
+  @override
+  String get tabMissions => 'Missions';
+
+  @override
+  String get tabDaily => 'Défi du jour';
+
+  @override
+  String get tabRankings => 'Classements';
+
+  @override
+  String get tabFriends => 'Amis';
+
+  @override
+  String get settingsTitle => 'Réglages';
+
+  @override
+  String get settingsSound => 'Sons et vibrations';
+
+  @override
+  String get settingsServer => 'Serveur en ligne';
+
+  @override
+  String get settingsAbout => 'Barème et à propos';
+
+  @override
+  String get playModes => 'Modes de jeu';
+
+  @override
+  String get onlineHubTitle => 'Jouer en ligne';
+
+  @override
+  String get onlineHubStrangers => 'Contre des inconnus';
+
+  @override
+  String get onlineHubStrangersDesc => 'On te trouve une partie tout de suite';
+
+  @override
+  String get onlineHubPrivate => 'Salon privé';
+
+  @override
+  String get onlineHubPrivateDesc => 'Crée ta partie et invite tes amis';
+
+  @override
+  String get onlineHubJoin => 'Rejoindre avec un code';
+
+  @override
+  String get onlineHubJoinDesc => 'Tu as reçu un code de 6 caractères';
+
+  @override
+  String get onlineHubTeams => 'Par équipes';
+
+  @override
+  String get onlineHubTeamsDesc => '2 équipes, les points s\'additionnent';
+
+  @override
+  String get wizPrevious => 'Précédent';
+
+  @override
+  String get wizContinue => 'Continuer';
+
+  @override
+  String wizStepOf(int current, int total) {
+    return 'Étape $current sur $total';
+  }
+
+  @override
+  String get wizRecap => 'Récapitulatif';
+
+  @override
+  String get wizRecapIntro => 'Vérifie avant de lancer.';
+
+  @override
+  String get wizCategoriesQ => 'Quelles catégories ?';
+
+  @override
+  String get wizCategoriesHint => 'Choisis un pack ou compose le tien.';
+
+  @override
+  String get wizRulesQ => 'Les règles du jeu';
+
+  @override
+  String get wizOpponentsQ => 'Contre qui ?';
+
+  @override
+  String get wizTypeQ => 'Quel type de partie ?';
+
+  @override
+  String get wizNameQ => 'Comment s\'appelle ton tournoi ?';
+
+  @override
+  String get wizSizeQ => 'Combien de joueurs ?';
+
+  @override
+  String get wizPseudoQ => 'Comment t\'appelles-tu ?';
+
+  @override
+  String get wizAvatarQ => 'Choisis ton avatar';
+
+  @override
+  String get wizReadyQ => 'Tout est prêt !';
+
+  @override
+  String get wizTimerQ => 'Combien de temps par manche ?';
+
+  @override
+  String get wizRoundsQ => 'Combien de manches ?';
+
+  @override
+  String get wizOpponentsHint => 'Les IA jouent à ton niveau.';
+
+  @override
+  String get presetClassic => 'Classique';
+
+  @override
+  String get presetTravel => 'Voyage';
+
+  @override
+  String get presetPop => 'Culture pop';
+
+  @override
+  String get presetSport => 'Sport';
+
+  @override
+  String get presetExpress => 'Express';
+
+  @override
+  String get presetCustom => 'Sur mesure';
+
+  @override
+  String get typeClassicDesc => 'Chacun pour soi';
+
+  @override
+  String get typeTeamsDesc => '2 équipes, les points s\'additionnent';
+
+  @override
+  String get continueSetup => 'Reprendre là où tu t\'étais arrêté ?';
+
+  @override
+  String get loading => 'Chargement…';
+
+  @override
+  String get needOnline =>
+      'Connecte-toi au serveur pour accéder à cette section.';
+
+  @override
+  String get connect => 'Se connecter';
+
+  @override
+  String get noHistoryAction => 'Lancer une partie';
+
+  @override
+  String get noFriendsAction => 'Ajouter un ami';
+
+  @override
+  String get noTournamentsAction => 'Créer un tournoi';
+
+  @override
+  String get noEntriesAction => 'Jouer en ligne';
+
+  @override
+  String get tournamentLeaveConfirm => 'Quitter ce tournoi ?';
+
+  @override
+  String get profileSetup => 'Configurer mon profil';
+
+  @override
+  String get wizModeTeams => 'Équipes';
+
+  @override
+  String get wizModeSolo => 'Chacun pour soi';
+
+  @override
   String get dailyAlreadyPlayed =>
       'Défi déjà joué aujourd\'hui. Tu peux rejouer pour améliorer ton score.';
 }

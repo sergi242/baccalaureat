@@ -153,12 +153,14 @@ Future<String?> _pickCountry(BuildContext context) {
   );
 }
 
-/// Signs in, runs [action] (create / join / matchmaking) and opens the room.
-Future<void> openRoom(
+/// Signs in, runs [action] (create / join / matchmaking) and opens the room
+/// over the whole app (the bottom bar hides during a match). Returns false
+/// when the room could not be opened.
+Future<bool> openRoom(
   BuildContext context,
   Future<RoomBundle> Function(OnlineSession session) action,
 ) async {
-  if (!await ensureOnline(context) || !context.mounted) return;
+  if (!await ensureOnline(context) || !context.mounted) return false;
   final session = context.read<OnlineSession>();
   try {
     final bundle = await _withSpinner(
@@ -166,12 +168,14 @@ Future<void> openRoom(
       context.l10n.onlineConnecting,
       action(session),
     );
-    if (!context.mounted) return;
-    await Navigator.of(context).push(
+    if (!context.mounted) return false;
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(builder: (_) => OnlineRoomScreen(bundle: bundle)),
     );
+    return true;
   } catch (e) {
     if (context.mounted) showError(context, e);
+    return false;
   }
 }
 

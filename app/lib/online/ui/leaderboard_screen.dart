@@ -15,6 +15,7 @@ class LeaderboardScreen extends StatefulWidget {
     super.key,
     this.initialScope = 'global',
     this.initialPeriod = 'season',
+    this.embedded = false,
   });
 
   /// global | country | countries | friends
@@ -22,6 +23,9 @@ class LeaderboardScreen extends StatefulWidget {
 
   /// season | all | daily
   final String initialPeriod;
+
+  /// Inside a tab: the body only, no app bar.
+  final bool embedded;
 
   @override
   State<LeaderboardScreen> createState() => _LeaderboardScreenState();
@@ -85,107 +89,99 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       },
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.leaderboards)),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                scopeChip(
-                  'global',
-                  l.lbGlobal,
-                  const Icon3D('globe', size: 22),
-                ),
-                const SizedBox(width: 8),
-                scopeChip(
-                  'country',
-                  l.lbCountry,
-                  FlagIcon(session.me?.country, size: 20),
-                ),
-                const SizedBox(width: 8),
-                scopeChip(
-                  'countries',
-                  l.lbCountries,
-                  const Icon3D('ribbon_star', size: 22),
-                ),
-                const SizedBox(width: 8),
-                if (_period != 'daily')
-                  scopeChip(
-                    'friends',
-                    l.friends,
-                    const Icon3D('team', size: 22),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
+    final body = Column(
+      children: [
+        SizedBox(
+          height: 46,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
-              periodChip(
-                'season',
-                '${l.lbSeason} ${_data?['season'] ?? ''}'.trim(),
+              scopeChip('global', l.lbGlobal, const Icon3D('globe', size: 22)),
+              const SizedBox(width: 8),
+              scopeChip(
+                'country',
+                l.lbCountry,
+                FlagIcon(session.me?.country, size: 20),
               ),
-              periodChip('all', l.lbAllTime),
-              periodChip('daily', l.lbToday),
+              const SizedBox(width: 8),
+              scopeChip(
+                'countries',
+                l.lbCountries,
+                const Icon3D('ribbon_star', size: 22),
+              ),
+              const SizedBox(width: 8),
+              if (_period != 'daily')
+                scopeChip('friends', l.friends, const Icon3D('team', size: 22)),
             ],
           ),
-          if (me != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Pill(
-                l.yourRank(me['rank'] as int),
-                color: AppColors.amber,
-              ),
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            periodChip(
+              'season',
+              '${l.lbSeason} ${_data?['season'] ?? ''}'.trim(),
             ),
-          Expanded(
-            child: _loading && _data == null
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: _load,
-                    child: entries.isEmpty
-                        ? ListView(
-                            children: [
-                              const SizedBox(height: 40),
-                              const Center(child: Icon3D('clock', size: 72)),
-                              Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Text(
-                                  l.noEntries,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 18),
-                                ),
-                              ),
-                            ],
-                          )
-                        : ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              if (entries.length >= 3)
-                                _Podium(
-                                  entries: entries.take(3).toList(),
-                                  countries: countries,
-                                ),
-                              for (final e in entries.skip(
-                                entries.length >= 3 ? 3 : 0,
-                              ))
-                                _Row(
-                                  entry: e,
-                                  countries: countries,
-                                  myId: session.me?.id,
-                                  myCountry: session.me?.country,
-                                ),
-                            ],
-                          ),
-                  ),
+            periodChip('all', l.lbAllTime),
+            periodChip('daily', l.lbToday),
+          ],
+        ),
+        if (me != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Pill(l.yourRank(me['rank'] as int), color: AppColors.amber),
           ),
-        ],
-      ),
+        Expanded(
+          child: _loading && _data == null
+              ? const Center(child: CircularProgressIndicator())
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: entries.isEmpty
+                      ? ListView(
+                          children: [
+                            const SizedBox(height: 40),
+                            const Center(child: Icon3D('clock', size: 72)),
+                            Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Text(
+                                l.noEntries,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 18),
+                              ),
+                            ),
+                          ],
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            if (entries.length >= 3)
+                              _Podium(
+                                entries: entries.take(3).toList(),
+                                countries: countries,
+                              ),
+                            for (final e in entries.skip(
+                              entries.length >= 3 ? 3 : 0,
+                            ))
+                              _Row(
+                                entry: e,
+                                countries: countries,
+                                myId: session.me?.id,
+                                myCountry: session.me?.country,
+                              ),
+                          ],
+                        ),
+                ),
+        ),
+      ],
     );
+    return widget.embedded
+        ? body
+        : Scaffold(
+            appBar: AppBar(title: Text(l.leaderboards)),
+            body: body,
+          );
   }
 }
 

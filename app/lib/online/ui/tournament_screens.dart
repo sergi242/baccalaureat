@@ -2,10 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/dictionary.dart';
 import '../../l10n/app_localizations.dart';
-import '../../models/category.dart';
-import '../../state/settings_controller.dart';
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/avatars.dart';
@@ -13,6 +10,8 @@ import '../../ui/widgets/neon.dart';
 import '../online_session.dart';
 import '../tournament_controller.dart';
 import '../tournament_models.dart';
+import '../../ui/widgets/states.dart';
+import 'create_tournament_wizard.dart';
 import 'online_gate.dart';
 
 String roundName(AppLocalizations l, int round, int rounds) {
@@ -48,14 +47,31 @@ Future<void> openTournament(
 
 // ---------------------------------------------------------------- list
 
-class TournamentsScreen extends StatefulWidget {
-  const TournamentsScreen({super.key});
+/// Root of the Tournaments tab: my tournaments, one button to create
+/// (guided wizard) and one to join with a code.
+class TournamentsTab extends StatelessWidget {
+  const TournamentsTab({super.key});
 
   @override
-  State<TournamentsScreen> createState() => _TournamentsScreenState();
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      children: [
+        TabHeader(title: l.navTournaments, icon: 'trophy'),
+        const Expanded(child: OnlineRequired(child: _TournamentList())),
+      ],
+    );
+  }
 }
 
-class _TournamentsScreenState extends State<TournamentsScreen> {
+class _TournamentList extends StatefulWidget {
+  const _TournamentList();
+
+  @override
+  State<_TournamentList> createState() => _TournamentListState();
+}
+
+class _TournamentListState extends State<_TournamentList> {
   List<TournamentSummary>? _mine;
 
   @override
@@ -69,8 +85,24 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
       final list = await context.read<OnlineSession>().myTournaments();
       if (mounted) setState(() => _mine = list);
     } catch (e) {
-      if (mounted) showError(context, e);
+      if (mounted) {
+        setState(() => _mine = const []);
+        showError(context, e);
+      }
     }
+  }
+
+  Future<void> _create() async {
+    // The wizard covers the whole app; the new tournament opens in this tab.
+    final state = await Navigator.of(context, rootNavigator: true)
+        .push<TournamentState>(
+          MaterialPageRoute(builder: (_) => const CreateTournamentWizard()),
+        );
+    if (state == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TournamentScreen(initial: state)),
+    );
+    _load();
   }
 
   Future<void> _joinByCode() async {
@@ -118,236 +150,102 @@ class _TournamentsScreenState extends State<TournamentsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final mine = _mine;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.tournaments)),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            const Center(child: Icon3D('trophy', size: 84)),
-            const SizedBox(height: 10),
-            Text(
-              l.tournamentRules,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 18),
-            NeonButton(
-              label: l.createTournament,
-              icon: Icons.add_rounded,
-              gradient: AppColors.warmGradient,
-              onPressed: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const CreateTournamentScreen(),
-                  ),
-                );
-                _load();
-              },
-            ),
-            const SizedBox(height: 12),
-            NeonButton(
-              label: l.joinTournament,
-              icon: Icons.vpn_key_rounded,
-              gradient: AppColors.coolGradient,
-              onPressed: _joinByCode,
-            ),
-            SectionTitle(l.tournaments),
-            if (mine == null)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (mine.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l.noTournaments, textAlign: TextAlign.center),
-              ),
-            for (final t in mine ?? const <TournamentSummary>[])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: GlassCard(
-                  onTap: () async {
-                    await openTournament(context, (s) => s.tournament(t.code));
-                    _load();
-                  },
-                  child: Row(
-                    children: [
-                      Icon3D(
-                        t.status == 'finished' ? 'ribbon_star' : 'trophy',
-                        size: 44,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t.name,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '${statusLabel(l, t.status)} · ${l.playersCount(t.players, t.maxPlayers)}',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Pill(t.code, color: Colors.white),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// -------------------------------------------------------------- create
-
-class CreateTournamentScreen extends StatefulWidget {
-  const CreateTournamentScreen({super.key});
-
-  @override
-  State<CreateTournamentScreen> createState() => _CreateTournamentScreenState();
-}
-
-class _CreateTournamentScreenState extends State<CreateTournamentScreen> {
-  late final SettingsController _settings = context.read<SettingsController>();
-  late final Future<Dictionary> _dictionary = context.loadDictionary();
-  final _name = TextEditingController();
-  late final Set<String> _selected = {
-    ..._settings.selectedCategories.where((c) => !c.startsWith('custom:')),
-  };
-  int _seconds = 60;
-  int _maxPlayers = 8;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _create(List<Category> all) async {
-    final body = {
-      'name': _name.text.trim(),
-      'language': context.gameLanguage,
-      'category_ids': [
-        for (final c in all)
-          if (_selected.contains(c.id)) c.id,
-      ],
-      'round_seconds': _seconds,
-      'max_players': _maxPlayers,
-    };
-    final navigator = Navigator.of(context);
-    await openTournament(context, (s) => s.createTournament(body));
-    if (mounted) navigator.pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.createTournament)),
-      body: FutureBuilder<Dictionary>(
-        future: _dictionary,
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final all = snap.data!.categories;
-          final count = all.where((c) => _selected.contains(c.id)).length;
-          return Column(
+    if (mine == null) return LoadingView(message: l.loading);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Row(
             children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  children: [
-                    TextField(
-                      controller: _name,
-                      maxLength: 40,
-                      decoration: InputDecoration(
-                        hintText: l.tournamentName,
-                        counterText: '',
-                        prefixIcon: const Icon(Icons.emoji_events_rounded),
-                      ),
-                    ),
-                    SectionTitle(
-                      l.categories,
-                      trailing: Pill(
-                        l.categoriesCount(count),
-                        color: count >= 3 ? AppColors.cyan : AppColors.red,
-                      ),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in all)
-                          FilterChip(
-                            label: Text(c.name),
-                            selected: _selected.contains(c.id),
-                            onSelected: (v) => setState(
-                              () => v
-                                  ? _selected.add(c.id)
-                                  : _selected.remove(c.id),
-                            ),
-                          ),
-                      ],
-                    ),
-                    SectionTitle(l.timer),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final v in const [45, 60, 90])
-                          ChoiceChip(
-                            label: Text(l.seconds(v)),
-                            selected: _seconds == v,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => _seconds = v),
-                          ),
-                      ],
-                    ),
-                    SectionTitle(l.maxPlayers),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final v in const [4, 8, 12, 16])
-                          ChoiceChip(
-                            label: Text('$v'),
-                            selected: _maxPlayers == v,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => _maxPlayers = v),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    GlassCard(child: Text(l.tournamentRules)),
-                  ],
+                child: NeonButton(
+                  label: l.createTournament,
+                  icon: Icons.add_rounded,
+                  gradient: AppColors.warmGradient,
+                  height: 52,
+                  fontSize: 16,
+                  onPressed: _create,
                 ),
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: NeonButton(
-                    label: l.create,
-                    icon: Icons.add_rounded,
-                    gradient: AppColors.warmGradient,
-                    onPressed: count >= 3 ? () => _create(all) : null,
-                  ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 64,
+                child: NeonButton(
+                  label: '',
+                  icon: Icons.vpn_key_rounded,
+                  gradient: AppColors.coolGradient,
+                  height: 52,
+                  onPressed: _joinByCode,
                 ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        ),
+        Expanded(
+          child: mine.isEmpty
+              ? EmptyState(
+                  icon: 'trophy',
+                  title: l.noTournaments,
+                  message: l.tournamentRules,
+                  actionLabel: l.joinTournament,
+                  onAction: _joinByCode,
+                )
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    itemCount: mine.length,
+                    itemBuilder: (context, i) {
+                      final t = mine[i];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: GlassCard(
+                          onTap: () async {
+                            await openTournament(
+                              context,
+                              (s) => s.tournament(t.code),
+                            );
+                            _load();
+                          },
+                          child: Row(
+                            children: [
+                              Icon3D(
+                                t.status == 'finished'
+                                    ? 'ribbon_star'
+                                    : 'trophy',
+                                size: 48,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      t.name,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${statusLabel(l, t.status)} · ${l.playersCount(t.players, t.maxPlayers)}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Pill(t.code, color: Colors.white),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }

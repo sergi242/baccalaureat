@@ -1836,6 +1836,384 @@ abstract class AppLocalizations {
   /// **'Salon visible en {tech}'**
   String hostingOn(String tech);
 
+  /// No description provided for @navPlay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer'**
+  String get navPlay;
+
+  /// No description provided for @navCommunity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Communauté'**
+  String get navCommunity;
+
+  /// No description provided for @navTournaments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tournois'**
+  String get navTournaments;
+
+  /// No description provided for @navChallenges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défis'**
+  String get navChallenges;
+
+  /// No description provided for @tabStats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stats'**
+  String get tabStats;
+
+  /// No description provided for @tabTrophies.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trophées'**
+  String get tabTrophies;
+
+  /// No description provided for @tabHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get tabHistory;
+
+  /// No description provided for @tabMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions'**
+  String get tabMissions;
+
+  /// No description provided for @tabDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défi du jour'**
+  String get tabDaily;
+
+  /// No description provided for @tabRankings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classements'**
+  String get tabRankings;
+
+  /// No description provided for @tabFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get tabFriends;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons et vibrations'**
+  String get settingsSound;
+
+  /// No description provided for @settingsServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur en ligne'**
+  String get settingsServer;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Barème et à propos'**
+  String get settingsAbout;
+
+  /// No description provided for @playModes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modes de jeu'**
+  String get playModes;
+
+  /// No description provided for @onlineHubTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer en ligne'**
+  String get onlineHubTitle;
+
+  /// No description provided for @onlineHubStrangers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre des inconnus'**
+  String get onlineHubStrangers;
+
+  /// No description provided for @onlineHubStrangersDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'On te trouve une partie tout de suite'**
+  String get onlineHubStrangersDesc;
+
+  /// No description provided for @onlineHubPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salon privé'**
+  String get onlineHubPrivate;
+
+  /// No description provided for @onlineHubPrivateDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée ta partie et invite tes amis'**
+  String get onlineHubPrivateDesc;
+
+  /// No description provided for @onlineHubJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre avec un code'**
+  String get onlineHubJoin;
+
+  /// No description provided for @onlineHubJoinDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as reçu un code de 6 caractères'**
+  String get onlineHubJoinDesc;
+
+  /// No description provided for @onlineHubTeams.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par équipes'**
+  String get onlineHubTeams;
+
+  /// No description provided for @onlineHubTeamsDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 équipes, les points s\'additionnent'**
+  String get onlineHubTeamsDesc;
+
+  /// No description provided for @wizPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédent'**
+  String get wizPrevious;
+
+  /// No description provided for @wizContinue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get wizContinue;
+
+  /// No description provided for @wizStepOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape {current} sur {total}'**
+  String wizStepOf(int current, int total);
+
+  /// No description provided for @wizRecap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récapitulatif'**
+  String get wizRecap;
+
+  /// No description provided for @wizRecapIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifie avant de lancer.'**
+  String get wizRecapIntro;
+
+  /// No description provided for @wizCategoriesQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelles catégories ?'**
+  String get wizCategoriesQ;
+
+  /// No description provided for @wizCategoriesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis un pack ou compose le tien.'**
+  String get wizCategoriesHint;
+
+  /// No description provided for @wizRulesQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les règles du jeu'**
+  String get wizRulesQ;
+
+  /// No description provided for @wizOpponentsQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre qui ?'**
+  String get wizOpponentsQ;
+
+  /// No description provided for @wizTypeQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel type de partie ?'**
+  String get wizTypeQ;
+
+  /// No description provided for @wizNameQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment s\'appelle ton tournoi ?'**
+  String get wizNameQ;
+
+  /// No description provided for @wizSizeQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de joueurs ?'**
+  String get wizSizeQ;
+
+  /// No description provided for @wizPseudoQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment t\'appelles-tu ?'**
+  String get wizPseudoQ;
+
+  /// No description provided for @wizAvatarQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis ton avatar'**
+  String get wizAvatarQ;
+
+  /// No description provided for @wizReadyQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est prêt !'**
+  String get wizReadyQ;
+
+  /// No description provided for @wizTimerQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de temps par manche ?'**
+  String get wizTimerQ;
+
+  /// No description provided for @wizRoundsQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien de manches ?'**
+  String get wizRoundsQ;
+
+  /// No description provided for @wizOpponentsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les IA jouent à ton niveau.'**
+  String get wizOpponentsHint;
+
+  /// No description provided for @presetClassic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classique'**
+  String get presetClassic;
+
+  /// No description provided for @presetTravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyage'**
+  String get presetTravel;
+
+  /// No description provided for @presetPop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Culture pop'**
+  String get presetPop;
+
+  /// No description provided for @presetSport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sport'**
+  String get presetSport;
+
+  /// No description provided for @presetExpress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Express'**
+  String get presetExpress;
+
+  /// No description provided for @presetCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur mesure'**
+  String get presetCustom;
+
+  /// No description provided for @typeClassicDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chacun pour soi'**
+  String get typeClassicDesc;
+
+  /// No description provided for @typeTeamsDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'2 équipes, les points s\'additionnent'**
+  String get typeTeamsDesc;
+
+  /// No description provided for @continueSetup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre là où tu t\'étais arrêté ?'**
+  String get continueSetup;
+
+  /// No description provided for @loading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement…'**
+  String get loading;
+
+  /// No description provided for @needOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecte-toi au serveur pour accéder à cette section.'**
+  String get needOnline;
+
+  /// No description provided for @connect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get connect;
+
+  /// No description provided for @noHistoryAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer une partie'**
+  String get noHistoryAction;
+
+  /// No description provided for @noFriendsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un ami'**
+  String get noFriendsAction;
+
+  /// No description provided for @noTournamentsAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un tournoi'**
+  String get noTournamentsAction;
+
+  /// No description provided for @noEntriesAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer en ligne'**
+  String get noEntriesAction;
+
+  /// No description provided for @tournamentLeaveConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter ce tournoi ?'**
+  String get tournamentLeaveConfirm;
+
+  /// No description provided for @profileSetup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configurer mon profil'**
+  String get profileSetup;
+
+  /// No description provided for @wizModeTeams.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipes'**
+  String get wizModeTeams;
+
+  /// No description provided for @wizModeSolo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chacun pour soi'**
+  String get wizModeSolo;
+
   /// No description provided for @dailyAlreadyPlayed.
   ///
   /// In fr, this message translates to:

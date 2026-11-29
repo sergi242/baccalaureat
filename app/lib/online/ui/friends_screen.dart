@@ -12,7 +12,10 @@ import '../online_session.dart';
 import 'online_gate.dart';
 
 class FriendsScreen extends StatefulWidget {
-  const FriendsScreen({super.key});
+  const FriendsScreen({super.key, this.embedded = false});
+
+  /// Inside a tab: the body only, no app bar.
+  final bool embedded;
 
   @override
   State<FriendsScreen> createState() => _FriendsScreenState();
@@ -70,122 +73,125 @@ class _FriendsScreenState extends State<FriendsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final me = session.me!;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.friends)),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          children: [
-            GlassCard(
-              glow: AppColors.violet,
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: me.friendCode));
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(l.codeCopied)));
-              },
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.myFriendCode,
-                          style: Theme.of(context).textTheme.bodySmall,
+    final body = RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          GlassCard(
+            glow: AppColors.violet,
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: me.friendCode));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(l.codeCopied)));
+            },
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.myFriendCode,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      GradientText(
+                        me.friendCode,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 4,
                         ),
-                        GradientText(
-                          me.friendCode,
-                          style: const TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 4,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const Icon(Icons.copy_rounded, color: AppColors.textMuted),
-                ],
+                ),
+                const Icon(Icons.copy_rounded, color: AppColors.textMuted),
+              ],
+            ),
+          ),
+          SectionTitle(l.addFriend),
+          TextField(
+            controller: _code,
+            maxLength: 6,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+              hintText: l.friendCodeHint,
+              counterText: '',
+              suffixIcon: IconButton(
+                icon: const Icon(
+                  Icons.person_add_alt_1_rounded,
+                  color: AppColors.cyan,
+                ),
+                onPressed: _add,
               ),
             ),
-            SectionTitle(l.addFriend),
-            TextField(
-              controller: _code,
-              maxLength: 6,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(
-                hintText: l.friendCodeHint,
-                counterText: '',
-                suffixIcon: IconButton(
-                  icon: const Icon(
-                    Icons.person_add_alt_1_rounded,
-                    color: AppColors.cyan,
-                  ),
-                  onPressed: _add,
-                ),
-              ),
-              onSubmitted: (_) => _add(),
+            onSubmitted: (_) => _add(),
+          ),
+          if (_data == null)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
             ),
-            if (_data == null)
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
+          if (_list('incoming').isNotEmpty) ...[
+            SectionTitle(l.requests),
+            for (final f in _list('incoming'))
+              _FriendTile(
+                f: f,
+                trailing: FilledButton(
+                  onPressed: () async {
+                    await session.acceptFriend(f['id'] as int);
+                    _load();
+                  },
+                  child: Text(l.accept),
+                ),
               ),
-            if (_list('incoming').isNotEmpty) ...[
-              SectionTitle(l.requests),
-              for (final f in _list('incoming'))
-                _FriendTile(
-                  f: f,
-                  trailing: FilledButton(
-                    onPressed: () async {
-                      await session.acceptFriend(f['id'] as int);
-                      _load();
-                    },
-                    child: Text(l.accept),
-                  ),
-                ),
-            ],
-            if (_data != null) ...[
-              SectionTitle(l.friends),
-              if (_list('friends').isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    l.noFriends,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              for (final f in _list('friends'))
-                _FriendTile(
-                  f: f,
-                  subtitle: l.versus(
-                    (f['versus'] as Map)['games'] as int,
-                    (f['versus'] as Map)['wins'] as int,
-                    (f['versus'] as Map)['losses'] as int,
-                  ),
-                  trailing: IconButton(
-                    tooltip: l.delete,
-                    icon: const Icon(Icons.person_remove_outlined),
-                    onPressed: () async {
-                      await session.removeFriend(f['id'] as int);
-                      _load();
-                    },
-                  ),
-                ),
-            ],
-            if (_list('outgoing').isNotEmpty) ...[
-              SectionTitle(l.pendingSent),
-              for (final f in _list('outgoing'))
-                _FriendTile(
-                  f: f,
-                  trailing: const Icon(Icons.hourglass_top_rounded),
-                ),
-            ],
           ],
-        ),
+          if (_data != null) ...[
+            SectionTitle(l.friends),
+            if (_list('friends').isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l.noFriends,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            for (final f in _list('friends'))
+              _FriendTile(
+                f: f,
+                subtitle: l.versus(
+                  (f['versus'] as Map)['games'] as int,
+                  (f['versus'] as Map)['wins'] as int,
+                  (f['versus'] as Map)['losses'] as int,
+                ),
+                trailing: IconButton(
+                  tooltip: l.delete,
+                  icon: const Icon(Icons.person_remove_outlined),
+                  onPressed: () async {
+                    await session.removeFriend(f['id'] as int);
+                    _load();
+                  },
+                ),
+              ),
+          ],
+          if (_list('outgoing').isNotEmpty) ...[
+            SectionTitle(l.pendingSent),
+            for (final f in _list('outgoing'))
+              _FriendTile(
+                f: f,
+                trailing: const Icon(Icons.hourglass_top_rounded),
+              ),
+          ],
+        ],
       ),
     );
+    return widget.embedded
+        ? body
+        : Scaffold(
+            appBar: AppBar(title: Text(l.friends)),
+            body: body,
+          );
   }
 }
 

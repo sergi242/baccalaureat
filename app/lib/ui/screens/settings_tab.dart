@@ -9,17 +9,24 @@ import '../helpers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/neon.dart';
 
-class SettingsTab extends StatelessWidget {
-  const SettingsTab({super.key});
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final s = context.watch<SettingsController>();
+    return Scaffold(
+      appBar: AppBar(title: Text(l.navSettings)),
+      body: SafeArea(child: _body(context, s)),
+    );
+  }
+
+  Widget _body(BuildContext context, SettingsController s) {
+    final l = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        Text(l.navSettings, style: Theme.of(context).textTheme.headlineMedium),
         SectionTitle(l.language),
         GlassCard(
           padding: const EdgeInsets.symmetric(vertical: 6),
