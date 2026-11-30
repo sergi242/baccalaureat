@@ -10,20 +10,20 @@ import '../countries.dart';
 import 'country_picker.dart';
 import 'online_gate.dart';
 
-/// Rankings of players or countries, by season, all time or today's
+/// Rankings of players or countries, by week, month, year or today's
 /// challenge.
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({
     super.key,
     this.initialScope = 'global',
-    this.initialPeriod = 'season',
+    this.initialPeriod = 'week',
     this.embedded = false,
   });
 
   /// global | country | countries | friends
   final String initialScope;
 
-  /// season | all | daily
+  /// week | month | year | daily
   final String initialPeriod;
 
   /// Inside a tab: the body only, no app bar.
@@ -124,11 +124,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         Wrap(
           spacing: 8,
           children: [
-            periodChip(
-              'season',
-              '${l.lbSeason} ${_data?['season'] ?? ''}'.trim(),
-            ),
-            periodChip('all', l.lbAllTime),
+            periodChip('week', l.lbWeek),
+            periodChip('month', l.lbMonth),
+            periodChip('year', l.lbYear),
             periodChip('daily', l.lbToday),
           ],
         ),

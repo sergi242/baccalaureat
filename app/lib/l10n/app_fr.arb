@@ -743,5 +743,28 @@
   "requestSent": "Demande envoyée",
   "noRequests": "Aucune demande en attente.",
   "tabRequests": "Demandes",
-  "tabAdd": "Ajouter"
+  "tabAdd": "Ajouter",
+  "lbWeek": "Semaine",
+  "lbMonth": "Mois",
+  "lbYear": "Année",
+  "photoTitle": "Ma photo",
+  "photoGallery": "Galerie",
+  "photoCamera": "Appareil photo",
+  "photoFailed": "Photo non envoyée. Réessaie.",
+  "faceToFace": "Face à face",
+  "faceToFaceEmpty": "Joue en ligne pour voir tes duels contre les autres joueurs.",
+  "headToHeadLine": "{games} parties · {wins} V · {losses} D",
+  "@headToHeadLine": {
+    "placeholders": {
+      "games": {
+        "type": "int"
+      },
+      "wins": {
+        "type": "int"
+      },
+      "losses": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -27,7 +27,8 @@ class DirectMessageTest extends TestCase
         $voice = $this->post("/api/messages/{$b->id}", [
             'audio' => UploadedFile::fake()->create('note.m4a', 30, 'audio/mp4'),
             'seconds' => 5,
-        ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('message.audio.seconds', 5);
+        ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('message.audio.seconds', 5); // an int, not "5"
+        $this->assertSame(5, $voice->json('message.audio.seconds'));
         $voiceId = $voice->json('message.id');
 
         Sanctum::actingAs($b);

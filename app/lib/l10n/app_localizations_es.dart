@@ -1286,4 +1286,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tabAdd => 'Añadir';
+
+  @override
+  String get lbWeek => 'Semana';
+
+  @override
+  String get lbMonth => 'Mes';
+
+  @override
+  String get lbYear => 'Año';
+
+  @override
+  String get photoTitle => 'Mi foto';
+
+  @override
+  String get photoGallery => 'Galería';
+
+  @override
+  String get photoCamera => 'Cámara';
+
+  @override
+  String get photoFailed => 'Foto no enviada. Inténtalo de nuevo.';
+
+  @override
+  String get faceToFace => 'Cara a cara';
+
+  @override
+  String get faceToFaceEmpty =>
+      'Juega en línea para ver tus duelos contra otros jugadores.';
+
+  @override
+  String headToHeadLine(int games, int wins, int losses) {
+    return '$games partidas · $wins G · $losses P';
+  }
 }

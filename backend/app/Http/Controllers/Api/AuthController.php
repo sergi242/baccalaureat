@@ -6,6 +6,7 @@ use App\Game\Dictionary;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -78,6 +79,49 @@ class AuthController extends Controller
         $request->user()->update($data);
 
         return ['user' => $this->me($request->user())];
+    }
+
+    /** Own profile picture (square JPEG/PNG/WebP, 2 MB at most). */
+    public function photo(Request $request)
+    {
+        $request->validate(['photo' => 'required|file|mimes:jpg,jpeg,png,webp|max:2048']);
+        $user = $request->user();
+        $file = $request->file('photo');
+        $path = $file->storeAs('photos', $user->id.'-'.now()->timestamp.'.'.$file->extension(), 'local');
+        if ($user->photo_path && $user->photo_path !== $path) {
+            Storage::disk('local')->delete($user->photo_path);
+        }
+        $user->forceFill(['photo_path' => $path, 'photo_at' => now()])->save();
+
+        return ['user' => $this->me($user->fresh())];
+    }
+
+    public function removePhoto(Request $request)
+    {
+        $user = $request->user();
+        if ($user->photo_path) {
+            Storage::disk('local')->delete($user->photo_path);
+        }
+        $user->forceFill(['photo_path' => null, 'photo_at' => null])->save();
+
+        return ['user' => $this->me($user->fresh())];
+    }
+
+    /** Public: pictures are shown to every player. */
+    public function showPhoto(User $user)
+    {
+        abort_unless($user->photo_path && Storage::disk('local')->exists($user->photo_path), 404);
+        $type = match (strtolower(pathinfo($user->photo_path, PATHINFO_EXTENSION))) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => 'image/jpeg',
+        };
+
+        return response()->file(Storage::disk('local')->path($user->photo_path), [
+            'Content-Type' => $type,
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function logout(Request $request)

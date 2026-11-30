@@ -19,7 +19,7 @@ void main() {
     contested: contested,
   );
 
-  test('unique 10, shared 5, invalid 0', () {
+  test('unique 10, duplicate 0, invalid 0', () {
     final r = score({
       'me': {'animal': 'Panda', 'country': 'Pérou', 'fruit': 'Banane'},
       'bot': {'animal': 'panda', 'country': 'Portugal', 'fruit': ''},

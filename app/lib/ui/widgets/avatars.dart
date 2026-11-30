@@ -16,6 +16,19 @@ final _known = {...avatarChoices, ...botAvatars};
 
 /// SVG of an avatar id. Old profiles stored an emoji: they get a stable
 /// illustrated avatar instead.
+/// Where profile pictures are served (avatars like `photo:ID:VERSION`).
+/// Set by the online session from the server address.
+class AvatarPhotos {
+  static String baseUrl = '';
+
+  static String? url(String avatar) {
+    if (!avatar.startsWith('photo:') || baseUrl.isEmpty) return null;
+    final parts = avatar.split(':');
+    if (parts.length < 3) return null;
+    return '$baseUrl/api/users/${parts[1]}/photo?v=${parts[2]}';
+  }
+}
+
 String avatarAsset(String id) {
   if (_known.contains(id)) return 'assets/avatars/$id.svg';
   final hash = id.runes.fold(0, (a, b) => (a * 31 + b) & 0x7fffffff);

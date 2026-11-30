@@ -387,5 +387,15 @@
   "requestSent": "Solicitud enviada",
   "noRequests": "Sin solicitudes pendientes.",
   "tabRequests": "Solicitudes",
-  "tabAdd": "Añadir"
+  "tabAdd": "Añadir",
+  "lbWeek": "Semana",
+  "lbMonth": "Mes",
+  "lbYear": "Año",
+  "photoTitle": "Mi foto",
+  "photoGallery": "Galería",
+  "photoCamera": "Cámara",
+  "photoFailed": "Foto no enviada. Inténtalo de nuevo.",
+  "faceToFace": "Cara a cara",
+  "faceToFaceEmpty": "Juega en línea para ver tus duelos contra otros jugadores.",
+  "headToHeadLine": "{games} partidas · {wins} G · {losses} P"
 }

@@ -2429,6 +2429,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter'**
   String get tabAdd;
+
+  /// No description provided for @lbWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine'**
+  String get lbWeek;
+
+  /// No description provided for @lbMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get lbMonth;
+
+  /// No description provided for @lbYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année'**
+  String get lbYear;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma photo'**
+  String get photoTitle;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Galerie'**
+  String get photoGallery;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil photo'**
+  String get photoCamera;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non envoyée. Réessaie.'**
+  String get photoFailed;
+
+  /// No description provided for @faceToFace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Face à face'**
+  String get faceToFace;
+
+  /// No description provided for @faceToFaceEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue en ligne pour voir tes duels contre les autres joueurs.'**
+  String get faceToFaceEmpty;
+
+  /// No description provided for @headToHeadLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{games} parties · {wins} V · {losses} D'**
+  String headToHeadLine(int games, int wins, int losses);
 }
 
 class _AppLocalizationsDelegate

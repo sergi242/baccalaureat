@@ -4,7 +4,7 @@ import '../models/round_result.dart';
 
 class Points {
   static const unique = 10;
-  static const shared = 5;
+  static const shared = 0; // a duplicate scores nothing
 }
 
 /// Scores every answer of a round.

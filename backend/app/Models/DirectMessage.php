@@ -26,7 +26,7 @@ class DirectMessage extends Model
             'sender_id' => $this->sender_id,
             'recipient_id' => $this->recipient_id,
             'body' => $this->body,
-            'audio' => $this->audio_path ? ['seconds' => $this->audio_seconds] : null,
+            'audio' => $this->audio_path ? ['seconds' => (int) $this->audio_seconds] : null,
             'read' => $this->read_at !== null,
             'at' => $this->created_at?->toIso8601String(),
         ];

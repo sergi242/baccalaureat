@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../push/push_service.dart';
+import '../ui/widgets/avatars.dart';
 import '../state/profile_controller.dart';
 import '../state/settings_controller.dart';
 import 'api.dart';
@@ -46,7 +47,9 @@ class OnlineSession extends ChangeNotifier {
     PushService? push,
   }) : push = push ?? NoopPushService(),
        _tokenKey = '$namespace.token',
-       _countryKey = '$namespace.country';
+       _countryKey = '$namespace.country' {
+    AvatarPhotos.baseUrl = serverUrl;
+  }
 
   final PushService push;
   final String _tokenKey;
@@ -109,6 +112,7 @@ class OnlineSession extends ChangeNotifier {
   }
 
   Future<void> _connect(String language) async {
+    AvatarPhotos.baseUrl = serverUrl;
     status = OnlineStatus.connecting;
     error = null;
     notifyListeners();
@@ -132,7 +136,7 @@ class OnlineSession extends ChangeNotifier {
         }
         final res = await api.post('auth/guest', {
           'name': profile.pseudo,
-          'avatar': profile.avatar,
+          'avatar': _stockAvatar,
           'language': language,
           'country': country,
         });
@@ -140,15 +144,26 @@ class OnlineSession extends ChangeNotifier {
         await _prefs.setString(_tokenKey, api.token!);
         user = res['user'] as Map<String, dynamic>;
       } else if (user['name'] != profile.pseudo ||
-          user['avatar'] != profile.avatar ||
+          (!_hasPhoto && user['avatar'] != profile.avatar) ||
           user['language'] != language) {
         user =
             (await api.patch('me', {
                   'name': profile.pseudo,
-                  'avatar': profile.avatar,
+                  if (!_hasPhoto) 'avatar': profile.avatar,
                   'language': language,
                 }))['user']
                 as Map<String, dynamic>;
+      }
+      // The picture lives on the server: follow it (set, changed or removed).
+      final served = user['avatar'] as String;
+      if (served.startsWith('photo:') != _hasPhoto ||
+          (_hasPhoto && served != profile.avatar)) {
+        profile.setIdentity(
+          pseudo: profile.pseudo,
+          avatar: served.startsWith('photo:')
+              ? served
+              : (user['avatar_id'] as String? ?? served),
+        );
       }
       me = Me.fromJson(user);
       await _openRealtime();
@@ -160,6 +175,33 @@ class OnlineSession extends ChangeNotifier {
       error = e.toString();
     }
     notifyListeners();
+  }
+
+  bool get _hasPhoto => profile.avatar.startsWith('photo:');
+
+  /// Stock avatar to send when the profile uses a photo.
+  String get _stockAvatar => _hasPhoto ? 'p01' : profile.avatar;
+
+  /// Uploads a new profile picture; the profile then shows it.
+  Future<void> uploadPhoto(Uint8List bytes, String filename) async {
+    final res = await api!.postFile(
+      'me/photo',
+      field: 'photo',
+      bytes: bytes,
+      filename: filename,
+    );
+    final avatar = (res['user'] as Map<String, dynamic>)['avatar'] as String;
+    profile.setIdentity(pseudo: profile.pseudo, avatar: avatar);
+    await refreshMe();
+  }
+
+  /// Back to a stock avatar.
+  Future<void> removePhoto(String stockAvatar) async {
+    try {
+      await api?.delete('me/photo');
+    } catch (_) {}
+    profile.setIdentity(pseudo: profile.pseudo, avatar: stockAvatar);
+    if (isReady) await refreshMe();
   }
 
   bool _pushStarted = false;
@@ -313,6 +355,12 @@ class OnlineSession extends ChangeNotifier {
   Future<List<OnlineUser>> searchUsers(String query) async =>
       ((await api!.get('users/search', {'q': query.trim()}))['users'] as List)
           .map((e) => OnlineUser.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+  /// Head to head against every player met, most played first.
+  Future<List<Rival>> rivals() async =>
+      ((await api!.get('rivals'))['rivals'] as List)
+          .map((e) => Rival.fromJson(e as Map<String, dynamic>))
           .toList();
 
   Future<void> acceptFriend(int id) => api!.post('friends/$id/accept');

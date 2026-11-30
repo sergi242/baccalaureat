@@ -7,7 +7,7 @@ final class Scorer
 {
     public const UNIQUE = 10;
 
-    public const SHARED = 5;
+    public const SHARED = 0; // a duplicate scores nothing
 
     /**
      * @param  array<int, array<string, string>>  $answers  userId -> category -> raw

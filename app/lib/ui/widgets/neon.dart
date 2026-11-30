@@ -251,6 +251,8 @@ class AvatarBubble extends StatelessWidget {
   final Color ring;
   final bool dimmed;
 
+  String? get _photoUrl => AvatarPhotos.url(emoji);
+
   @override
   Widget build(BuildContext context) {
     final asset = avatarAsset(emoji);
@@ -276,7 +278,15 @@ class AvatarBubble extends StatelessWidget {
         alignment: Alignment.center,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(size * 0.2),
-          child: SvgPicture.asset(asset),
+          child: _photoUrl == null
+              ? SvgPicture.asset(asset)
+              : Image.network(
+                  _photoUrl!,
+                  fit: BoxFit.cover,
+                  width: size,
+                  height: size,
+                  errorBuilder: (_, _, _) => SvgPicture.asset(asset),
+                ),
         ),
       ),
     );

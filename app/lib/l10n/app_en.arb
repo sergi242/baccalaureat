@@ -387,5 +387,15 @@
   "requestSent": "Request sent",
   "noRequests": "No pending requests.",
   "tabRequests": "Requests",
-  "tabAdd": "Add"
+  "tabAdd": "Add",
+  "lbWeek": "Week",
+  "lbMonth": "Month",
+  "lbYear": "Year",
+  "photoTitle": "My photo",
+  "photoGallery": "Gallery",
+  "photoCamera": "Camera",
+  "photoFailed": "Photo not uploaded. Try again.",
+  "faceToFace": "Head to head",
+  "faceToFaceEmpty": "Play online to see your duels against other players.",
+  "headToHeadLine": "{games} games · {wins} W · {losses} L"
 }

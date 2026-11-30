@@ -52,12 +52,18 @@ class SocialTest extends TestCase
         $season = now()->format('Y-m');
         GameResult::create(['room_id' => $room->id, 'user_id' => $fr->id, 'score' => 80, 'rank' => 2, 'players' => 2, 'won' => false, 'season' => $season, 'country' => 'FR']);
         GameResult::create(['room_id' => $room->id, 'user_id' => $br->id, 'score' => 120, 'rank' => 1, 'players' => 2, 'won' => true, 'season' => $season, 'country' => 'BR']);
-        GameResult::create(['room_id' => $room2->id, 'user_id' => $fr->id, 'score' => 500, 'rank' => 1, 'players' => 2, 'won' => true, 'season' => '2020-01', 'country' => 'FR']);
+        $old = GameResult::create(['room_id' => $room2->id, 'user_id' => $fr->id, 'score' => 500, 'rank' => 1, 'players' => 2, 'won' => true, 'season' => '2020-01', 'country' => 'FR']);
+        $old->forceFill(['created_at' => '2020-01-15 12:00:00'])->save();
 
         Sanctum::actingAs($fr);
         $this->getJson('/api/leaderboard')->assertOk()
             ->assertJsonPath('entries.0.user.id', $br->id)
             ->assertJsonPath('me.rank', 2);
+        foreach (['week', 'month', 'year'] as $period) {
+            $this->getJson("/api/leaderboard?period=$period")->assertOk()
+                ->assertJsonPath('entries.0.user.id', $br->id)
+                ->assertJsonPath('period', $period);
+        }
         $this->getJson('/api/leaderboard?period=all')->assertJsonPath('entries.0.user.id', $fr->id)
             ->assertJsonPath('entries.0.points', 580);
         $this->getJson('/api/leaderboard?scope=country')->assertJsonCount(1, 'entries')
@@ -65,6 +71,8 @@ class SocialTest extends TestCase
         $this->getJson('/api/leaderboard?scope=friends')->assertJsonCount(1, 'entries');
 
         $this->getJson('/api/friends')->assertOk();
+        $this->getJson('/api/rivals')->assertOk()->assertJsonPath('rivals.0.user.id', $br->id)
+            ->assertJsonPath('rivals.0.games', 1)->assertJsonPath('rivals.0.losses', 1);
         Sanctum::actingAs($fr);
         $this->getJson('/api/me')->assertJsonPath('user.stats.games', 2)->assertJsonPath('user.stats.wins', 1);
     }

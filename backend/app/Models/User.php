@@ -25,6 +25,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'xp' => 'integer',
+            'photo_at' => 'datetime',
         ];
     }
 
@@ -66,7 +67,9 @@ class User extends Authenticatable
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'avatar' => $this->avatar,
+            // Own picture when there is one: "photo:<id>:<version>".
+            'avatar' => $this->photo_path ? 'photo:'.$this->id.':'.$this->photo_at?->timestamp : $this->avatar,
+            'avatar_id' => $this->avatar,
             'country' => $this->country,
             'level' => $this->level(),
         ];

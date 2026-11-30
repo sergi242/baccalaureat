@@ -1,11 +1,15 @@
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../online/direct_messages.dart';
 import '../../online/online_session.dart';
+import '../../online/ui/online_gate.dart';
 import '../../online/ui/country_picker.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
+import '../photo_flow.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_editor.dart';
 import '../widgets/avatars.dart';
@@ -45,36 +49,75 @@ class _ProfileTabState extends State<ProfileTab> {
             20,
             20 + MediaQuery.of(ctx).viewInsets.bottom,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IdentityEditor(
-                controller: controller,
-                avatar: avatar,
-                onAvatar: (a) => setSheet(() => avatar = a),
-              ),
-              const SizedBox(height: 16),
-              CountryCard(
-                code: country,
-                onChanged: (c) => setSheet(() => country = c),
-              ),
-              const SizedBox(height: 20),
-              NeonButton(
-                label: l.save,
-                onPressed: () {
-                  if (country != null && country != online.country) {
-                    online.setCountry(country!);
-                  }
-                  if (controller.text.trim().isNotEmpty) {
-                    profile.setIdentity(
-                      pseudo: controller.text,
-                      avatar: avatar,
-                    );
-                  }
-                  Navigator.pop(ctx);
-                },
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IdentityEditor(
+                  controller: controller,
+                  avatar: avatar,
+                  onAvatar: (a) => setSheet(() => avatar = a),
+                ),
+                const SizedBox(height: 14),
+                Text(l.photoTitle, style: Theme.of(ctx).textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          if (await pickProfilePhoto(
+                            ctx,
+                            ImageSource.gallery,
+                          )) {
+                            setSheet(() => avatar = profile.avatar);
+                          }
+                        },
+                        icon: const Icon(Icons.photo_library_rounded),
+                        label: Text(l.photoGallery),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          if (await pickProfilePhoto(ctx, ImageSource.camera)) {
+                            setSheet(() => avatar = profile.avatar);
+                          }
+                        },
+                        icon: const Icon(Icons.photo_camera_rounded),
+                        label: Text(l.photoCamera),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                CountryCard(
+                  code: country,
+                  onChanged: (c) => setSheet(() => country = c),
+                ),
+                const SizedBox(height: 20),
+                NeonButton(
+                  label: l.save,
+                  onPressed: () {
+                    final hadPhoto = profile.avatar.startsWith('photo:');
+                    if (hadPhoto && !avatar.startsWith('photo:')) {
+                      online.removePhoto(avatar);
+                    }
+                    if (country != null && country != online.country) {
+                      online.setCountry(country!);
+                    }
+                    if (controller.text.trim().isNotEmpty) {
+                      profile.setIdentity(
+                        pseudo: controller.text,
+                        avatar: avatar,
+                      );
+                    }
+                    Navigator.pop(ctx);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -136,6 +179,8 @@ class _ProfileTabState extends State<ProfileTab> {
                 ),
             ],
           ),
+          SectionTitle(l.faceToFace),
+          const _Rivals(),
           SectionTitle(l.personalRecords),
           Row(
             children: [
@@ -421,6 +466,110 @@ class _Record extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Head to head against the players met online.
+class _Rivals extends StatefulWidget {
+  const _Rivals();
+
+  @override
+  State<_Rivals> createState() => _RivalsState();
+}
+
+class _RivalsState extends State<_Rivals> {
+  Future<List<Rival>>? _future;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final session = context.watch<OnlineSession>();
+    if (!session.isReady) {
+      return GlassCard(
+        onTap: () async {
+          if (await ensureOnline(context) && mounted) setState(() {});
+        },
+        child: Row(
+          children: [
+            const Icon3D('team', size: 44),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l.faceToFaceEmpty)),
+          ],
+        ),
+      );
+    }
+    return FutureBuilder<List<Rival>>(
+      future: _future ??= session.rivals(),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final rivals = snap.data ?? const <Rival>[];
+        if (rivals.isEmpty) {
+          return GlassCard(
+            child: Row(
+              children: [
+                const Icon3D('team', size: 44),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l.faceToFaceEmpty)),
+              ],
+            ),
+          );
+        }
+        return Column(
+          children: [
+            for (final r in rivals.take(10))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GlassCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      AvatarBubble(r.user.avatar, size: 44),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            NameWithFlag(
+                              r.user.name,
+                              r.user.country,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 17,
+                              ),
+                            ),
+                            Text(
+                              l.headToHeadLine(r.games, r.wins, r.losses),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '${r.wins}–${r.losses}',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: r.wins >= r.losses
+                              ? AppColors.green
+                              : AppColors.red,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

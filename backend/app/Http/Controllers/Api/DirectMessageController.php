@@ -71,7 +71,7 @@ class DirectMessageController extends Controller
         $this->mustBeOther($me, $user);
         $data = $request->validate([
             'body' => 'nullable|string|max:500',
-            'audio' => 'nullable|file|max:2048|mimetypes:audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/webm,video/mp4,video/webm,application/octet-stream',
+            'audio' => 'nullable|file|max:3072',
             'seconds' => 'nullable|integer|min:1|max:60',
         ]);
         $body = isset($data['body']) ? trim($data['body']) : '';
@@ -90,13 +90,18 @@ class DirectMessageController extends Controller
             'recipient_id' => $user->id,
             'body' => $body === '' ? null : $body,
             'audio_path' => $path,
-            'audio_seconds' => $path ? ($data['seconds'] ?? 1) : null,
+            'audio_seconds' => $path ? (int) ($data['seconds'] ?? 1) : null,
         ]);
 
-        event(new UserEvent($user->id, 'dm.new', [
-            'message' => $message->toApi(),
-            'from' => $me->card(),
-        ]));
+        // The message is saved: a realtime hiccup must not make the send fail.
+        try {
+            event(new UserEvent($user->id, 'dm.new', [
+                'message' => $message->toApi(),
+                'from' => $me->card(),
+            ]));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json(['message' => $message->toApi()], 201);
     }
@@ -109,6 +114,8 @@ class DirectMessageController extends Controller
         abort_unless($message->audio_path && Storage::disk('local')->exists($message->audio_path), 404);
 
         return response()->file(Storage::disk('local')->path($message->audio_path), [
+            'Content-Type' => 'audio/mp4',
+            'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=86400',
         ]);
     }

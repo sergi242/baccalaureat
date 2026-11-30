@@ -12,27 +12,29 @@ class LeaderboardController extends Controller
 {
     /**
      * scope: global | country | friends | countries (ranking of countries).
-     * period: season (current month) | all.
+     * period: week | month | year (the current one) | all. `season` is
+     * kept for older apps and means the current month.
      */
     public function index(Request $request)
     {
         $data = $request->validate([
             'scope' => ['sometimes', Rule::in(['global', 'country', 'friends', 'countries'])],
-            'period' => ['sometimes', Rule::in(['season', 'all'])],
+            'period' => ['sometimes', Rule::in(['week', 'month', 'year', 'season', 'all'])],
         ]);
         $me = $request->user();
         $scope = $data['scope'] ?? 'global';
-        $period = $data['period'] ?? 'season';
-        $season = now()->format('Y-m');
+        $period = $data['period'] ?? 'week';
+        $season = $this->label($period);
+        $since = $this->since($period);
 
         $query = GameResult::query()
             ->selectRaw('user_id, sum(score) as points, sum(case when won then 1 else 0 end) as wins, count(*) as games')
             ->groupBy('user_id');
-        if ($period === 'season') {
-            $query->where('season', $season);
+        if ($since) {
+            $query->where('created_at', '>=', $since);
         }
         if ($scope === 'countries') {
-            return $this->countries($period, $season, $me);
+            return $this->countries($period, $season, $since, $me);
         }
         if ($scope === 'country') {
             $query->where('country', $me->country ?? '--');
@@ -62,13 +64,13 @@ class LeaderboardController extends Controller
     }
 
     /** Countries ranked by the points of their players. */
-    private function countries(string $period, string $season, User $me): array
+    private function countries(string $period, string $season, $since, User $me): array
     {
         $query = GameResult::query()->whereNotNull('country')
             ->selectRaw('country, sum(score) as points, count(distinct user_id) as players, sum(case when won then 1 else 0 end) as wins')
             ->groupBy('country');
-        if ($period === 'season') {
-            $query->where('season', $season);
+        if ($since) {
+            $query->where('created_at', '>=', $since);
         }
         $entries = $query->orderByDesc('points')->get()->values()->map(fn ($r, $i) => [
             'rank' => $i + 1,
@@ -86,5 +88,27 @@ class LeaderboardController extends Controller
             'entries' => $entries->take(50)->values(),
             'me' => $entries->firstWhere('country', $me->country),
         ];
+    }
+
+    /** Start of the current week (Monday), month or year; null for all time. */
+    private function since(string $period)
+    {
+        return match ($period) {
+            'week' => now()->startOfWeek(),
+            'month', 'season' => now()->startOfMonth(),
+            'year' => now()->startOfYear(),
+            default => null,
+        };
+    }
+
+    /** Readable name of the running period, e.g. "2026-W48", "2026-11", "2026". */
+    private function label(string $period): string
+    {
+        return match ($period) {
+            'week' => now()->format('o-\\WW'),
+            'month', 'season' => now()->format('Y-m'),
+            'year' => now()->format('Y'),
+            default => '',
+        };
     }
 }

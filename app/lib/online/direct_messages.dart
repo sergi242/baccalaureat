@@ -7,7 +7,7 @@ class DirectMessage {
       senderId = j['sender_id'] as int,
       recipientId = j['recipient_id'] as int,
       body = j['body'] as String?,
-      audioSeconds = (j['audio'] as Map?)?['seconds'] as int?,
+      audioSeconds = int.tryParse('${(j['audio'] as Map?)?['seconds'] ?? ''}'),
       hasAudio = j['audio'] != null,
       read = j['read'] as bool? ?? false,
       at = DateTime.tryParse(j['at'] as String? ?? '')?.toLocal();
@@ -31,4 +31,18 @@ class Conversation {
   final OnlineUser user;
   final DirectMessage last;
   final int unread;
+}
+
+/// Results against one player.
+class Rival {
+  Rival.fromJson(Map<String, dynamic> j)
+    : user = OnlineUser.fromJson(j['user'] as Map<String, dynamic>),
+      games = j['games'] as int? ?? 0,
+      wins = j['wins'] as int? ?? 0,
+      losses = j['losses'] as int? ?? 0;
+
+  final OnlineUser user;
+  final int games;
+  final int wins;
+  final int losses;
 }

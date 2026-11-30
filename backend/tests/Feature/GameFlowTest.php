@@ -116,7 +116,7 @@ class GameFlowTest extends TestCase
         $this->assertSame('review', $room['round']['status']);
         $mine = $room['results']['answers'][$host->id];
         $this->assertSame('shared', $mine['animal']['status']);
-        $this->assertSame(5, $mine['animal']['points']);
+        $this->assertSame(0, $mine['animal']['points']);
         $this->assertSame('unique', $mine['country']['status']);
         $this->assertSame('unknown', $mine['custom:Fruit perso']['status']);
 
@@ -128,7 +128,7 @@ class GameFlowTest extends TestCase
         $this->as($guest)->postJson("/api/answers/$answerId/vote", ['accept' => true])->assertNoContent();
         $room = $this->room($code);
         $this->assertSame('accepted', $room['results']['answers'][$host->id]['custom:Fruit perso']['contest']);
-        $this->assertSame(25, collect($room['players'])->firstWhere('id', $host->id)['score']);
+        $this->assertSame(20, collect($room['players'])->firstWhere('id', $host->id)['score']);
         // Custom category words are not added to the shared dictionary.
         $this->assertSame(0, LearnedWord::count());
 

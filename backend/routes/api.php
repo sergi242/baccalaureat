@@ -31,7 +31,11 @@ Route::get('categories/{language}', fn (string $language) => [
     'categories' => Dictionary::for($language)->categories(),
 ])->whereIn('language', Dictionary::LANGUAGES);
 
+Route::get('users/{user}/photo', [AuthController::class, 'showPhoto']);
+
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('me/photo', [AuthController::class, 'photo']);
+    Route::delete('me/photo', [AuthController::class, 'removePhoto']);
     Route::get('me', [AuthController::class, 'show']);
     Route::patch('me', [AuthController::class, 'update']);
     Route::post('auth/register', [AuthController::class, 'register']);
@@ -64,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('messages/{user}', [DirectMessageController::class, 'show']);
     Route::post('messages/{user}', [DirectMessageController::class, 'store'])->middleware('throttle:30,1');
 
+    Route::get('rivals', [FriendController::class, 'rivals']);
     Route::get('leaderboard', [LeaderboardController::class, 'index']);
 
     Route::get('tournaments', [TournamentController::class, 'index']);

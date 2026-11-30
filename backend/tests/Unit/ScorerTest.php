@@ -39,7 +39,7 @@ class ScorerTest extends TestCase
         ], 'P', ['animal', 'country', 'fruit', 'custom:Instrument'], Dictionary::for('fr'), [1 => ['custom:Instrument']]);
 
         $this->assertSame('shared', $r[1]['animal']['status']);
-        $this->assertSame(5, $r[1]['animal']['points']);
+        $this->assertSame(0, $r[1]['animal']['points']); // duplicates score nothing
         $this->assertSame(10, $r[1]['country']['points']);
         $this->assertSame('wrong_letter', $r[1]['fruit']['status']);
         $this->assertSame('empty', $r[2]['fruit']['status']);

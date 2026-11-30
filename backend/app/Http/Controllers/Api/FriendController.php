@@ -78,6 +78,39 @@ class FriendController extends Controller
         return response()->noContent();
     }
 
+    /** Head to head against everybody played with, most played first. */
+    public function rivals(Request $request)
+    {
+        $me = $request->user();
+        $mine = GameResult::where('user_id', $me->id)->get()->keyBy('room_id');
+        if ($mine->isEmpty()) {
+            return ['rivals' => []];
+        }
+        $stats = [];
+        foreach (GameResult::whereIn('room_id', $mine->keys())->where('user_id', '!=', $me->id)->get() as $r) {
+            $cmp = $mine[$r->room_id]->rank <=> $r->rank;
+            $row = &$stats[$r->user_id];
+            $row ??= ['games' => 0, 'wins' => 0, 'losses' => 0];
+            $row['games']++;
+            if ($cmp < 0) {
+                $row['wins']++;
+            } elseif ($cmp > 0) {
+                $row['losses']++;
+            }
+            unset($row);
+        }
+        uasort($stats, fn ($a, $b) => [$b['games'], $b['wins']] <=> [$a['games'], $a['wins']]);
+        $users = User::whereIn('id', array_keys($stats))->get()->keyBy('id');
+        $rivals = [];
+        foreach (array_slice($stats, 0, 50, true) as $id => $row) {
+            if (isset($users[$id])) {
+                $rivals[] = ['user' => $users[$id]->card()] + $row + ['draws' => $row['games'] - $row['wins'] - $row['losses']];
+            }
+        }
+
+        return ['rivals' => $rivals];
+    }
+
     /** Head to head over the games both played. */
     private function versus(User $me, User $other): array
     {
