@@ -1318,4 +1318,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String headToHeadLine(int games, int wins, int losses) {
     return '$games partidas · $wins V · $losses D';
   }
+
+  @override
+  String get voiceJoin => 'Entrar no chat de voz';
+
+  @override
+  String get voiceMute => 'Silenciar microfone';
+
+  @override
+  String get voiceUnmute => 'Ativar microfone';
 }

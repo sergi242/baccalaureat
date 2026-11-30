@@ -766,5 +766,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "voiceJoin": "Rejoindre le chat vocal",
+  "voiceMute": "Couper le micro",
+  "voiceUnmute": "Réactiver le micro"
 }

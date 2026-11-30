@@ -138,6 +138,32 @@ class RoomController extends Controller
         return response()->json(['message' => $this->snapshots->message($message)], 201);
     }
 
+    /**
+     * Voice chat signalling: relays WebRTC offers, answers and ICE
+     * candidates between two players of the same room. The audio itself
+     * goes peer to peer.
+     */
+    public function voice(Request $request, Room $room)
+    {
+        $me = $request->user();
+        $this->member($room, $me);
+        $data = $request->validate([
+            'to' => 'required|integer',
+            'kind' => 'required|in:hello,offer,answer,ice,bye',
+            'data' => 'nullable|array',
+        ]);
+        $to = User::findOrFail($data['to']);
+        abort_unless($room->hasPlayer($to) && $to->id !== $me->id, 403, 'not_in_room');
+        event(new UserEvent($to->id, 'voice.signal', [
+            'room' => $room->code,
+            'from' => $me->id,
+            'kind' => $data['kind'],
+            'data' => $data['data'] ?? [],
+        ]));
+
+        return response()->noContent();
+    }
+
     public function invite(Request $request, Room $room, PushNotifier $push)
     {
         $me = $request->user();

@@ -23,6 +23,7 @@ import '../../ui/widgets/neon.dart';
 import '../models.dart';
 import '../online_session.dart';
 import '../room_controller.dart';
+import '../voice_chat.dart';
 import '../transport.dart';
 import 'tournament_screens.dart' show roundName;
 
@@ -75,11 +76,24 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
   Timer? _toastTimer;
   String? _flash;
   OnlinePhase? _lastPhase;
+  bool _voiceAsked = false;
 
   @override
   void initState() {
     super.initState();
     _notices = room.notices.stream.listen(_onNotice);
+    if (room.transport.isOnline) {
+      final session = context.read<OnlineSession>();
+      room.voice = VoiceChat(
+        session: session,
+        roomCode: room.state.code,
+        myId: room.myId,
+        peerIds: () => [
+          for (final p in room.state.activePlayers)
+            if (p.id != room.myId) p.id,
+        ],
+      );
+    }
     room.addListener(_onRoom);
   }
 
@@ -105,6 +119,25 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
 
   void _onRoom() {
     final phase = room.phase;
+    // The game starts with several players: open the group voice chat.
+    final voice = room.voice;
+    if (voice != null) {
+      if (voice.active) {
+        voice.sync();
+      } else if (!_voiceAsked &&
+          phase != OnlinePhase.lobby &&
+          phase != OnlinePhase.finished &&
+          room.state.activePlayers.length > 1) {
+        _voiceAsked = true;
+        voice.start().then((ok) {
+          if (!ok && mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(context.l10n.micPermission)));
+          }
+        });
+      }
+    }
     final number = room.state.round?.number ?? 0;
     if (number != _fieldsRound) {
       _fieldsRound = number;
@@ -372,6 +405,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
             ),
           ),
           ?trailing,
+          _VoiceButton(room: room),
           _ChatButton(room: room),
         ],
       ),
@@ -532,6 +566,63 @@ class _PlayersStrip extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Group voice chat: join, mute and unmute the microphone.
+class _VoiceButton extends StatelessWidget {
+  const _VoiceButton({required this.room});
+
+  final RoomController room;
+
+  @override
+  Widget build(BuildContext context) {
+    final voice = room.voice;
+    if (voice == null || room.state.activePlayers.length < 2) {
+      return const SizedBox.shrink();
+    }
+    final l = context.l10n;
+    return ListenableBuilder(
+      listenable: voice,
+      builder: (context, _) {
+        final IconData icon;
+        final Color color;
+        final String tip;
+        if (!voice.active) {
+          icon = Icons.headset_mic_rounded;
+          color = AppColors.textMuted;
+          tip = l.voiceJoin;
+        } else if (voice.muted) {
+          icon = Icons.mic_off_rounded;
+          color = AppColors.red;
+          tip = l.voiceUnmute;
+        } else {
+          icon = Icons.mic_rounded;
+          color = AppColors.green;
+          tip = l.voiceMute;
+        }
+        return Badge(
+          isLabelVisible: voice.active && voice.connected > 0,
+          label: Text('${voice.connected}'),
+          backgroundColor: AppColors.green,
+          child: IconButton(
+            tooltip: tip,
+            icon: Icon(icon, color: color),
+            onPressed: () async {
+              if (!voice.active) {
+                final ok = await voice.start();
+                if (!ok && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l.micPermission)));
+                }
+              } else {
+                voice.setMuted(!voice.muted);
+              }
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -719,6 +810,7 @@ class _Lobby extends StatelessWidget {
                       ?.copyWith(fontSize: 24),
                 ),
               ),
+              _VoiceButton(room: room),
               _ChatButton(room: room),
             ],
           ),

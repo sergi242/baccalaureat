@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'api.dart';
 import 'models.dart';
 import 'transport.dart';
+import 'voice_chat.dart';
 
 /// What the screen shows.
 enum OnlinePhase { lobby, drawing, playing, collecting, review, finished }
@@ -28,6 +29,9 @@ class RoomController extends ChangeNotifier {
   }
 
   final RoomTransport transport;
+
+  /// Group voice chat (online rooms only), created by the screen.
+  VoiceChat? voice;
   RoomState state;
   final List<ChatMessage> messages;
   StreamSubscription<TransportEvent>? _sub;
@@ -278,6 +282,7 @@ class RoomController extends ChangeNotifier {
     _ticker?.cancel();
     _sub?.cancel();
     _conn?.cancel();
+    voice?.dispose();
     transport.dispose();
     notices.close();
     super.dispose();

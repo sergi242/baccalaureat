@@ -25,6 +25,16 @@ Route::get('config', fn () => [
         'scheme' => config('reverb.apps.apps.0.options.scheme'),
     ],
     'languages' => Dictionary::LANGUAGES,
+    // Servers that help phones reach each other for the voice chat. Add a
+    // TURN server (TURN_URL / TURN_USER / TURN_PASS) for the hard networks.
+    'ice' => array_values(array_filter([
+        ['urls' => ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302']],
+        env('TURN_URL') ? [
+            'urls' => [env('TURN_URL')],
+            'username' => env('TURN_USER'),
+            'credential' => env('TURN_PASS'),
+        ] : null,
+    ])),
 ]);
 
 Route::get('categories/{language}', fn (string $language) => [
@@ -52,6 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('rooms/{room}/next', [RoomController::class, 'next']);
     Route::post('rooms/{room}/leave', [RoomController::class, 'leave']);
     Route::post('rooms/{room}/messages', [RoomController::class, 'message']);
+    Route::post('rooms/{room}/voice', [RoomController::class, 'voice'])->middleware('throttle:900,1');
     Route::post('rooms/{room}/invite', [RoomController::class, 'invite']);
 
     Route::post('answers/{answer}/contest', [AnswerController::class, 'contest']);

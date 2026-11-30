@@ -397,5 +397,8 @@
   "photoFailed": "Photo not uploaded. Try again.",
   "faceToFace": "Head to head",
   "faceToFaceEmpty": "Play online to see your duels against other players.",
-  "headToHeadLine": "{games} games · {wins} W · {losses} L"
+  "headToHeadLine": "{games} games · {wins} W · {losses} L",
+  "voiceJoin": "Join the voice chat",
+  "voiceMute": "Mute microphone",
+  "voiceUnmute": "Unmute microphone"
 }

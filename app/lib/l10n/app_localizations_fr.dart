@@ -1324,4 +1324,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String headToHeadLine(int games, int wins, int losses) {
     return '$games parties · $wins V · $losses D';
   }
+
+  @override
+  String get voiceJoin => 'Rejoindre le chat vocal';
+
+  @override
+  String get voiceMute => 'Couper le micro';
+
+  @override
+  String get voiceUnmute => 'Réactiver le micro';
 }

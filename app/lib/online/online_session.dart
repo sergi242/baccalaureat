@@ -31,6 +31,23 @@ class MatchReady {
   final int round;
 }
 
+/// A WebRTC message from another player of the room (voice chat).
+class VoiceSignal {
+  VoiceSignal({
+    required this.room,
+    required this.from,
+    required this.kind,
+    required this.data,
+  });
+
+  final String room;
+  final int from;
+
+  /// hello | offer | answer | ice | bye
+  final String kind;
+  final Map<String, dynamic> data;
+}
+
 class Invitation {
   Invitation(this.from, this.code);
   final OnlineUser from;
@@ -68,6 +85,14 @@ class OnlineSession extends ChangeNotifier {
   final _friendEvents = StreamController<String>.broadcast();
   final _matchReady = StreamController<MatchReady>.broadcast();
   final _dms = StreamController<(DirectMessage, OnlineUser)>.broadcast();
+  final _voice = StreamController<VoiceSignal>.broadcast();
+
+  /// STUN / TURN servers for the voice chat (from the server).
+  List<Map<String, dynamic>> iceServers = const [
+    {
+      'urls': ['stun:stun.l.google.com:19302'],
+    },
+  ];
 
   /// Messages not read yet (badge of the Messages button).
   int unreadMessages = 0;
@@ -81,6 +106,7 @@ class OnlineSession extends ChangeNotifier {
   Stream<String> get friendEvents => _friendEvents.stream;
   Stream<MatchReady> get matchReady => _matchReady.stream;
   Stream<(DirectMessage, OnlineUser)> get directMessages => _dms.stream;
+  Stream<VoiceSignal> get voiceSignals => _voice.stream;
   String? get country => _prefs.getString(_countryKey);
   String get serverUrl {
     final url = settings.serverUrl.trim();
@@ -219,7 +245,11 @@ class OnlineSession extends ChangeNotifier {
   }
 
   Future<void> _openRealtime() async {
-    final config = (await api!.get('config'))['reverb'] as Map<String, dynamic>;
+    final full = await api!.get('config') as Map<String, dynamic>;
+    final config = full['reverb'] as Map<String, dynamic>;
+    iceServers = ((full['ice'] as List?) ?? const [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
     final server = Uri.parse(serverUrl);
     // "localhost" in the server config means "same machine as the API".
     final host =
@@ -253,6 +283,15 @@ class OnlineSession extends ChangeNotifier {
             e.data['tournament'] as String,
             e.data['code'] as String,
             e.data['round'] as int,
+          ),
+        );
+      } else if (e.name == 'voice.signal') {
+        _voice.add(
+          VoiceSignal(
+            room: e.data['room'] as String,
+            from: e.data['from'] as int,
+            kind: e.data['kind'] as String,
+            data: Map<String, dynamic>.from((e.data['data'] as Map?) ?? {}),
           ),
         );
       } else if (e.name == 'dm.new') {
@@ -433,6 +472,7 @@ class OnlineSession extends ChangeNotifier {
     _friendEvents.close();
     _matchReady.close();
     _dms.close();
+    _voice.close();
     super.dispose();
   }
 }

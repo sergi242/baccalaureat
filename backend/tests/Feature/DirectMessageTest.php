@@ -46,4 +46,21 @@ class DirectMessageTest extends TestCase
         $this->getJson('/api/users/search?q='.substr($a->name, 0, 3))->assertOk()
             ->assertJsonFragment(['id' => $a->id]);
     }
+
+    public function test_voice_signalling_stays_inside_the_room(): void
+    {
+        [$a, $b, $outsider] = User::factory()->count(3)->create();
+        $room = \App\Models\Room::create(['code' => 'VOICE1', 'host_id' => $a->id, 'settings' => [], 'used_letters' => []]);
+        foreach ([$a, $b] as $u) {
+            \App\Models\RoomPlayer::create(['room_id' => $room->id, 'user_id' => $u->id]);
+        }
+
+        Sanctum::actingAs($a);
+        $this->postJson('/api/rooms/VOICE1/voice', ['to' => $b->id, 'kind' => 'offer', 'data' => ['sdp' => 'x']])->assertNoContent();
+        $this->postJson('/api/rooms/VOICE1/voice', ['to' => $outsider->id, 'kind' => 'offer'])->assertForbidden();
+        $this->postJson('/api/rooms/VOICE1/voice', ['to' => $b->id, 'kind' => 'nope'])->assertStatus(422);
+        Sanctum::actingAs($outsider);
+        $this->postJson('/api/rooms/VOICE1/voice', ['to' => $b->id, 'kind' => 'hello'])->assertForbidden();
+        $this->getJson('/api/config')->assertJsonPath('ice.0.urls.0', 'stun:stun.l.google.com:19302');
+    }
 }

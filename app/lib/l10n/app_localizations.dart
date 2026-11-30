@@ -2489,6 +2489,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{games} parties · {wins} V · {losses} D'**
   String headToHeadLine(int games, int wins, int losses);
+
+  /// No description provided for @voiceJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre le chat vocal'**
+  String get voiceJoin;
+
+  /// No description provided for @voiceMute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper le micro'**
+  String get voiceMute;
+
+  /// No description provided for @voiceUnmute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver le micro'**
+  String get voiceUnmute;
 }
 
 class _AppLocalizationsDelegate

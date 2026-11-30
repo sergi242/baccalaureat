@@ -397,5 +397,8 @@
   "photoFailed": "Foto não enviada. Tente de novo.",
   "faceToFace": "Frente a frente",
   "faceToFaceEmpty": "Jogue online para ver seus duelos contra outros jogadores.",
-  "headToHeadLine": "{games} partidas · {wins} V · {losses} D"
+  "headToHeadLine": "{games} partidas · {wins} V · {losses} D",
+  "voiceJoin": "Entrar no chat de voz",
+  "voiceMute": "Silenciar microfone",
+  "voiceUnmute": "Ativar microfone"
 }
