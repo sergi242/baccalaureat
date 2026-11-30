@@ -174,7 +174,7 @@
   "accept": "Aceptar",
   "reject": "Rechazar",
   "contestOpen": "Impugnada: ¡voten!",
-  "contestRejected": "Rechazada por los jugadores",
+  "contestRejected": "Palabra rechazada por voto",
   "votes": "Sí {yes} · No {no}",
   "lbGlobal": "Mundo",
   "lbCountry": "Mi país",
@@ -424,5 +424,8 @@
   "tempAccountHint": "Crea una cuenta para desbloquear mensajes, llamadas y amigos.",
   "createAccountAction": "Crear una cuenta",
   "accountRequired": "Cuenta necesaria",
-  "accountRequiredHint": "Crea una cuenta para usar esta función."
+  "accountRequiredHint": "Crea una cuenta para usar esta función.",
+  "contestVoting": "Votación en curso",
+  "contestAccepted": "Palabra aceptada por voto",
+  "voteTally": "{yes} a favor · {no} en contra"
 }

@@ -1149,7 +1149,7 @@ abstract class AppLocalizations {
   /// No description provided for @contestRejected.
   ///
   /// In fr, this message translates to:
-  /// **'Refusé par les joueurs'**
+  /// **'Mot refusé par vote'**
   String get contestRejected;
 
   /// No description provided for @votes.
@@ -2651,6 +2651,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Crée un compte pour utiliser cette fonction.'**
   String get accountRequiredHint;
+
+  /// No description provided for @contestVoting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vote en cours'**
+  String get contestVoting;
+
+  /// No description provided for @contestAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot accepté par vote'**
+  String get contestAccepted;
+
+  /// No description provided for @voteTally.
+  ///
+  /// In fr, this message translates to:
+  /// **'{yes} pour · {no} contre'**
+  String voteTally(int yes, int no);
 }
 
 class _AppLocalizationsDelegate

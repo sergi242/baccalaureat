@@ -580,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contestOpen => 'Contested: vote!';
 
   @override
-  String get contestRejected => 'Rejected by the players';
+  String get contestRejected => 'Word rejected by vote';
 
   @override
   String votes(int yes, int no) {
@@ -1397,4 +1397,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountRequiredHint => 'Create an account to use this feature.';
+
+  @override
+  String get contestVoting => 'Vote in progress';
+
+  @override
+  String get contestAccepted => 'Word accepted by vote';
+
+  @override
+  String voteTally(int yes, int no) {
+    return '$yes for · $no against';
+  }
 }

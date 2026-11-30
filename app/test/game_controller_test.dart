@@ -127,4 +127,51 @@ void main() {
     expect(g.me.total, 10);
     g.dispose();
   });
+
+  test('a contest is decided by the vote of the other players', () {
+    for (final (yes, expected) in [(0.0, 10), (0.99, 0)]) {
+      final g = GameController(
+        config: const GameConfig(
+          mode: GameMode.classic,
+          categoryIds: cats,
+          roundSeconds: 60,
+          rounds: 1,
+          botCount: 3,
+          difficulty: BotDifficulty.medium,
+          letters: ['P'],
+        ),
+        // A fresh dictionary: an accepted word is learned.
+        dictionary: loadTestDictionary('fr'),
+        humanName: 'Moi',
+        humanAvatar: 'p04',
+        random: _FixedRandom(yes),
+      )..drawLetter();
+      g.beginRound();
+      for (final c in cats) {
+        g.setAnswer(c, 'Pqxzjkv');
+      }
+      g.stop();
+      g.contest('animal');
+      // The vote is open: nothing is given yet.
+      expect(g.lastRound!.votes['animal']!.open, true);
+      expect(g.me.total, 0);
+      g.settleVotes();
+      final vote = g.lastRound!.votes['animal']!;
+      expect(vote.state, expected > 0 ? 'accepted' : 'rejected');
+      expect(g.me.total, expected);
+      g.dispose();
+    }
+  });
+}
+
+/// A random source that always answers [value] (a bot's vote is a coin flip).
+class _FixedRandom implements Random {
+  _FixedRandom(this.value);
+  final double value;
+  @override
+  double nextDouble() => value;
+  @override
+  int nextInt(int max) => 0;
+  @override
+  bool nextBool() => value < 0.5;
 }

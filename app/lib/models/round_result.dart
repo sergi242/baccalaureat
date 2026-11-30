@@ -15,6 +15,21 @@ enum AnswerStatus {
   unknown,
 }
 
+/// The vote that follows a contest: the other players decide whether the
+/// word is valid. A majority of yes accepts it.
+class ContestVote {
+  ContestVote(this.voters);
+
+  final int voters;
+  int yes = 0;
+  int no = 0;
+
+  /// open | accepted | rejected
+  String state = 'open';
+
+  bool get open => state == 'open';
+}
+
 class AnswerResult {
   const AnswerResult({
     required this.raw,
@@ -62,8 +77,11 @@ class RoundResult {
   final String? stopperId;
   final int secondsLeft;
 
-  /// categoryIds the human contested in this round.
+  /// categoryIds the human contested and the vote won.
   final Set<String> contested = {};
+
+  /// Votes opened by the human in this round, by category.
+  final Map<String, ContestVote> votes = {};
 
   int pointsOf(String playerId) => (results[playerId] ?? const {}).values.fold(
     0,

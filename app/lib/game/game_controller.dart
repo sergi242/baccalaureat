@@ -224,17 +224,76 @@ class GameController extends ChangeNotifier {
     }
   }
 
-  /// Contests an unknown answer of the human in the last round. Offline the
-  /// player is trusted; online this becomes a vote of the room.
+  final _voteTimers = <Timer>[];
+  final _pendingCasts = <void Function()>[];
+
+  /// Votes still running when the player moves on end at once.
+  void settleVotes() {
+    for (final t in _voteTimers) {
+      t.cancel();
+    }
+    _voteTimers.clear();
+    for (final cast in List.of(_pendingCasts)) {
+      cast();
+    }
+    _pendingCasts.clear();
+  }
+
+  /// Contests an unknown answer of the human in the last round. The other
+  /// players vote one after the other and the result of the vote decides:
+  /// the point is only given when most of them accept the word.
   void contest(String categoryId) {
     final round = lastRound;
     if (round == null || phase != GamePhase.roundOver) return;
     final result = round.results[Player.humanId]?[categoryId];
     if (result == null || result.status != AnswerStatus.unknown) return;
-    round.contested.add(categoryId);
-    dictionary.addWord(categoryId, result.raw);
-    onLearn?.call(categoryId, result.raw);
-    _rescore(round);
+    if (round.votes.containsKey(categoryId)) return;
+    final voters = players.where((p) => !p.isHuman).toList();
+    final vote = ContestVote(voters.length);
+    round.votes[categoryId] = vote;
+    if (voters.isEmpty) {
+      // Nobody to vote (training alone): the player is trusted.
+      vote.state = 'accepted';
+      round.contested.add(categoryId);
+      dictionary.addWord(categoryId, result.raw);
+      onLearn?.call(categoryId, result.raw);
+      _rescore(round);
+      notifyListeners();
+      return;
+    }
+    for (final (i, bot) in voters.indexed) {
+      var done = false;
+      void cast() {
+        if (done || !vote.open) return;
+        done = true;
+        // Bots cannot read the word: a generous one says yes more often.
+        final yes =
+            random.nextDouble() <
+            switch (bot.difficulty) {
+              BotDifficulty.easy => 0.8,
+              BotDifficulty.medium => 0.6,
+              _ => 0.45,
+            };
+        if (yes) {
+          vote.yes++;
+        } else {
+          vote.no++;
+        }
+        if (vote.yes * 2 > vote.voters) {
+          vote.state = 'accepted';
+          round.contested.add(categoryId);
+          dictionary.addWord(categoryId, result.raw);
+          onLearn?.call(categoryId, result.raw);
+          _rescore(round);
+        } else if ((vote.voters - vote.no) * 2 <= vote.voters) {
+          vote.state = 'rejected';
+        }
+        notifyListeners();
+      }
+
+      _pendingCasts.add(cast);
+      _voteTimers.add(Timer(Duration(milliseconds: 900 * (i + 1)), cast));
+    }
     notifyListeners();
   }
 
@@ -269,6 +328,7 @@ class GameController extends ChangeNotifier {
 
   void continueGame() {
     if (phase != GamePhase.roundOver) return;
+    settleVotes();
     final finalRound = isFinalRound;
     final out = pendingElimination;
     if (out != null) {
@@ -335,6 +395,9 @@ class GameController extends ChangeNotifier {
   @override
   void dispose() {
     _timer?.cancel();
+    for (final t in _voteTimers) {
+      t.cancel();
+    }
     super.dispose();
   }
 }

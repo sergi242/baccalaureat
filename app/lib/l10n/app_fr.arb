@@ -333,7 +333,7 @@
   "accept": "Valider",
   "reject": "Refuser",
   "contestOpen": "Contestation : votez !",
-  "contestRejected": "Refusé par les joueurs",
+  "contestRejected": "Mot refusé par vote",
   "votes": "Pour {yes} · Contre {no}",
   "@votes": {
     "placeholders": {
@@ -793,5 +793,18 @@
   "tempAccountHint": "Crée un compte pour débloquer messages, appels et amis.",
   "createAccountAction": "Créer un compte",
   "accountRequired": "Compte requis",
-  "accountRequiredHint": "Crée un compte pour utiliser cette fonction."
+  "accountRequiredHint": "Crée un compte pour utiliser cette fonction.",
+  "contestVoting": "Vote en cours",
+  "contestAccepted": "Mot accepté par vote",
+  "voteTally": "{yes} pour · {no} contre",
+  "@voteTally": {
+    "placeholders": {
+      "yes": {
+        "type": "int"
+      },
+      "no": {
+        "type": "int"
+      }
+    }
+  }
 }

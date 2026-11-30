@@ -174,7 +174,7 @@
   "accept": "Accept",
   "reject": "Reject",
   "contestOpen": "Contested: vote!",
-  "contestRejected": "Rejected by the players",
+  "contestRejected": "Word rejected by vote",
   "votes": "Yes {yes} · No {no}",
   "lbGlobal": "World",
   "lbCountry": "My country",
@@ -424,5 +424,8 @@
   "tempAccountHint": "Create an account to unlock messages, calls and friends.",
   "createAccountAction": "Create an account",
   "accountRequired": "Account required",
-  "accountRequiredHint": "Create an account to use this feature."
+  "accountRequiredHint": "Create an account to use this feature.",
+  "contestVoting": "Vote in progress",
+  "contestAccepted": "Word accepted by vote",
+  "voteTally": "{yes} for · {no} against"
 }

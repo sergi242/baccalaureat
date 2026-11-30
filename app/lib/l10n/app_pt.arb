@@ -174,7 +174,7 @@
   "accept": "Aceitar",
   "reject": "Recusar",
   "contestOpen": "Contestada: votem!",
-  "contestRejected": "Recusada pelos jogadores",
+  "contestRejected": "Palavra recusada por voto",
   "votes": "Sim {yes} · Não {no}",
   "lbGlobal": "Mundo",
   "lbCountry": "Meu país",
@@ -424,5 +424,8 @@
   "tempAccountHint": "Crie uma conta para liberar mensagens, chamadas e amigos.",
   "createAccountAction": "Criar uma conta",
   "accountRequired": "Conta necessária",
-  "accountRequiredHint": "Crie uma conta para usar este recurso."
+  "accountRequiredHint": "Crie uma conta para usar este recurso.",
+  "contestVoting": "Votação em andamento",
+  "contestAccepted": "Palavra aceita por voto",
+  "voteTally": "{yes} a favor · {no} contra"
 }

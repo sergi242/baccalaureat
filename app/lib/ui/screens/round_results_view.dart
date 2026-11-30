@@ -361,15 +361,49 @@ class _CategoryResult extends StatelessWidget {
                 style: const TextStyle(color: AppColors.amber, fontSize: 13),
               ),
             ),
-          if (mine.contested)
+          if (round.votes[categoryId] case final vote?)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                l.contested,
-                style: const TextStyle(color: AppColors.cyan, fontSize: 13),
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    vote.open
+                        ? Icons.how_to_vote_rounded
+                        : vote.state == 'accepted'
+                        ? Icons.check_circle_rounded
+                        : Icons.cancel_rounded,
+                    size: 20,
+                    color: vote.open
+                        ? AppColors.cyan
+                        : vote.state == 'accepted'
+                        ? AppColors.green
+                        : AppColors.red,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${vote.open
+                          ? l.contestVoting
+                          : vote.state == 'accepted'
+                          ? l.contestAccepted
+                          : l.contestRejected}'
+                      ' · ${l.voteTally(vote.yes, vote.no)}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: vote.open
+                            ? AppColors.cyan
+                            : vote.state == 'accepted'
+                            ? AppColors.green
+                            : AppColors.red,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          if (mine.status == AnswerStatus.unknown)
+          if (mine.status == AnswerStatus.unknown &&
+              !round.votes.containsKey(categoryId))
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
