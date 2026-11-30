@@ -12,6 +12,10 @@
 	<string>Pour choisir ta photo de profil.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Pour prendre ta photo de profil.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Pour envoyer des messages vocaux à tes amis.</string>
 	<key>NSLocalNetworkUsageDescription</key>

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -9,8 +10,11 @@ import 'online_session.dart';
 /// players (a mesh, fine for a handful of players). The server only relays
 /// the connection messages; the sound goes straight between the phones.
 ///
-/// Pairing: when two players are in the voice chat, the one with the lower
-/// user id sends the offer, so the two never offer at the same time.
+/// Pairing: every player sends `hello` to the others when joining the chat;
+/// a first hello is always answered (`reply`), and the player with the lower
+/// user id then sends the offer, so two players never offer at once. Each
+/// run carries a random `session` id, so a player who restarts is seen as a
+/// new peer and the old link is dropped.
 class VoiceChat extends ChangeNotifier {
   VoiceChat({
     required this.session,
@@ -26,6 +30,7 @@ class VoiceChat extends ChangeNotifier {
   /// The other players currently in the room.
   final List<int> Function() peerIds;
 
+  final String _sessionId = Random().nextInt(1 << 31).toRadixString(36);
   bool _disposed = false;
   bool active = false;
   bool muted = false;
@@ -33,18 +38,30 @@ class VoiceChat extends ChangeNotifier {
   /// Set when the microphone could not be opened.
   bool micDenied = false;
 
+  /// Bumped at every stop: work started before it must not go on.
+  int _generation = 0;
+  Future<bool>? _starting;
   MediaStream? _local;
   StreamSubscription<VoiceSignal>? _sub;
   final Map<int, _Peer> _peers = {};
   final Set<int> _greeted = {};
 
+  /// Signals of one player are handled one after the other.
+  final Map<int, Future<void>> _queues = {};
+
   /// How many players we hear right now.
   int get connected => _peers.values.where((p) => p.connected).length;
 
-  Future<bool> start() async {
+  Future<bool> start() => _starting ??= _start().whenComplete(() {
+    _starting = null;
+  });
+
+  Future<bool> _start() async {
     if (active) return true;
+    final generation = _generation;
+    MediaStream stream;
     try {
-      _local = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         'audio': {
           'echoCancellation': true,
           'noiseSuppression': true,
@@ -54,18 +71,20 @@ class VoiceChat extends ChangeNotifier {
       });
     } catch (_) {
       micDenied = true;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
+      return false;
+    }
+    if (_disposed || generation != _generation) {
+      // The screen was closed while the permission dialog was open.
+      await _stopStream(stream);
       return false;
     }
     micDenied = false;
+    _local = stream;
     active = true;
     _setMicEnabled(!muted);
-    if (!kIsWeb) {
-      try {
-        await Helper.setSpeakerphoneOn(true);
-      } catch (_) {}
-    }
-    _sub = session.voiceSignals.listen(_onSignal);
+    await _speaker(true);
+    _sub = session.voiceSignals.listen(_enqueue);
     sync();
     notifyListeners();
     return true;
@@ -76,12 +95,15 @@ class VoiceChat extends ChangeNotifier {
     if (!active) return;
     final ids = peerIds().toSet();
     for (final id in ids) {
-      if (_greeted.add(id)) _send(id, 'hello');
+      if (_greeted.add(id)) {
+        _send(id, 'hello', {'session': _sessionId, 'reply': false});
+      }
     }
     // Players who left: drop their link.
     for (final id in _peers.keys.toList()) {
       if (!ids.contains(id)) _drop(id);
     }
+    _greeted.removeWhere((id) => !ids.contains(id));
   }
 
   void setMuted(bool value) {
@@ -96,7 +118,24 @@ class VoiceChat extends ChangeNotifier {
     }
   }
 
+  Future<void> _speaker(bool on) async {
+    if (kIsWeb) return;
+    try {
+      await Helper.setSpeakerphoneOn(on);
+    } catch (_) {}
+  }
+
+  Future<void> _stopStream(MediaStream stream) async {
+    try {
+      for (final t in stream.getTracks()) {
+        await t.stop();
+      }
+      await stream.dispose();
+    } catch (_) {}
+  }
+
   Future<void> stop() async {
+    _generation++;
     if (!active) return;
     active = false;
     for (final id in _peers.keys.toList()) {
@@ -104,15 +143,13 @@ class VoiceChat extends ChangeNotifier {
       _drop(id, notify: false);
     }
     _greeted.clear();
+    _queues.clear();
     await _sub?.cancel();
     _sub = null;
-    try {
-      for (final t in _local?.getTracks() ?? const <MediaStreamTrack>[]) {
-        await t.stop();
-      }
-      await _local?.dispose();
-    } catch (_) {}
+    final local = _local;
     _local = null;
+    if (local != null) await _stopStream(local);
+    await _speaker(false);
     if (!_disposed) notifyListeners();
   }
 
@@ -124,73 +161,109 @@ class VoiceChat extends ChangeNotifier {
         .catchError((Object _) {});
   }
 
-  Future<void> _onSignal(VoiceSignal s) async {
+  void _enqueue(VoiceSignal s) {
     if (s.room != roomCode || !active) return;
-    try {
-      switch (s.kind) {
-        case 'hello':
-          if (_greeted.add(s.from)) _send(s.from, 'hello');
-          final p = await _peer(s.from);
-          if (myId < s.from && !p.offered) await _offer(p);
-        case 'offer':
-          final p = await _peer(s.from);
-          await p.pc.setRemoteDescription(
-            RTCSessionDescription(
-              s.data['sdp'] as String?,
-              s.data['type'] as String?,
-            ),
-          );
-          p.remoteSet = true;
-          final answer = await p.pc.createAnswer();
-          await p.pc.setLocalDescription(answer);
-          _send(s.from, 'answer', {'sdp': answer.sdp, 'type': answer.type});
-          await _flush(p);
-        case 'answer':
-          final p = _peers[s.from];
-          if (p == null) return;
-          await p.pc.setRemoteDescription(
-            RTCSessionDescription(
-              s.data['sdp'] as String?,
-              s.data['type'] as String?,
-            ),
-          );
-          p.remoteSet = true;
-          await _flush(p);
-        case 'ice':
-          final p = await _peer(s.from);
-          final c = RTCIceCandidate(
-            s.data['candidate'] as String?,
-            s.data['sdpMid'] as String?,
-            s.data['sdpMLineIndex'] as int?,
-          );
-          if (p.remoteSet) {
-            await p.pc.addCandidate(c);
-          } else {
-            p.pending.add(c);
-          }
-        case 'bye':
-          _greeted.remove(s.from);
-          _drop(s.from);
+    final generation = _generation;
+    final previous = _queues[s.from] ?? Future<void>.value();
+    _queues[s.from] = previous.then((_) async {
+      if (!active || generation != _generation) return;
+      try {
+        await _handle(s, generation);
+      } catch (e) {
+        debugPrint('voice ${s.kind} from ${s.from}: $e');
       }
-    } catch (e) {
-      debugPrint('voice ${s.kind} from ${s.from}: $e');
+    });
+  }
+
+  Future<void> _handle(VoiceSignal s, int generation) async {
+    final remoteSession = s.data['session'] as String?;
+    switch (s.kind) {
+      case 'hello':
+        final isReply = s.data['reply'] == true;
+        var peer = _peers[s.from];
+        // A first hello from a player we already hold means they restarted.
+        if (peer != null && remoteSession != peer.remoteSession) {
+          _drop(s.from);
+          peer = null;
+        }
+        if (!isReply) {
+          _greeted.add(s.from);
+          _send(s.from, 'hello', {'session': _sessionId, 'reply': true});
+        }
+        peer ??= await _newPeer(s.from, remoteSession, generation);
+        if (peer == null) return;
+        if (myId < s.from && !peer.offered) await _offer(peer, generation);
+      case 'offer':
+        var peer = _peers[s.from];
+        if (peer != null && remoteSession != peer.remoteSession) {
+          _drop(s.from);
+          peer = null;
+        }
+        peer ??= await _newPeer(s.from, remoteSession, generation);
+        if (peer == null) return;
+        await peer.pc.setRemoteDescription(
+          RTCSessionDescription(
+            s.data['sdp'] as String?,
+            s.data['type'] as String?,
+          ),
+        );
+        peer.remoteSet = true;
+        final answer = await peer.pc.createAnswer();
+        if (generation != _generation) return;
+        await peer.pc.setLocalDescription(answer);
+        _send(s.from, 'answer', {
+          'sdp': answer.sdp,
+          'type': answer.type,
+          'session': _sessionId,
+        });
+        await _flush(peer);
+      case 'answer':
+        final peer = _peers[s.from];
+        if (peer == null) return;
+        await peer.pc.setRemoteDescription(
+          RTCSessionDescription(
+            s.data['sdp'] as String?,
+            s.data['type'] as String?,
+          ),
+        );
+        peer.remoteSet = true;
+        await _flush(peer);
+      case 'ice':
+        final peer = _peers[s.from];
+        if (peer == null) return;
+        final c = RTCIceCandidate(
+          s.data['candidate'] as String?,
+          s.data['sdpMid'] as String?,
+          s.data['sdpMLineIndex'] as int?,
+        );
+        if (peer.remoteSet) {
+          await peer.pc.addCandidate(c);
+        } else {
+          peer.pending.add(c);
+        }
+      case 'bye':
+        _greeted.remove(s.from);
+        _drop(s.from);
     }
   }
 
-  Future<_Peer> _peer(int id) async {
-    final existing = _peers[id];
-    if (existing != null) return existing;
+  Future<_Peer?> _newPeer(int id, String? remoteSession, int generation) async {
     final pc = await createPeerConnection({
       'iceServers': session.iceServers,
       'sdpSemantics': 'unified-plan',
     });
-    final peer = _Peer(id, pc);
+    if (generation != _generation || !active) {
+      await pc.close();
+      await pc.dispose();
+      return null;
+    }
+    final peer = _Peer(id, pc, remoteSession);
     _peers[id] = peer;
     for (final t in _local?.getAudioTracks() ?? const <MediaStreamTrack>[]) {
       await pc.addTrack(t, _local!);
     }
     pc.onIceCandidate = (c) {
-      if (c.candidate == null) return;
+      if (c.candidate == null || !identical(_peers[id], peer)) return;
       _send(id, 'ice', {
         'candidate': c.candidate,
         'sdpMid': c.sdpMid,
@@ -198,11 +271,14 @@ class VoiceChat extends ChangeNotifier {
       });
     };
     pc.onConnectionState = (state) {
+      // A callback of a link we already replaced must not touch the new one.
+      if (!identical(_peers[id], peer)) return;
       peer.connected =
           state == RTCPeerConnectionState.RTCPeerConnectionStateConnected;
+      if (peer.connected) _speaker(true); // iOS may reset the route
       if (!_disposed) notifyListeners();
       if (state == RTCPeerConnectionState.RTCPeerConnectionStateFailed) {
-        // Start over with this player at the next hello.
+        // Start over with this player.
         _drop(id);
         _greeted.remove(id);
         sync();
@@ -211,11 +287,16 @@ class VoiceChat extends ChangeNotifier {
     return peer;
   }
 
-  Future<void> _offer(_Peer p) async {
+  Future<void> _offer(_Peer p, int generation) async {
     p.offered = true;
     final offer = await p.pc.createOffer({'offerToReceiveAudio': true});
+    if (generation != _generation) return;
     await p.pc.setLocalDescription(offer);
-    _send(p.id, 'offer', {'sdp': offer.sdp, 'type': offer.type});
+    _send(p.id, 'offer', {
+      'sdp': offer.sdp,
+      'type': offer.type,
+      'session': _sessionId,
+    });
   }
 
   Future<void> _flush(_Peer p) async {
@@ -228,7 +309,14 @@ class VoiceChat extends ChangeNotifier {
   void _drop(int id, {bool notify = true}) {
     final p = _peers.remove(id);
     if (p == null) return;
-    p.pc.close();
+    p.pc.onIceCandidate = null;
+    p.pc.onConnectionState = null;
+    () async {
+      try {
+        await p.pc.close();
+        await p.pc.dispose();
+      } catch (_) {}
+    }();
     if (notify && !_disposed) notifyListeners();
   }
 
@@ -241,10 +329,13 @@ class VoiceChat extends ChangeNotifier {
 }
 
 class _Peer {
-  _Peer(this.id, this.pc);
+  _Peer(this.id, this.pc, this.remoteSession);
 
   final int id;
   final RTCPeerConnection pc;
+
+  /// Random id of the other player's current run of the voice chat.
+  final String? remoteSession;
   bool offered = false;
   bool remoteSet = false;
   bool connected = false;

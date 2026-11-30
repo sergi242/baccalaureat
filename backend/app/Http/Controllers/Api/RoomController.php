@@ -11,6 +11,7 @@ use App\Models\Room;
 use App\Models\User;
 use App\Services\Push\PushNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class RoomController extends Controller
@@ -150,7 +151,16 @@ class RoomController extends Controller
         $data = $request->validate([
             'to' => 'required|integer',
             'kind' => 'required|in:hello,offer,answer,ice,bye',
+            // Only what WebRTC needs, with a size cap: anyone in the room
+            // could otherwise flood the others.
             'data' => 'nullable|array',
+            'data.sdp' => 'nullable|string|max:20000',
+            'data.type' => 'nullable|string|max:16',
+            'data.session' => 'nullable|string|max:16',
+            'data.reply' => 'nullable|boolean',
+            'data.candidate' => 'nullable|string|max:2000',
+            'data.sdpMid' => 'nullable|string|max:64',
+            'data.sdpMLineIndex' => 'nullable|integer|min:0|max:64',
         ]);
         $to = User::findOrFail($data['to']);
         abort_unless($room->hasPlayer($to) && $to->id !== $me->id, 403, 'not_in_room');
@@ -158,7 +168,7 @@ class RoomController extends Controller
             'room' => $room->code,
             'from' => $me->id,
             'kind' => $data['kind'],
-            'data' => $data['data'] ?? [],
+            'data' => Arr::only($data['data'] ?? [], ['sdp', 'type', 'session', 'reply', 'candidate', 'sdpMid', 'sdpMLineIndex']),
         ]));
 
         return response()->noContent();
