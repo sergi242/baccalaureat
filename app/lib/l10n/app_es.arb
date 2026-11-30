@@ -427,5 +427,18 @@
   "accountRequiredHint": "Crea una cuenta para usar esta función.",
   "contestVoting": "Votación en curso",
   "contestAccepted": "Palabra aceptada por voto",
-  "voteTally": "{yes} a favor · {no} en contra"
+  "voteTally": "{yes} a favor · {no} en contra",
+  "accountBonus": "¡Cuenta creada! +{xp} XP de regalo",
+  "welcomeTitle2": "Bienvenido a Petit Bac",
+  "welcomeSub": "Crea una cuenta para guardar tu progreso y hablar con amigos, o juega ya.",
+  "playWithoutAccount": "Jugar sin cuenta",
+  "settingsAccount": "Cuenta",
+  "accountLinked": "Vinculado",
+  "accountLink": "Vincular",
+  "accountEmailNone": "Sin correo",
+  "accountEmailAdd": "Añadir",
+  "accountManage": "Gestionar mi cuenta",
+  "saveProgressTitle": "Guarda tu progreso",
+  "saveProgressHint": "Crea una cuenta: conserva tu progreso y habla con amigos. +{xp} XP de regalo.",
+  "accountSubtitleNew": "Crea tu cuenta para desbloquear:"
 }

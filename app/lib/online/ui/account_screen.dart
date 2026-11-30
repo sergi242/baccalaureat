@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../state/profile_controller.dart';
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/neon.dart';
@@ -22,13 +23,22 @@ Future<bool> requireAccount(BuildContext context) async {
   return ok == true;
 }
 
-/// Create an account (or sign in): Google, Facebook, Apple, Discord or
-/// e-mail. With [signInOnly] (a new phone) there is no guest to upgrade, so
-/// the screen only signs in.
+/// Create an account or sign in: Google, Facebook, Apple, Discord or
+/// e-mail. An account made here is not tied to a social login: e-mail comes
+/// first and Facebook, Google... can be linked later from the settings.
+/// When a temporary account exists, signing in just links to it.
+///
+/// [onboarding]: the player has no profile yet (first launch).
+/// [startInLogin]: open on "I already have an account".
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, this.signInOnly = false});
+  const AccountScreen({
+    super.key,
+    this.onboarding = false,
+    this.startInLogin = false,
+  });
 
-  final bool signInOnly;
+  final bool onboarding;
+  final bool startInLogin;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -41,11 +51,13 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<List<String>>? _providers;
   bool _busy = false;
   bool _emailOpen = false;
-  late bool _login = widget.signInOnly;
+  late bool _login = widget.startInLogin;
+  late final bool _emailOpenInit = widget.startInLogin;
 
   @override
   void initState() {
     super.initState();
+    _emailOpen = _emailOpenInit;
     _providers = session.socialProviders().catchError((Object _) => <String>[]);
   }
 
@@ -59,9 +71,14 @@ class _AccountScreenState extends State<AccountScreen> {
   Future<void> _run(Future<void> Function() action) async {
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    final profile = context.read<ProfileController>();
     setState(() => _busy = true);
     try {
       await action();
+      final bonus = profile.claimAccountBonus();
+      if (bonus > 0) {
+        messenger.showSnackBar(SnackBar(content: Text(l.accountBonus(bonus))));
+      }
       if (mounted) Navigator.of(context).pop(true);
     } on PlatformException catch (e) {
       final cancelled = e.code.toUpperCase().contains('CANCEL');
@@ -82,8 +99,13 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
-  void _social(String provider) =>
-      _run(() => session.socialLogin(provider, language: context.gameLanguage));
+  void _social(String provider) => _run(
+    () => session.socialLogin(
+      provider,
+      language: context.gameLanguage,
+      onboarding: widget.onboarding,
+    ),
+  );
 
   void _submitEmail() {
     final email = _email.text.trim();
@@ -93,10 +115,21 @@ class _AccountScreenState extends State<AccountScreen> {
           .showSnackBar(SnackBar(content: Text(context.l10n.passwordHint)));
       return;
     }
+    final language = context.gameLanguage;
+    // Signed in already (a temporary or a social account): just add the
+    // e-mail to it. Otherwise this creates the account.
+    final hasSession = session.api?.token != null && session.me != null;
     _run(
       () => _login
-          ? session.emailLogin(email, password, language: context.gameLanguage)
-          : session.emailRegister(email, password),
+          ? session.emailLogin(email, password, language: language)
+          : hasSession
+          ? session.emailRegister(email, password)
+          : session.emailSignup(
+              email,
+              password,
+              language: language,
+              onboarding: widget.onboarding,
+            ),
     );
   }
 
@@ -105,7 +138,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.signInOnly ? l.haveAccount : l.accountTitle),
+        title: Text(widget.startInLogin ? l.haveAccount : l.accountTitle),
       ),
       body: SafeArea(
         child: _busy
@@ -113,9 +146,11 @@ class _AccountScreenState extends State<AccountScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 children: [
-                  if (!widget.signInOnly) ...[
+                  if (!widget.startInLogin) ...[
                     Text(
-                      l.accountSubtitle,
+                      widget.onboarding
+                          ? l.accountSubtitleNew
+                          : l.accountSubtitle,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 12),
@@ -204,13 +239,10 @@ class _AccountScreenState extends State<AccountScreen> {
                       label: _login ? l.signInBtn : l.createAccountBtn,
                       onPressed: _submitEmail,
                     ),
-                    if (!widget.signInOnly)
-                      TextButton(
-                        onPressed: () => setState(() => _login = !_login),
-                        child: Text(
-                          _login ? l.createAccountBtn : l.haveAccount,
-                        ),
-                      ),
+                    TextButton(
+                      onPressed: () => setState(() => _login = !_login),
+                      child: Text(_login ? l.createAccountBtn : l.haveAccount),
+                    ),
                   ],
                 ],
               ),

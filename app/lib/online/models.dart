@@ -24,6 +24,7 @@ class Me extends OnlineUser {
       wins = (j['stats'] as Map?)?['wins'] as int? ?? 0,
       points = (j['stats'] as Map?)?['points'] as int? ?? 0,
       hasAccount = j['has_account'] as bool? ?? false,
+      email = j['email'] as String?,
       providers = ((j['providers'] as List?) ?? const []).cast<String>(),
       super.fromJson();
 
@@ -35,6 +36,7 @@ class Me extends OnlineUser {
 
   /// A real account (email or social login), not just a nickname.
   final bool hasAccount;
+  final String? email;
   final List<String> providers;
 }
 

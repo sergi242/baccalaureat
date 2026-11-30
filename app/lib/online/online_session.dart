@@ -338,10 +338,20 @@ class OnlineSession extends ChangeNotifier {
       ((await _authApi.get('auth/providers'))['providers'] as List)
           .cast<String>();
 
+  /// Name given by the provider or the server to an account created during
+  /// onboarding: the player can keep it or change it.
+  String? pendingName;
+
   /// Sign in (or sign up) with Google, Facebook, Apple or Discord in the
   /// browser. Signed in as a guest, the login is attached to this account;
-  /// otherwise it finds (or creates) the player's account.
-  Future<void> socialLogin(String provider, {required String language}) async {
+  /// otherwise it finds (or creates) the player's account. During
+  /// [onboarding] a brand new account keeps the profile being filled in.
+  /// Returns true when the account was just created.
+  Future<bool> socialLogin(
+    String provider, {
+    required String language,
+    bool onboarding = false,
+  }) async {
     final a = _authApi;
     final start = await a.post('auth/social/$provider/start');
     final result = await FlutterWebAuth2.authenticate(
@@ -353,53 +363,84 @@ class OnlineSession extends ChangeNotifier {
     if (code == null) {
       throw ApiException(400, uri.queryParameters['error'] ?? 'failed');
     }
-    await _adopt(
+    return _adopt(
       await a.post('auth/social/exchange', {'code': code})
           as Map<String, dynamic>,
       language,
+      onboarding: onboarding,
     );
   }
 
-  /// Adds an e-mail and a password to the current guest.
+  /// Adds an e-mail and a password to the current account.
   Future<void> emailRegister(String email, String password) async {
     await api!.post('auth/register', {'email': email, 'password': password});
     await refreshMe();
   }
 
-  /// Signs in to an existing account with e-mail and password.
-  Future<void> emailLogin(
+  /// Creates an account with e-mail and password and signs in (no guest
+  /// account needed first). Returns true (the account is new).
+  Future<bool> emailSignup(
     String email,
     String password, {
     required String language,
-  }) async {
-    final res = await _authApi.post('auth/login', {
+    bool onboarding = false,
+  }) async => _adopt(
+    await _authApi.post('auth/signup', {
       'email': email,
       'password': password,
-    }) as Map<String, dynamic>;
-    await _adopt(res, language);
-  }
+      'language': language,
+    }) as Map<String, dynamic>,
+    language,
+    onboarding: onboarding,
+  );
+
+  /// Signs in to an existing account with e-mail and password.
+  Future<bool> emailLogin(
+    String email,
+    String password, {
+    required String language,
+  }) async => _adopt(
+    await _authApi.post('auth/login', {'email': email, 'password': password})
+        as Map<String, dynamic>,
+    language,
+  );
 
   /// Switches to the account the server answered with (token + profile).
-  Future<void> _adopt(Map<String, dynamic> res, String language) async {
+  /// Returns whether it was just created.
+  Future<bool> _adopt(
+    Map<String, dynamic> res,
+    String language, {
+    bool onboarding = false,
+  }) async {
     final user = res['user'] as Map<String, dynamic>;
+    final created = res['created'] == true;
     await _prefs.setString(_tokenKey, res['token'] as String);
     final country = user['country'] as String?;
     if (country != null) await _prefs.setString(_countryKey, country);
-    // The server's profile wins: it is the player's account.
-    profile.setIdentity(
-      pseudo: user['name'] as String,
-      avatar: user['avatar'] as String,
-    );
     realtime?.close();
     realtime = null;
     _eventsSub?.cancel();
     _pushStarted = false;
     status = OnlineStatus.idle;
-    me = null;
     api = null;
     _pending = null;
+    if (onboarding && created) {
+      // A new account while the profile is still being filled in: the
+      // onboarding finishes the profile, the connection comes later.
+      pendingName = user['name'] as String?;
+      me = Me.fromJson(user);
+      notifyListeners();
+      return true;
+    }
+    // The server's profile wins: it is the player's account.
+    profile.setIdentity(
+      pseudo: user['name'] as String,
+      avatar: user['avatar'] as String,
+    );
+    me = null;
     await connect(language: language);
     if (status == OnlineStatus.error) throw ApiException(0, 'network');
+    return created;
   }
 
   Future<void> refreshMe() async {

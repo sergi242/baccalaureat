@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('throttle:auth')->group(function () {
     Route::post('auth/guest', [AuthController::class, 'guest']);
     Route::post('auth/login', [AuthController::class, 'login']);
+    Route::post('auth/signup', [AuthController::class, 'signup']);
 });
 
 // Sign in with Google / Facebook / Apple / Discord (see SocialAuthController).

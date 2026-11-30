@@ -122,6 +122,9 @@ class ProfileController extends ChangeNotifier {
   List<GameRecord> history = [];
   Set<Trophy> trophies = {};
 
+  /// The reward for creating a real account was given.
+  bool accountBonusClaimed = false;
+
   String _missionDay = '';
   Map<String, int> _missionProgress = {};
   Set<String> _missionClaimed = {};
@@ -236,6 +239,7 @@ class ProfileController extends ChangeNotifier {
         .map((e) => Trophy.values.asNameMap()[e])
         .whereType<Trophy>()
         .toSet();
+    accountBonusClaimed = j['accountBonusClaimed'] as bool? ?? false;
     _missionDay = j['missionDay'] as String? ?? '';
     _missionProgress =
         (j['missionProgress'] as Map?)?.cast<String, int>() ?? {};
@@ -261,6 +265,7 @@ class ProfileController extends ChangeNotifier {
         'dailyScores': dailyScores,
         'history': history.map((e) => e.toJson()).toList(),
         'trophies': trophies.map((e) => e.name).toList(),
+        'accountBonusClaimed': accountBonusClaimed,
         'missionDay': _missionDay,
         'missionProgress': _missionProgress,
         'missionClaimed': _missionClaimed.toList(),
@@ -268,6 +273,17 @@ class ProfileController extends ChangeNotifier {
     );
     notifyListeners();
   }
+
+  /// Reward for creating a real account, once. Returns the xp given.
+  int claimAccountBonus() {
+    if (accountBonusClaimed) return 0;
+    accountBonusClaimed = true;
+    xp += accountBonusXp;
+    _save();
+    return accountBonusXp;
+  }
+
+  static const accountBonusXp = 100;
 
   void setIdentity({String? pseudo, String? avatar}) {
     if (pseudo != null) this.pseudo = pseudo.trim();

@@ -22,6 +22,9 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  /// First screen: create an account, play without one, or sign in.
+  bool _welcome = true;
+
   final WizardData _data = WizardData(
     'onboarding',
     defaults: {'pseudo': '', 'avatar': 'p01', 'country': _guessCountry()},
@@ -52,9 +55,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return true;
   }
 
+  /// Opens the account screen; a brand new account continues the profile
+  /// setup with the name the account came with.
+  Future<void> _account({bool login = false}) async {
+    final session = context.read<OnlineSession>();
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AccountScreen(onboarding: true, startInLogin: login),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    // An existing account fills the profile itself (the app switches to
+    // the home screen). A new one goes on with the steps.
+    final name = session.pendingName;
+    if (name != null && !context.read<ProfileController>().hasPseudo) {
+      _data.set('pseudo', name);
+      final c = session.country;
+      if (c != null && isKnownCountry(c)) _data.set('country', c);
+      setState(() => _welcome = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (_welcome) {
+      return _WelcomeView(
+        onCreate: _account,
+        onLogin: () => _account(login: true),
+        onGuest: () => setState(() => _welcome = false),
+      );
+    }
     return WizardScaffold(
       title: l.appTitle,
       data: _data,
@@ -73,15 +104,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 initial: _data.get('pseudo', ''),
                 hint: l.pseudoHint,
                 onChanged: (v) => _data.set('pseudo', v),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AccountScreen(signInOnly: true),
-                  ),
-                ),
-                child: Text(l.haveAccount),
               ),
             ],
           ),
@@ -246,6 +268,72 @@ class _Logo extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// First screen: an account right away, a temporary one, or sign in.
+class _WelcomeView extends StatelessWidget {
+  const _WelcomeView({
+    required this.onCreate,
+    required this.onLogin,
+    required this.onGuest,
+  });
+
+  final VoidCallback onCreate;
+  final VoidCallback onLogin;
+  final VoidCallback onGuest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            children: [
+              const Spacer(),
+              const _Logo(),
+              const SizedBox(height: 28),
+              Text(
+                l.welcomeTitle2,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l.welcomeSub,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const Spacer(),
+              NeonButton(
+                label: l.createAccountAction,
+                icon: Icons.person_add_alt_1_rounded,
+                onPressed: onCreate,
+              ),
+              const SizedBox(height: 14),
+              NeonButton(
+                label: l.playWithoutAccount,
+                gradient: AppColors.coolGradient,
+                onPressed: onGuest,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: onLogin,
+                child: Text(
+                  l.haveAccount,
+                  style: const TextStyle(fontSize: 17),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

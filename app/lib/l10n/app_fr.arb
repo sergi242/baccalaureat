@@ -806,5 +806,32 @@
         "type": "int"
       }
     }
-  }
+  },
+  "accountBonus": "Compte créé ! +{xp} XP offerts",
+  "@accountBonus": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle2": "Bienvenue sur Petit Bac",
+  "welcomeSub": "Crée un compte pour garder ta progression et parler avec tes amis, ou joue tout de suite.",
+  "playWithoutAccount": "Jouer sans compte",
+  "settingsAccount": "Compte",
+  "accountLinked": "Lié",
+  "accountLink": "Lier",
+  "accountEmailNone": "Aucun e-mail",
+  "accountEmailAdd": "Ajouter",
+  "accountManage": "Gérer mon compte",
+  "saveProgressTitle": "Sauvegarde ta progression",
+  "saveProgressHint": "Crée un compte : tes parties suivent ton compte, + de quoi écrire à tes amis. +{xp} XP offerts !",
+  "@saveProgressHint": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSubtitleNew": "Crée ton compte pour débloquer :"
 }

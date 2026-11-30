@@ -40,6 +40,30 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /** Creates a real account straight away (email + password, no guest first). */
+    public function signup(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190', Rule::unique('users')],
+            'password' => ['required', 'string', 'min:8'],
+            'name' => ['sometimes', 'nullable', 'string', 'min:1', 'max:16'],
+            'avatar' => ['sometimes', 'string', 'max:16'],
+            'country' => ['sometimes', 'nullable', 'string', 'size:2', 'alpha'],
+            'language' => ['sometimes', Rule::in(Dictionary::LANGUAGES)],
+        ]);
+        $data['name'] = $data['name'] ?? \Illuminate\Support\Str::limit(strstr($data['email'], '@', true), 16, '');
+        if (isset($data['country'])) {
+            $data['country'] = strtoupper($data['country']);
+        }
+        $user = User::create($data);
+
+        return response()->json([
+            'token' => $user->createToken('app')->plainTextToken,
+            'user' => $this->me($user),
+            'created' => true,
+        ], 201);
+    }
+
     /** Adds email + password to the current guest so it can log in elsewhere. */
     public function register(Request $request)
     {
@@ -62,6 +86,7 @@ class AuthController extends Controller
         return [
             'token' => $user->createToken('app')->plainTextToken,
             'user' => $this->me($user),
+            'created' => false,
         ];
     }
 
@@ -145,6 +170,9 @@ class AuthController extends Controller
             'language' => $user->language,
             'xp' => $user->xp,
             'has_account' => $user->isRegistered(),
+            // Own account only (never in the public card).
+            'email' => $user->email,
+            'has_password' => $user->password !== null,
             'providers' => $user->identities()->pluck('provider')->all(),
             'stats' => [
                 'games' => (clone $results)->count(),

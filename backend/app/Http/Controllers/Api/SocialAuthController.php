@@ -59,14 +59,14 @@ class SocialAuthController extends Controller
         try {
             $uid = $this->readState((string) $request->input('state'));
             $social = Socialite::driver($provider)->stateless()->user();
-            $user = $this->resolve($provider, $social, $uid);
+            [$user, $created] = $this->resolve($provider, $social, $uid);
         } catch (Throwable $e) {
             Log::warning("Social login $provider failed: ".$e->getMessage());
 
             return redirect()->away('petitbac://auth?error=failed');
         }
         $code = Str::random(48);
-        Cache::put("social-code:$code", $user->id, now()->addMinutes(2));
+        Cache::put("social-code:$code", ['id' => $user->id, 'created' => $created], now()->addMinutes(2));
 
         return redirect()->away('petitbac://auth?code='.$code);
     }
@@ -75,24 +75,29 @@ class SocialAuthController extends Controller
     public function exchange(Request $request)
     {
         $data = $request->validate(['code' => 'required|string|size:48']);
-        $id = Cache::pull("social-code:{$data['code']}");
-        abort_unless($id, 422, 'invalid_code');
-        $user = User::findOrFail($id);
+        $entry = Cache::pull("social-code:{$data['code']}");
+        abort_unless($entry, 422, 'invalid_code');
+        $user = User::findOrFail($entry['id']);
 
         return [
             'token' => $user->createToken('app')->plainTextToken,
             'user' => app(AuthController::class)->meFor($user),
+            // True when this login just created the account (not a return visit).
+            'created' => $entry['created'],
         ];
     }
 
-    private function resolve(string $provider, $social, ?int $uid): User
+    /** @return array{0: User, 1: bool} the account and whether it was just created */
+    private function resolve(string $provider, $social, ?int $uid): array
     {
         $identity = SocialIdentity::where('provider', $provider)->where('provider_id', (string) $social->getId())->first();
         if ($identity) {
-            return $identity->user;
+            return [$identity->user, false];
         }
         $user = $uid ? User::find($uid) : null;
+        $created = false;
         if (! $user) {
+            $created = true;
             $user = User::create([
                 'name' => Str::limit(trim((string) ($social->getName() ?: $social->getNickname() ?: 'Joueur')), 16, ''),
                 'avatar' => 'p01',
@@ -105,7 +110,7 @@ class SocialAuthController extends Controller
             'email' => $social->getEmail(),
         ]);
 
-        return $user;
+        return [$user, $created];
     }
 
     private function readState(string $state): ?int

@@ -68,7 +68,7 @@ class AccountTest extends TestCase
 
         // The app trades the one-time code for a token (and only once).
         $this->postJson('/api/auth/social/exchange', ['code' => $code])->assertOk()
-            ->assertJsonPath('user.id', $guest->id)->assertJsonPath('user.has_account', true);
+            ->assertJsonPath('user.id', $guest->id)->assertJsonPath('user.has_account', true)->assertJsonPath('created', false);
         $this->postJson('/api/auth/social/exchange', ['code' => $code])->assertStatus(422);
 
         // On a new phone (no token): the same Google account finds the same player.
@@ -95,6 +95,25 @@ class AccountTest extends TestCase
             ->assertRedirect('petitbac://auth?error=failed');
         $this->get('/api/auth/social/discord/callback?code=abc&state=garbage')
             ->assertRedirect('petitbac://auth?error=failed');
+    }
+
+    public function test_signup_with_email_then_link_a_provider(): void
+    {
+        $res = $this->postJson('/api/auth/signup', ['email' => 'new@x.co', 'password' => 'secret123', 'name' => 'Lea'])->assertCreated()
+            ->assertJsonPath('user.has_account', true)->assertJsonPath('created', true)->assertJsonPath('user.email', 'new@x.co');
+        $this->postJson('/api/auth/signup', ['email' => 'new@x.co', 'password' => 'secret123'])->assertStatus(422);
+        $this->postJson('/api/auth/login', ['email' => 'new@x.co', 'password' => 'secret123'])->assertOk()->assertJsonPath('created', false);
+
+        // The e-mail account links Google afterwards (same player).
+        config(['services.google.client_id' => 'id', 'services.google.client_secret' => 's', 'services.google.redirect' => 'https://x/cb']);
+        $user = User::where('email', 'new@x.co')->first();
+        $state = Crypt::encryptString(json_encode(['uid' => $user->id, 'exp' => now()->addMinutes(5)->timestamp]));
+        $this->fakeProviderUser('google', 'g-1', 'lea@gmail.com');
+        $res = $this->get('/api/auth/social/google/callback?code=abc&state='.urlencode($state));
+        $code = substr($res->headers->get('Location'), strlen('petitbac://auth?code='));
+        $this->postJson('/api/auth/social/exchange', ['code' => $code])->assertJsonPath('user.id', $user->id)
+            ->assertJsonPath('created', false)->assertJsonPath('user.providers', ['google']);
+        $this->assertSame(1, User::count());
     }
 
     private function fakeProviderUser(string $provider, string $id, ?string $email, string $name = 'Sam'): void

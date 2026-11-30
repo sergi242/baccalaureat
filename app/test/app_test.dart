@@ -19,6 +19,10 @@ void main() {
     await tester.pumpWidget(PetitBacApp(prefs: prefs));
     await settle(tester);
 
+    // First screen: create an account, play without one, or sign in.
+    expect(find.text('Créer un compte'), findsOneWidget);
+    await tester.tap(find.text('Jouer sans compte'));
+    await settle(tester);
     expect(find.text("Comment t'appelles-tu ?"), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Sam');
     await tester.pump();

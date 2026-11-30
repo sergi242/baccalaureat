@@ -1412,4 +1412,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String voteTally(int yes, int no) {
     return '$yes a favor · $no contra';
   }
+
+  @override
+  String accountBonus(int xp) {
+    return 'Conta criada! +$xp XP de presente';
+  }
+
+  @override
+  String get welcomeTitle2 => 'Bem-vindo ao Petit Bac';
+
+  @override
+  String get welcomeSub =>
+      'Crie uma conta para guardar seu progresso e conversar com amigos, ou jogue já.';
+
+  @override
+  String get playWithoutAccount => 'Jogar sem conta';
+
+  @override
+  String get settingsAccount => 'Conta';
+
+  @override
+  String get accountLinked => 'Vinculado';
+
+  @override
+  String get accountLink => 'Vincular';
+
+  @override
+  String get accountEmailNone => 'Sem e-mail';
+
+  @override
+  String get accountEmailAdd => 'Adicionar';
+
+  @override
+  String get accountManage => 'Gerenciar minha conta';
+
+  @override
+  String get saveProgressTitle => 'Salve seu progresso';
+
+  @override
+  String saveProgressHint(int xp) {
+    return 'Crie uma conta: guarde seu progresso e converse com amigos. +$xp XP de presente.';
+  }
+
+  @override
+  String get accountSubtitleNew => 'Crie sua conta para liberar:';
 }

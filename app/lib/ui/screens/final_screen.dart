@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../../game/game_controller.dart';
 import '../../models/game_mode.dart';
 import '../../models/player.dart';
+import '../../online/online_session.dart';
+import '../../online/ui/account_screen.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -125,6 +128,48 @@ class FinalScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
               child: Column(
                 children: [
+                  // A few games in, a temporary account is invited to save
+                  // its progress.
+                  if (context.watch<ProfileController>().gamesPlayed >= 3 &&
+                      !context.watch<OnlineSession>().hasAccount &&
+                      !context.watch<ProfileController>().accountBonusClaimed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: GlassCard(
+                        glow: AppColors.amber,
+                        padding: const EdgeInsets.all(12),
+                        onTap: () => requireAccount(context),
+                        child: Row(
+                          children: [
+                            const Icon3D('heart', size: 40),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l.saveProgressTitle,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    l.saveProgressHint(
+                                      ProfileController.accountBonusXp,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                      ),
+                    ),
                   NeonButton(
                     label: l.playAgain,
                     icon: Icons.replay_rounded,

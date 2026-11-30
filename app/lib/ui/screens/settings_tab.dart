@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../data/dictionary.dart';
 import '../../game/scoring.dart';
 import '../../online/online_session.dart';
+import '../../online/ui/account_screen.dart';
+import '../../online/ui/online_gate.dart';
 import '../../state/settings_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -27,6 +29,8 @@ class SettingsScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        SectionTitle(l.settingsAccount),
+        const _AccountSection(),
         SectionTitle(l.language),
         GlassCard(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -253,6 +257,207 @@ class _Rule extends StatelessWidget {
           Text(
             context.l10n.points(points),
             style: TextStyle(color: color, fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The account: e-mail and the sign-in methods linked to it. An account
+/// starts with an e-mail or a social login and can get the others later.
+class _AccountSection extends StatefulWidget {
+  const _AccountSection();
+
+  @override
+  State<_AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends State<_AccountSection> {
+  Future<List<String>>? _providers;
+
+  Future<void> _link(String provider) async {
+    final session = context.read<OnlineSession>();
+    final language = context.gameLanguage;
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    try {
+      await session.socialLogin(provider, language: language);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addEmail() async {
+    final session = context.read<OnlineSession>();
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final email = TextEditingController();
+    final password = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.signInEmail),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(hintText: l.emailLabel),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: password,
+              obscureText: true,
+              decoration: InputDecoration(hintText: l.passwordHint),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await session.emailRegister(email.text.trim(), password.text);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.errGeneric)));
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final session = context.watch<OnlineSession>();
+    final me = session.me;
+    if (!session.isReady || me == null) {
+      return GlassCard(
+        onTap: () async {
+          if (await ensureOnline(context) && mounted) setState(() {});
+        },
+        child: Row(
+          children: [
+            const Icon(Icons.manage_accounts_rounded, size: 30),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l.accountManage,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      );
+    }
+    if (!me.hasAccount) {
+      return GlassCard(
+        glow: AppColors.amber,
+        onTap: () => requireAccount(context),
+        child: Row(
+          children: [
+            const Icon(Icons.person_add_alt_1_rounded, size: 30),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.tempAccountBanner,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    l.tempAccountHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      );
+    }
+    _providers ??= session.socialProviders().catchError(
+      (Object _) => <String>[],
+    );
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.mail_rounded),
+            title: Text(me.email ?? l.accountEmailNone),
+            trailing: me.email == null
+                ? TextButton(
+                    onPressed: _addEmail,
+                    child: Text(l.accountEmailAdd),
+                  )
+                : const Icon(
+                    Icons.check_circle_rounded,
+                    color: AppColors.green,
+                  ),
+          ),
+          FutureBuilder<List<String>>(
+            future: _providers,
+            builder: (context, snap) => Column(
+              children: [
+                for (final p in const [
+                  'google',
+                  'apple',
+                  'facebook',
+                  'discord',
+                ])
+                  if ((snap.data ?? const <String>[]).contains(p))
+                    ListTile(
+                      leading: Icon(switch (p) {
+                        'apple' => Icons.apple,
+                        'discord' => Icons.sports_esports_rounded,
+                        'facebook' => Icons.facebook_rounded,
+                        _ => Icons.g_mobiledata_rounded,
+                      }),
+                      title: Text(switch (p) {
+                        'google' => 'Google',
+                        'apple' => 'Apple',
+                        'facebook' => 'Facebook',
+                        _ => 'Discord',
+                      }),
+                      trailing: me.providers.contains(p)
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(l.accountLinked),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppColors.green,
+                                ),
+                              ],
+                            )
+                          : TextButton(
+                              onPressed: () => _link(p),
+                              child: Text(l.accountLink),
+                            ),
+                    ),
+              ],
+            ),
           ),
         ],
       ),

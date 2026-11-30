@@ -2669,6 +2669,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{yes} pour · {no} contre'**
   String voteTally(int yes, int no);
+
+  /// No description provided for @accountBonus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte créé ! +{xp} XP offerts'**
+  String accountBonus(int xp);
+
+  /// No description provided for @welcomeTitle2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue sur Petit Bac'**
+  String get welcomeTitle2;
+
+  /// No description provided for @welcomeSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée un compte pour garder ta progression et parler avec tes amis, ou joue tout de suite.'**
+  String get welcomeSub;
+
+  /// No description provided for @playWithoutAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer sans compte'**
+  String get playWithoutAccount;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get settingsAccount;
+
+  /// No description provided for @accountLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lié'**
+  String get accountLinked;
+
+  /// No description provided for @accountLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lier'**
+  String get accountLink;
+
+  /// No description provided for @accountEmailNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun e-mail'**
+  String get accountEmailNone;
+
+  /// No description provided for @accountEmailAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get accountEmailAdd;
+
+  /// No description provided for @accountManage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer mon compte'**
+  String get accountManage;
+
+  /// No description provided for @saveProgressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde ta progression'**
+  String get saveProgressTitle;
+
+  /// No description provided for @saveProgressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée un compte : tes parties suivent ton compte, + de quoi écrire à tes amis. +{xp} XP offerts !'**
+  String saveProgressHint(int xp);
+
+  /// No description provided for @accountSubtitleNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée ton compte pour débloquer :'**
+  String get accountSubtitleNew;
 }
 
 class _AppLocalizationsDelegate
