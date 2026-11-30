@@ -1,4 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../online/countries.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Player avatars: SVG illustrations generated with DiceBear
@@ -52,16 +55,10 @@ class FlagIcon extends StatelessWidget {
   final String? country;
   final double size;
 
-  static const _available = {
-    'fr', 'be', 'ch', 'ca', 'lu', 'mc', 'ma', 'dz', 'tn', 'sn', 'ci', 'cm', //
-    'ml', 'cd', 'ht', 'us', 'gb', 'ie', 'es', 'mx', 'ar', 'co', 'cl', 'pe',
-    'pt', 'br', 'ao', 'mz', 'de', 'it',
-  };
-
   @override
   Widget build(BuildContext context) {
-    final code = country?.toLowerCase();
-    final file = code != null && _available.contains(code) ? code : 'xx';
+    final code = country;
+    final file = isKnownCountry(code) ? code!.toLowerCase() : 'xx';
     return SvgPicture.asset(
       'assets/flags/$file.svg',
       width: size,

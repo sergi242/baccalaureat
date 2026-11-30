@@ -1198,7 +1198,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noConversations => 'Aucune conversation';
 
   @override
-  String get noConversationsHint => 'Écris à un ami pour commencer à discuter.';
+  String get noConversationsHint =>
+      'Cherche un joueur par son pseudo pour discuter.';
 
   @override
   String get noMessagesYet => 'Dis bonjour !';
@@ -1235,4 +1236,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addFriendsAction => 'Ajouter des amis';
+
+  @override
+  String get wizCountryQ => 'De quel pays viens-tu ?';
+
+  @override
+  String get wizCountryHint =>
+      'Ton drapeau s\'affiche dans les classements par pays.';
+
+  @override
+  String get searchCountry => 'Rechercher un pays';
+
+  @override
+  String get changeCountry => 'Changer de pays';
+
+  @override
+  String get noCountryFound => 'Aucun pays trouvé';
+
+  @override
+  String get yourCountry => 'Ton pays';
+
+  @override
+  String get searchPlayer => 'Chercher un joueur';
+
+  @override
+  String get searchPlayerHint => 'Pseudo du joueur (2 lettres minimum)';
+
+  @override
+  String get noPlayerFound => 'Aucun joueur trouvé';
+
+  @override
+  String get yourFriends => 'Tes amis';
+
+  @override
+  String get writeTo => 'Écrire';
+
+  @override
+  String get findByNickname => 'Chercher par pseudo';
+
+  @override
+  String get orFriendCode => 'Ou avec un code ami';
+
+  @override
+  String get sendRequest => 'Demander en ami';
+
+  @override
+  String get requestSent => 'Demande envoyée';
+
+  @override
+  String get noRequests => 'Aucune demande en attente.';
+
+  @override
+  String get tabRequests => 'Demandes';
+
+  @override
+  String get tabAdd => 'Ajouter';
 }

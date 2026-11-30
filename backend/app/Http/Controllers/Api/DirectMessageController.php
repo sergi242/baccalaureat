@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/** Private conversations (text and voice notes) between friends. */
+/** Private conversations (text and voice notes) between players. */
 class DirectMessageController extends Controller
 {
     /** One row per friend talked with: last message and unread count. */
@@ -52,7 +52,7 @@ class DirectMessageController extends Controller
     public function show(Request $request, User $user)
     {
         $me = $request->user();
-        $this->mustBeFriends($me, $user);
+        $this->mustBeOther($me, $user);
         $query = $this->thread($me, $user);
         if ($request->filled('before')) {
             $query->where('id', '<', (int) $request->query('before'));
@@ -68,7 +68,7 @@ class DirectMessageController extends Controller
     public function store(Request $request, User $user)
     {
         $me = $request->user();
-        $this->mustBeFriends($me, $user);
+        $this->mustBeOther($me, $user);
         $data = $request->validate([
             'body' => 'nullable|string|max:500',
             'audio' => 'nullable|file|max:2048|mimetypes:audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/x-wav,audio/ogg,audio/webm,video/mp4,video/webm,application/octet-stream',
@@ -119,9 +119,22 @@ class DirectMessageController extends Controller
             ->orWhere(fn ($q) => $q->where('sender_id', $b->id)->where('recipient_id', $a->id));
     }
 
-    private function mustBeFriends(User $me, User $other): void
+    private function mustBeOther(User $me, User $other): void
     {
         abort_if($me->id === $other->id, 422, 'cannot_message_yourself');
-        abort_unless(in_array($other->id, $me->friendIds(), true), 403, 'not_friends');
+    }
+
+    /** Finds players by nickname (to start a conversation or add a friend). */
+    public function search(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        abort_if(mb_strlen($q) < 2, 422, 'query_too_short');
+        $like = '%'.addcslashes(mb_strtolower($q), '%_\\').'%';
+        $users = User::where('id', '!=', $request->user()->id)
+            ->whereRaw('lower(name) like ?', [$like])
+            ->orderByRaw('lower(name) = ? desc', [mb_strtolower($q)])
+            ->orderBy('name')->limit(20)->get();
+
+        return ['users' => $users->map->card()];
     }
 }

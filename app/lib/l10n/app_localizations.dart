@@ -2253,7 +2253,7 @@ abstract class AppLocalizations {
   /// No description provided for @noConversationsHint.
   ///
   /// In fr, this message translates to:
-  /// **'Écris à un ami pour commencer à discuter.'**
+  /// **'Cherche un joueur par son pseudo pour discuter.'**
   String get noConversationsHint;
 
   /// No description provided for @noMessagesYet.
@@ -2321,6 +2321,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter des amis'**
   String get addFriendsAction;
+
+  /// No description provided for @wizCountryQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'De quel pays viens-tu ?'**
+  String get wizCountryQ;
+
+  /// No description provided for @wizCountryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton drapeau s\'affiche dans les classements par pays.'**
+  String get wizCountryHint;
+
+  /// No description provided for @searchCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un pays'**
+  String get searchCountry;
+
+  /// No description provided for @changeCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de pays'**
+  String get changeCountry;
+
+  /// No description provided for @noCountryFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun pays trouvé'**
+  String get noCountryFound;
+
+  /// No description provided for @yourCountry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton pays'**
+  String get yourCountry;
+
+  /// No description provided for @searchPlayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un joueur'**
+  String get searchPlayer;
+
+  /// No description provided for @searchPlayerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pseudo du joueur (2 lettres minimum)'**
+  String get searchPlayerHint;
+
+  /// No description provided for @noPlayerFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun joueur trouvé'**
+  String get noPlayerFound;
+
+  /// No description provided for @yourFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes amis'**
+  String get yourFriends;
+
+  /// No description provided for @writeTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get writeTo;
+
+  /// No description provided for @findByNickname.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher par pseudo'**
+  String get findByNickname;
+
+  /// No description provided for @orFriendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ou avec un code ami'**
+  String get orFriendCode;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander en ami'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get requestSent;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande en attente.'**
+  String get noRequests;
+
+  /// No description provided for @tabRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes'**
+  String get tabRequests;
+
+  /// No description provided for @tabAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get tabAdd;
 }
 
 class _AppLocalizationsDelegate

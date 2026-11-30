@@ -1194,7 +1194,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noConversations => 'Nenhuma conversa';
 
   @override
-  String get noConversationsHint => 'Escreva a um amigo para começar.';
+  String get noConversationsHint =>
+      'Busque um jogador pelo apelido para conversar.';
 
   @override
   String get noMessagesYet => 'Diga olá!';
@@ -1230,4 +1231,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addFriendsAction => 'Adicionar amigos';
+
+  @override
+  String get wizCountryQ => 'De que país você é?';
+
+  @override
+  String get wizCountryHint => 'Sua bandeira aparece nos rankings por país.';
+
+  @override
+  String get searchCountry => 'Buscar um país';
+
+  @override
+  String get changeCountry => 'Trocar de país';
+
+  @override
+  String get noCountryFound => 'Nenhum país encontrado';
+
+  @override
+  String get yourCountry => 'Seu país';
+
+  @override
+  String get searchPlayer => 'Buscar um jogador';
+
+  @override
+  String get searchPlayerHint => 'Apelido do jogador (mín. 2 letras)';
+
+  @override
+  String get noPlayerFound => 'Nenhum jogador encontrado';
+
+  @override
+  String get yourFriends => 'Seus amigos';
+
+  @override
+  String get writeTo => 'Escrever';
+
+  @override
+  String get findByNickname => 'Buscar por apelido';
+
+  @override
+  String get orFriendCode => 'Ou com um código de amigo';
+
+  @override
+  String get sendRequest => 'Adicionar como amigo';
+
+  @override
+  String get requestSent => 'Pedido enviado';
+
+  @override
+  String get noRequests => 'Nenhum pedido pendente.';
+
+  @override
+  String get tabRequests => 'Pedidos';
+
+  @override
+  String get tabAdd => 'Adicionar';
 }

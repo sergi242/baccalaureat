@@ -13,7 +13,6 @@ import '../direct_messages.dart';
 import '../models.dart';
 import '../online_session.dart';
 import 'chat_screen.dart';
-import 'friends_screen.dart';
 
 /// Opens the chat full screen (no bottom bar: the keyboard is coming).
 Future<void> openChat(BuildContext context, OnlineUser user) => Navigator.of(
@@ -198,7 +197,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 }
 
-/// Friends to start a conversation with.
+/// Finds a player by nickname (or picks a friend) to start a conversation.
+/// Pops the chosen [OnlineUser].
 class FriendPicker extends StatefulWidget {
   const FriendPicker({super.key});
 
@@ -208,16 +208,27 @@ class FriendPicker extends StatefulWidget {
 
 class _FriendPickerState extends State<FriendPicker> {
   late final OnlineSession session = context.read<OnlineSession>();
+  final _search = TextEditingController();
+  Timer? _debounce;
   List<OnlineUser>? _friends;
+  List<OnlineUser>? _found;
+  bool _searching = false;
   bool _error = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loadFriends();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadFriends() async {
     try {
       final j = await session.friends();
       final list = ((j['friends'] as List?) ?? const [])
@@ -229,69 +240,121 @@ class _FriendPickerState extends State<FriendPicker> {
     }
   }
 
+  void _onSearch(String text) {
+    _debounce?.cancel();
+    if (text.trim().length < 2) {
+      setState(() {
+        _found = null;
+        _searching = false;
+      });
+      return;
+    }
+    setState(() => _searching = true);
+    _debounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final users = await session.searchUsers(text);
+        if (mounted && _search.text == text) {
+          setState(() {
+            _found = users;
+            _searching = false;
+          });
+        }
+      } catch (_) {
+        if (mounted) setState(() => _searching = false);
+      }
+    });
+  }
+
+  Widget _tile(OnlineUser u) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      onTap: () => Navigator.of(context).pop(u),
+      child: Row(
+        children: [
+          AvatarBubble(u.avatar, size: 46),
+          const SizedBox(width: 12),
+          Expanded(
+            child: NameWithFlag(
+              u.name,
+              u.country,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ),
+          const Icon(Icons.chat_bubble_rounded, color: AppColors.cyan),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final friends = _friends;
-    Widget body;
-    if (_error) {
-      body = EmptyState(
+    final searching = _search.text.trim().length >= 2;
+    Widget list;
+    if (_error && !searching) {
+      list = EmptyState(
         icon: 'globe',
         title: l.onlineError,
         actionLabel: l.retry,
         onAction: () {
           setState(() => _error = false);
-          _load();
+          _loadFriends();
         },
       );
-    } else if (friends == null) {
-      body = LoadingView(message: l.loading);
-    } else if (friends.isEmpty) {
-      body = EmptyState(
+    } else if (searching) {
+      final found = _found;
+      if (_searching && found == null) {
+        list = LoadingView(message: l.loading);
+      } else if (found == null || found.isEmpty) {
+        list = EmptyState(icon: 'heart', title: l.noPlayerFound);
+      } else {
+        list = ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [for (final u in found) _tile(u)],
+        );
+      }
+    } else if (_friends == null) {
+      list = LoadingView(message: l.loading);
+    } else if (_friends!.isEmpty) {
+      list = EmptyState(
         icon: 'heart',
-        title: l.noFriends,
-        message: l.addFriendsFirst,
-        actionLabel: l.addFriendsAction,
-        onAction: () => Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
-        ),
+        title: l.searchPlayer,
+        message: l.searchPlayerHint,
       );
     } else {
-      body = ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: friends.length,
-        itemBuilder: (context, i) {
-          final f = friends[i];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              onTap: () => Navigator.of(context).pop(f),
-              child: Row(
-                children: [
-                  AvatarBubble(f.avatar, size: 46),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: NameWithFlag(
-                      f.name,
-                      f.country,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chat_bubble_rounded, color: AppColors.cyan),
-                ],
-              ),
-            ),
-          );
-        },
+      list = ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          SectionTitle(l.yourFriends),
+          for (final f in _friends!) _tile(f),
+        ],
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(l.pickFriend)),
-      body: SafeArea(child: body),
+      appBar: AppBar(title: Text(l.newMessage)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                controller: _search,
+                autofocus: true,
+                onChanged: (v) {
+                  setState(() {});
+                  _onSearch(v);
+                },
+                decoration: InputDecoration(
+                  hintText: l.searchPlayerHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                ),
+              ),
+            ),
+            Expanded(child: list),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -2,6 +2,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../online/online_session.dart';
+import '../../online/ui/country_picker.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -25,7 +27,9 @@ class _ProfileTabState extends State<ProfileTab> {
     final l = context.l10n;
     final profile = context.read<ProfileController>();
     final controller = TextEditingController(text: profile.pseudo);
+    final online = context.read<OnlineSession>();
     var avatar = profile.avatar;
+    var country = online.country;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -49,10 +53,18 @@ class _ProfileTabState extends State<ProfileTab> {
                 avatar: avatar,
                 onAvatar: (a) => setSheet(() => avatar = a),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              CountryCard(
+                code: country,
+                onChanged: (c) => setSheet(() => country = c),
+              ),
+              const SizedBox(height: 20),
               NeonButton(
                 label: l.save,
                 onPressed: () {
+                  if (country != null && country != online.country) {
+                    online.setCountry(country!);
+                  }
                   if (controller.text.trim().isNotEmpty) {
                     profile.setIdentity(
                       pseudo: controller.text,

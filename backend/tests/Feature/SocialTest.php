@@ -22,6 +22,7 @@ class SocialTest extends TestCase
         Sanctum::actingAs($a);
         $this->postJson('/api/friends', ['friend_code' => $a->friend_code])->assertStatus(422);
         $this->postJson('/api/friends', ['friend_code' => strtolower($b->friend_code)])->assertCreated();
+        $this->postJson('/api/friends', ['user_id' => $b->id])->assertCreated();
         $this->getJson('/api/friends')->assertJsonCount(1, 'outgoing')->assertJsonCount(0, 'friends');
 
         Sanctum::actingAs($b);

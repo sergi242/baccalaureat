@@ -38,8 +38,13 @@ class FriendController extends Controller
     public function store(Request $request)
     {
         $me = $request->user();
-        $data = $request->validate(['friend_code' => 'required|string|size:6']);
-        $other = User::where('friend_code', strtoupper($data['friend_code']))->first();
+        $data = $request->validate([
+            'friend_code' => 'required_without:user_id|nullable|string|size:6',
+            'user_id' => 'required_without:friend_code|nullable|integer',
+        ]);
+        $other = isset($data['user_id'])
+            ? User::find($data['user_id'])
+            : User::where('friend_code', strtoupper($data['friend_code']))->first();
         abort_unless($other, 404, 'unknown_code');
         abort_if($other->id === $me->id, 422, 'cannot_add_yourself');
 

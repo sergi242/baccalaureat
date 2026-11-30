@@ -22,10 +22,11 @@ void main() {
     expect(find.text("Comment t'appelles-tu ?"), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Sam');
     await tester.pump();
-    await tester.tap(find.text('Continuer'));
-    await settle(tester);
-    await tester.tap(find.text('Continuer'));
-    await settle(tester);
+    // Pseudo, country (guessed from the phone), avatar.
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Continuer'));
+      await settle(tester);
+    }
     await tester.tap(find.text("C'est parti !"));
     await settle(tester);
 

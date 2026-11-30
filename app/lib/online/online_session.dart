@@ -90,6 +90,18 @@ class OnlineSession extends ChangeNotifier {
   bool get isReady => status == OnlineStatus.ready;
 
   /// Signs in (or creates the guest account) and opens the socket.
+  /// Saves the player's country, and updates the account when connected.
+  Future<void> setCountry(String code) async {
+    await _prefs.setString(_countryKey, code);
+    if (isReady) {
+      try {
+        await api!.patch('me', {'country': code});
+        await refreshMe();
+      } catch (_) {}
+    }
+    notifyListeners();
+  }
+
   Future<void> connect({required String language, String? country}) {
     if (country != null) _prefs.setString(_countryKey, country);
     if (isReady) return Future.value();
@@ -294,6 +306,14 @@ class OnlineSession extends ChangeNotifier {
 
   Future<void> addFriend(String code) =>
       api!.post('friends', {'friend_code': code.trim().toUpperCase()});
+
+  /// Friend request to a player found by nickname.
+  Future<void> addFriendById(int id) => api!.post('friends', {'user_id': id});
+
+  Future<List<OnlineUser>> searchUsers(String query) async =>
+      ((await api!.get('users/search', {'q': query.trim()}))['users'] as List)
+          .map((e) => OnlineUser.fromJson(e as Map<String, dynamic>))
+          .toList();
 
   Future<void> acceptFriend(int id) => api!.post('friends/$id/accept');
 

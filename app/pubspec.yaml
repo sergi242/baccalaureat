@@ -79,6 +79,7 @@ flutter:
     - assets/dict/
     - assets/avatars/
     - assets/icons/
+    - assets/flags/
     - assets/sounds/
   fonts:
     - family: Fredoka

@@ -6,6 +6,8 @@ import '../../ui/theme/app_theme.dart';
 import '../../ui/widgets/avatars.dart';
 import '../../ui/widgets/neon.dart';
 import '../online_session.dart';
+import '../countries.dart';
+import 'country_picker.dart';
 import 'online_gate.dart';
 
 /// Rankings of players or countries, by season, all time or today's
@@ -101,7 +103,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               const SizedBox(width: 8),
               scopeChip(
                 'country',
-                l.lbCountry,
+                session.me?.country == null
+                    ? l.lbCountry
+                    : countryName(session.me?.country, countryLang(context)),
                 FlagIcon(session.me?.country, size: 20),
               ),
               const SizedBox(width: 8),
@@ -185,8 +189,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }
 }
 
-String _title(Map<String, dynamic> e, bool countries) =>
-    countries ? e['country'] as String : (e['user'] as Map)['name'] as String;
+String _title(BuildContext context, Map<String, dynamic> e, bool countries) =>
+    countries
+    ? countryName(e['country'] as String?, countryLang(context))
+    : (e['user'] as Map)['name'] as String;
 
 String _subtitle(BuildContext context, Map<String, dynamic> e, bool countries) {
   final l = context.l10n;
@@ -229,7 +235,7 @@ class _Podium extends StatelessWidget {
                     ),
                   const SizedBox(height: 4),
                   Text(
-                    _title(e, countries),
+                    _title(context, e, countries),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -314,7 +320,7 @@ class _Row extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   NameWithFlag(
-                    _title(entry, countries),
+                    _title(context, entry, countries),
                     countries
                         ? null
                         : (entry['user'] as Map)['country'] as String?,

@@ -2,6 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../online/countries.dart';
+import '../../online/online_session.dart';
+import '../../online/ui/country_picker.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
@@ -9,7 +12,7 @@ import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 import '../widgets/wizard.dart';
 
-/// First launch: three short steps (name, avatar, summary).
+/// First launch: four short steps (name, country, avatar, summary).
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -20,8 +23,14 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final WizardData _data = WizardData(
     'onboarding',
-    defaults: {'pseudo': '', 'avatar': 'p01'},
+    defaults: {'pseudo': '', 'avatar': 'p01', 'country': _guessCountry()},
   );
+
+  /// The phone's region, when it is one we have a flag for.
+  static String _guessCountry() {
+    final c = WidgetsBinding.instance.platformDispatcher.locale.countryCode;
+    return isKnownCountry(c) ? c!.toUpperCase() : '';
+  }
 
   @override
   void dispose() {
@@ -31,8 +40,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   String get _pseudo => _data.get('pseudo', '').trim();
   String get _avatar => _data.get('avatar', 'p01');
+  String get _country => _data.get('country', '');
 
   Future<bool> _finish() async {
+    context.read<OnlineSession>().setCountry(_country);
     context.read<ProfileController>().setIdentity(
       pseudo: _pseudo,
       avatar: _avatar,
@@ -61,6 +72,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 initial: _data.get('pseudo', ''),
                 hint: l.pseudoHint,
                 onChanged: (v) => _data.set('pseudo', v),
+              ),
+            ],
+          ),
+        ),
+        WizardStepDef(
+          title: l.wizCountryQ,
+          subtitle: l.wizCountryHint,
+          valid: () => _country.isNotEmpty,
+          builder: (context) => Column(
+            children: [
+              CountryCard(
+                code: _country.isEmpty ? null : _country,
+                onChanged: (c) => _data.set('country', c),
               ),
             ],
           ),
@@ -108,6 +132,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   fontSize: 34,
                   fontWeight: FontWeight.w700,
                 ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FlagIcon(_country, size: 30),
+                  const SizedBox(width: 10),
+                  Text(
+                    countryName(_country, countryLang(context)),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

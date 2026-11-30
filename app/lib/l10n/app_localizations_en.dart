@@ -1192,7 +1192,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConversations => 'No conversations yet';
 
   @override
-  String get noConversationsHint => 'Message a friend to start chatting.';
+  String get noConversationsHint =>
+      'Find a player by nickname to start chatting.';
 
   @override
   String get noMessagesYet => 'Say hello!';
@@ -1226,4 +1227,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addFriendsAction => 'Add friends';
+
+  @override
+  String get wizCountryQ => 'Which country are you from?';
+
+  @override
+  String get wizCountryHint => 'Your flag shows in the country rankings.';
+
+  @override
+  String get searchCountry => 'Search a country';
+
+  @override
+  String get changeCountry => 'Change country';
+
+  @override
+  String get noCountryFound => 'No country found';
+
+  @override
+  String get yourCountry => 'Your country';
+
+  @override
+  String get searchPlayer => 'Find a player';
+
+  @override
+  String get searchPlayerHint => 'Player nickname (2 letters minimum)';
+
+  @override
+  String get noPlayerFound => 'No player found';
+
+  @override
+  String get yourFriends => 'Your friends';
+
+  @override
+  String get writeTo => 'Message';
+
+  @override
+  String get findByNickname => 'Find by nickname';
+
+  @override
+  String get orFriendCode => 'Or with a friend code';
+
+  @override
+  String get sendRequest => 'Add as friend';
+
+  @override
+  String get requestSent => 'Request sent';
+
+  @override
+  String get noRequests => 'No pending requests.';
+
+  @override
+  String get tabRequests => 'Requests';
+
+  @override
+  String get tabAdd => 'Add';
 }

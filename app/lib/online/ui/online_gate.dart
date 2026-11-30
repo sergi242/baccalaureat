@@ -4,17 +4,11 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/helpers.dart';
 import '../../ui/theme/app_theme.dart';
-import '../../ui/widgets/avatars.dart';
 import '../api.dart';
 import '../models.dart';
 import '../online_session.dart';
+import 'country_picker.dart';
 import 'online_room_screen.dart';
-
-const _countries = [
-  'FR', 'BE', 'CH', 'CA', 'LU', 'MC', 'MA', 'DZ', 'TN', 'SN', 'CI', 'CM', //
-  'ML', 'CD', 'HT', 'US', 'GB', 'IE', 'ES', 'MX', 'AR', 'CO', 'CL', 'PE',
-  'PT', 'BR', 'AO', 'MZ', 'DE', 'IT',
-];
 
 String onlineErrorText(AppLocalizations l, Object error) {
   final code = error is ApiException ? error.code : '';
@@ -117,41 +111,7 @@ Future<T> _withSpinner<T>(
   }
 }
 
-Future<String?> _pickCountry(BuildContext context) {
-  final l = context.l10n;
-  return showModalBottomSheet<String>(
-    context: context,
-    backgroundColor: AppColors.panel,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.chooseCountry, style: Theme.of(ctx).textTheme.titleMedium),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final c in _countries)
-                  ActionChip(
-                    avatar: FlagIcon(c, size: 20),
-                    label: Text(c),
-                    onPressed: () => Navigator.pop(ctx, c),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+Future<String?> _pickCountry(BuildContext context) => pickCountry(context);
 
 /// Signs in, runs [action] (create / join / matchmaking) and opens the room
 /// over the whole app (the bottom bar hides during a match). Returns false

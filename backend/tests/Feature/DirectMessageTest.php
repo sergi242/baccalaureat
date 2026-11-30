@@ -21,7 +21,7 @@ class DirectMessageTest extends TestCase
         Friendship::create(['user_id' => $a->id, 'friend_id' => $b->id, 'status' => 'accepted']);
 
         Sanctum::actingAs($a);
-        $this->postJson("/api/messages/{$stranger->id}", ['body' => 'salut'])->assertForbidden();
+        $this->postJson("/api/messages/{$a->id}", ['body' => 'moi'])->assertStatus(422);
         $this->postJson("/api/messages/{$b->id}", ['body' => '  '])->assertStatus(422);
         $this->postJson("/api/messages/{$b->id}", ['body' => 'salut'])->assertCreated();
         $voice = $this->post("/api/messages/{$b->id}", [
@@ -39,5 +39,10 @@ class DirectMessageTest extends TestCase
 
         Sanctum::actingAs($stranger);
         $this->get("/api/messages/audio/$voiceId")->assertForbidden();
+        // Anyone can be found by nickname and written to.
+        $this->postJson("/api/messages/{$a->id}", ['body' => 'coucou'])->assertCreated();
+        $this->getJson('/api/users/search?q=x')->assertStatus(422);
+        $this->getJson('/api/users/search?q='.substr($a->name, 0, 3))->assertOk()
+            ->assertJsonFragment(['id' => $a->id]);
     }
 }

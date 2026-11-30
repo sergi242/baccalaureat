@@ -58,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('friends/{user}/accept', [FriendController::class, 'accept']);
     Route::delete('friends/{user}', [FriendController::class, 'destroy']);
 
+    Route::get('users/search', [DirectMessageController::class, 'search'])->middleware('throttle:60,1');
     Route::get('messages', [DirectMessageController::class, 'index']);
     Route::get('messages/audio/{message}', [DirectMessageController::class, 'audio']);
     Route::get('messages/{user}', [DirectMessageController::class, 'show']);
