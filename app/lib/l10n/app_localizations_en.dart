@@ -1323,4 +1323,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voiceUnmute => 'Unmute microphone';
+
+  @override
+  String get accountTitle => 'Create your account';
+
+  @override
+  String get accountSubtitle =>
+      'You are playing with a temporary account. Create an account to unlock:';
+
+  @override
+  String get accountPerkMessages => 'Text and voice messages';
+
+  @override
+  String get accountPerkVoice => 'Voice chat during games';
+
+  @override
+  String get accountPerkFriends => 'Friends and player search';
+
+  @override
+  String get accountPerkPhoto => 'Your profile photo';
+
+  @override
+  String get accountPerkSave => 'Your progress on all your devices';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get signInFacebook => 'Continue with Facebook';
+
+  @override
+  String get signInApple => 'Continue with Apple';
+
+  @override
+  String get signInDiscord => 'Continue with Discord';
+
+  @override
+  String get signInEmail => 'Continue with email';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordHint => 'Password (8 characters minimum)';
+
+  @override
+  String get createAccountBtn => 'Create my account';
+
+  @override
+  String get signInBtn => 'Sign in';
+
+  @override
+  String get haveAccount => 'I already have an account';
+
+  @override
+  String get signInCancelled => 'Sign-in cancelled.';
+
+  @override
+  String get invalidCredentials => 'Wrong email or password.';
+
+  @override
+  String get tempAccountBanner => 'Temporary account';
+
+  @override
+  String get tempAccountHint =>
+      'Create an account to unlock messages, calls and friends.';
+
+  @override
+  String get createAccountAction => 'Create an account';
+
+  @override
+  String get accountRequired => 'Account required';
+
+  @override
+  String get accountRequiredHint => 'Create an account to use this feature.';
 }

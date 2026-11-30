@@ -5,6 +5,7 @@ import '../../models/game_mode.dart';
 import '../../nearby/ui/duel_room_screen.dart';
 import '../../online/online_session.dart';
 import '../../online/ui/create_room_screen.dart';
+import '../../online/ui/account_screen.dart';
 import '../../online/ui/friends_screen.dart';
 import '../../online/ui/messages_screen.dart';
 import '../../online/ui/online_gate.dart';
@@ -165,12 +166,12 @@ class _ProfileHeader extends StatelessWidget {
           icon: Icons.chat_bubble_rounded,
           tooltip: l.messages,
           badge: unread,
-          onTap: () => _push(context, const MessagesScreen()),
+          onTap: () => _push(context, const MessagesScreen(), account: true),
         ),
         _TopIcon(
           icon: Icons.people_alt_rounded,
           tooltip: l.friendsMenu,
-          onTap: () => _push(context, const FriendsScreen()),
+          onTap: () => _push(context, const FriendsScreen(), account: true),
         ),
       ],
     );
@@ -378,8 +379,13 @@ Future<void> _push(
   BuildContext context,
   Widget screen, {
   bool root = false,
+  bool account = false,
 }) async {
-  if (!await ensureOnline(context) || !context.mounted) return;
+  // Messages and friends need a real account, not just a nickname.
+  final ok = account
+      ? await requireAccount(context)
+      : await ensureOnline(context);
+  if (!ok || !context.mounted) return;
   await Navigator.of(
     context,
     rootNavigator: root,

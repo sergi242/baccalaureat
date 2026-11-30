@@ -28,10 +28,16 @@ class UserFactory extends Factory
             'avatar' => 'p'.str_pad((string) fake()->numberBetween(1, 24), 2, '0', STR_PAD_LEFT),
             'country' => 'FR',
             'language' => 'fr',
-            'email' => null,
+            'email' => fake()->unique()->safeEmail(),
             'password' => null,
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** A guest: a nickname and nothing else (no social features). */
+    public function guest(): static
+    {
+        return $this->state(fn () => ['email' => null]);
     }
 
     /**

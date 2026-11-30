@@ -23,6 +23,8 @@ class Me extends OnlineUser {
       games = (j['stats'] as Map?)?['games'] as int? ?? 0,
       wins = (j['stats'] as Map?)?['wins'] as int? ?? 0,
       points = (j['stats'] as Map?)?['points'] as int? ?? 0,
+      hasAccount = j['has_account'] as bool? ?? false,
+      providers = ((j['providers'] as List?) ?? const []).cast<String>(),
       super.fromJson();
 
   final String friendCode;
@@ -30,6 +32,10 @@ class Me extends OnlineUser {
   final int games;
   final int wins;
   final int points;
+
+  /// A real account (email or social login), not just a nickname.
+  final bool hasAccount;
+  final List<String> providers;
 }
 
 class RoomPlayerView extends OnlineUser {

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../online/online_session.dart';
+import '../../online/ui/account_screen.dart';
 import '../../online/ui/friends_screen.dart';
 import '../../online/ui/leaderboard_screen.dart';
 import '../helpers.dart';
@@ -39,7 +42,7 @@ class _CommunityTabState extends State<CommunityTab> {
                     index: _pane,
                     children: const [
                       LeaderboardScreen(embedded: true),
-                      FriendsScreen(embedded: true),
+                      _FriendsPane(),
                     ],
                   ),
                 ),
@@ -49,5 +52,17 @@ class _CommunityTabState extends State<CommunityTab> {
         ),
       ],
     );
+  }
+}
+
+/// Friends need a real account: guests are invited to create one.
+class _FriendsPane extends StatelessWidget {
+  const _FriendsPane();
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<OnlineSession>();
+    if (!session.hasAccount) return const AccountRequiredView();
+    return const FriendsScreen(embedded: true);
   }
 }

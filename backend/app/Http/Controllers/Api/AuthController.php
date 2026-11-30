@@ -131,6 +131,11 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    public function meFor(User $user): array
+    {
+        return $this->me($user);
+    }
+
     private function me(User $user): array
     {
         $results = $user->results();
@@ -139,7 +144,8 @@ class AuthController extends Controller
             'friend_code' => $user->friend_code,
             'language' => $user->language,
             'xp' => $user->xp,
-            'has_account' => $user->email !== null,
+            'has_account' => $user->isRegistered(),
+            'providers' => $user->identities()->pluck('provider')->all(),
             'stats' => [
                 'games' => (clone $results)->count(),
                 'wins' => (clone $results)->where('won', true)->count(),

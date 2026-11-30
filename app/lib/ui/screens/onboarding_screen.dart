@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../online/countries.dart';
 import '../../online/online_session.dart';
+import '../../online/ui/account_screen.dart';
 import '../../online/ui/country_picker.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
@@ -72,6 +73,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 initial: _data.get('pseudo', ''),
                 hint: l.pseudoHint,
                 onChanged: (v) => _data.set('pseudo', v),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AccountScreen(signInOnly: true),
+                  ),
+                ),
+                child: Text(l.haveAccount),
               ),
             ],
           ),

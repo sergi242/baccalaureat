@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../online/direct_messages.dart';
 import '../../online/online_session.dart';
 import '../../online/ui/online_gate.dart';
+import '../../online/ui/account_screen.dart';
 import '../../online/ui/country_picker.dart';
 import '../../state/profile_controller.dart';
 import '../helpers.dart';
@@ -315,6 +316,40 @@ class _ProfileTabState extends State<ProfileTab> {
             ),
           ),
         ),
+        if (!context.watch<OnlineSession>().hasAccount)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: GlassCard(
+              glow: AppColors.amber,
+              padding: const EdgeInsets.all(12),
+              onTap: () => requireAccount(context),
+              child: Row(
+                children: [
+                  const Icon3D('heart', size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.tempAccountBanner,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          l.tempAccountHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _Header(p: p, next: next, onEdit: () => _edit(context)),

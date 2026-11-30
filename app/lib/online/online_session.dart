@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../push/push_service.dart';
@@ -322,6 +323,83 @@ class OnlineSession extends ChangeNotifier {
     status = OnlineStatus.idle;
     me = null;
     notifyListeners();
+  }
+
+  // ------------------------------------------------------------ account
+
+  /// A real account (email or social login), not just a nickname.
+  bool get hasAccount => me?.hasAccount ?? false;
+
+  /// Works before any guest account exists (new phone, onboarding).
+  Api get _authApi => api ?? Api(serverUrl);
+
+  /// Social sign-in methods the server has switched on.
+  Future<List<String>> socialProviders() async =>
+      ((await _authApi.get('auth/providers'))['providers'] as List)
+          .cast<String>();
+
+  /// Sign in (or sign up) with Google, Facebook, Apple or Discord in the
+  /// browser. Signed in as a guest, the login is attached to this account;
+  /// otherwise it finds (or creates) the player's account.
+  Future<void> socialLogin(String provider, {required String language}) async {
+    final a = _authApi;
+    final start = await a.post('auth/social/$provider/start');
+    final result = await FlutterWebAuth2.authenticate(
+      url: start['url'] as String,
+      callbackUrlScheme: 'petitbac',
+    );
+    final uri = Uri.parse(result);
+    final code = uri.queryParameters['code'];
+    if (code == null) {
+      throw ApiException(400, uri.queryParameters['error'] ?? 'failed');
+    }
+    await _adopt(
+      await a.post('auth/social/exchange', {'code': code})
+          as Map<String, dynamic>,
+      language,
+    );
+  }
+
+  /// Adds an e-mail and a password to the current guest.
+  Future<void> emailRegister(String email, String password) async {
+    await api!.post('auth/register', {'email': email, 'password': password});
+    await refreshMe();
+  }
+
+  /// Signs in to an existing account with e-mail and password.
+  Future<void> emailLogin(
+    String email,
+    String password, {
+    required String language,
+  }) async {
+    final res = await _authApi.post('auth/login', {
+      'email': email,
+      'password': password,
+    }) as Map<String, dynamic>;
+    await _adopt(res, language);
+  }
+
+  /// Switches to the account the server answered with (token + profile).
+  Future<void> _adopt(Map<String, dynamic> res, String language) async {
+    final user = res['user'] as Map<String, dynamic>;
+    await _prefs.setString(_tokenKey, res['token'] as String);
+    final country = user['country'] as String?;
+    if (country != null) await _prefs.setString(_countryKey, country);
+    // The server's profile wins: it is the player's account.
+    profile.setIdentity(
+      pseudo: user['name'] as String,
+      avatar: user['avatar'] as String,
+    );
+    realtime?.close();
+    realtime = null;
+    _eventsSub?.cancel();
+    _pushStarted = false;
+    status = OnlineStatus.idle;
+    me = null;
+    api = null;
+    _pending = null;
+    await connect(language: language);
+    if (status == OnlineStatus.error) throw ApiException(0, 'network');
   }
 
   Future<void> refreshMe() async {

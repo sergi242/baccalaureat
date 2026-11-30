@@ -47,3 +47,19 @@ docker compose ps                               # tout "healthy" / "running"
 
 **Non testé** : ces fichiers n'ont pas pu être construits ni lancés dans cet
 environnement (pas de démon Docker utilisable). Premier lancement à surveiller.
+
+## Connexion Google / Facebook / Apple / Discord
+
+Chaque bouton n'apparaît dans l'app que si son `*_CLIENT_ID` est rempli dans `deploy/.env`
+(puis `docker compose up -d`). Dans la console de chaque service, déclare l'URL de retour :
+
+`https://api.example.com/api/auth/social/<google|facebook|apple|discord>/callback`
+
+- **Google** : Google Cloud Console → Identifiants → ID client OAuth « Application Web ».
+- **Facebook** : developers.facebook.com → app « Facebook Login » (ajouter l'URL ci-dessus).
+- **Discord** : discord.com/developers → OAuth2 → Redirects ; scopes `identify email`.
+- **Apple** : compte développeur → Identifiants → Services ID (Sign in with Apple, domaine
+  `api.example.com` + l'URL de retour) et une clé `.p8` ; monter le `.p8` dans le conteneur et
+  renseigner `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (chemin dans le conteneur).
+
+L'app ouvre la page de connexion dans le navigateur puis revient par `petitbac://auth`.

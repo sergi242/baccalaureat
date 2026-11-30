@@ -2507,6 +2507,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réactiver le micro'**
   String get voiceUnmute;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée ton compte'**
+  String get accountTitle;
+
+  /// No description provided for @accountSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu joues avec un compte temporaire. Crée un compte pour débloquer :'**
+  String get accountSubtitle;
+
+  /// No description provided for @accountPerkMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages écrits et vocaux'**
+  String get accountPerkMessages;
+
+  /// No description provided for @accountPerkVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chat vocal pendant les parties'**
+  String get accountPerkVoice;
+
+  /// No description provided for @accountPerkFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis et recherche de joueurs'**
+  String get accountPerkFriends;
+
+  /// No description provided for @accountPerkPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta photo de profil'**
+  String get accountPerkPhoto;
+
+  /// No description provided for @accountPerkSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ta progression sur tous tes appareils'**
+  String get accountPerkSave;
+
+  /// No description provided for @signInGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Google'**
+  String get signInGoogle;
+
+  /// No description provided for @signInFacebook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Facebook'**
+  String get signInFacebook;
+
+  /// No description provided for @signInApple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Apple'**
+  String get signInApple;
+
+  /// No description provided for @signInDiscord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Discord'**
+  String get signInDiscord;
+
+  /// No description provided for @signInEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec un e-mail'**
+  String get signInEmail;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get emailLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (8 caractères minimum)'**
+  String get passwordHint;
+
+  /// No description provided for @createAccountBtn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get createAccountBtn;
+
+  /// No description provided for @signInBtn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me connecter'**
+  String get signInBtn;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai déjà un compte'**
+  String get haveAccount;
+
+  /// No description provided for @signInCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion annulée.'**
+  String get signInCancelled;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail ou mot de passe incorrect.'**
+  String get invalidCredentials;
+
+  /// No description provided for @tempAccountBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte temporaire'**
+  String get tempAccountBanner;
+
+  /// No description provided for @tempAccountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée un compte pour débloquer messages, appels et amis.'**
+  String get tempAccountHint;
+
+  /// No description provided for @createAccountAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get createAccountAction;
+
+  /// No description provided for @accountRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte requis'**
+  String get accountRequired;
+
+  /// No description provided for @accountRequiredHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crée un compte pour utiliser cette fonction.'**
+  String get accountRequiredHint;
 }
 
 class _AppLocalizationsDelegate

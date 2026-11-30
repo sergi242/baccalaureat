@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Behind the Caddy/Nginx TLS proxy: trust X-Forwarded-* so URLs use https.
         $middleware->trustProxies(at: '*');
+        $middleware->alias(['account' => \App\Http\Middleware\RequireAccount::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

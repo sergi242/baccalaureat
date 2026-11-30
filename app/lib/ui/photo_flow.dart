@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../online/online_session.dart';
-import '../online/ui/online_gate.dart';
+import '../online/ui/account_screen.dart';
 import 'helpers.dart';
 
 /// Picks a picture (gallery or camera), shrinks it and uploads it as the
@@ -12,7 +12,7 @@ import 'helpers.dart';
 Future<bool> pickProfilePhoto(BuildContext context, ImageSource source) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  if (!await ensureOnline(context) || !context.mounted) return false;
+  if (!await requireAccount(context) || !context.mounted) return false;
   final session = context.read<OnlineSession>();
   try {
     final file = await ImagePicker().pickImage(

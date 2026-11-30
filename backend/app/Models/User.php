@@ -61,6 +61,17 @@ class User extends Authenticatable
         return $this->hasMany(GameResult::class);
     }
 
+    public function identities(): HasMany
+    {
+        return $this->hasMany(SocialIdentity::class);
+    }
+
+    /** A real account: email or a social login. Guests are not. */
+    public function isRegistered(): bool
+    {
+        return $this->email !== null || $this->identities()->exists();
+    }
+
     /** Public card shown to other players. */
     public function card(): array
     {

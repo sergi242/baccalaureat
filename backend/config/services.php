@@ -35,6 +35,31 @@ return [
         ],
     ],
 
+    // Sign-in providers: fill the ids in .env to switch each one on.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('APP_URL').'/api/auth/social/google/callback',
+    ],
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect' => env('APP_URL').'/api/auth/social/facebook/callback',
+    ],
+    'discord' => [
+        'client_id' => env('DISCORD_CLIENT_ID'),
+        'client_secret' => env('DISCORD_CLIENT_SECRET'),
+        'redirect' => env('APP_URL').'/api/auth/social/discord/callback',
+    ],
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),          // Services ID
+        'client_secret' => env('APPLE_CLIENT_SECRET'),  // empty: built from the key below
+        'key_id' => env('APPLE_KEY_ID'),
+        'team_id' => env('APPLE_TEAM_ID'),
+        'private_key' => env('APPLE_PRIVATE_KEY'),      // absolute path of the .p8 file
+        'redirect' => env('APP_URL').'/api/auth/social/apple/callback',
+    ],
+
     'firebase' => [
         'credentials' => env('FIREBASE_CREDENTIALS'),
     ],

@@ -1333,4 +1333,79 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get voiceUnmute => 'Réactiver le micro';
+
+  @override
+  String get accountTitle => 'Crée ton compte';
+
+  @override
+  String get accountSubtitle =>
+      'Tu joues avec un compte temporaire. Crée un compte pour débloquer :';
+
+  @override
+  String get accountPerkMessages => 'Messages écrits et vocaux';
+
+  @override
+  String get accountPerkVoice => 'Chat vocal pendant les parties';
+
+  @override
+  String get accountPerkFriends => 'Amis et recherche de joueurs';
+
+  @override
+  String get accountPerkPhoto => 'Ta photo de profil';
+
+  @override
+  String get accountPerkSave => 'Ta progression sur tous tes appareils';
+
+  @override
+  String get signInGoogle => 'Continuer avec Google';
+
+  @override
+  String get signInFacebook => 'Continuer avec Facebook';
+
+  @override
+  String get signInApple => 'Continuer avec Apple';
+
+  @override
+  String get signInDiscord => 'Continuer avec Discord';
+
+  @override
+  String get signInEmail => 'Continuer avec un e-mail';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get passwordHint => 'Mot de passe (8 caractères minimum)';
+
+  @override
+  String get createAccountBtn => 'Créer mon compte';
+
+  @override
+  String get signInBtn => 'Me connecter';
+
+  @override
+  String get haveAccount => 'J\'ai déjà un compte';
+
+  @override
+  String get signInCancelled => 'Connexion annulée.';
+
+  @override
+  String get invalidCredentials => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get tempAccountBanner => 'Compte temporaire';
+
+  @override
+  String get tempAccountHint =>
+      'Crée un compte pour débloquer messages, appels et amis.';
+
+  @override
+  String get createAccountAction => 'Créer un compte';
+
+  @override
+  String get accountRequired => 'Compte requis';
+
+  @override
+  String get accountRequiredHint =>
+      'Crée un compte pour utiliser cette fonction.';
 }

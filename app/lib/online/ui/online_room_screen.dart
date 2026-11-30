@@ -25,6 +25,7 @@ import '../online_session.dart';
 import '../room_controller.dart';
 import '../voice_chat.dart';
 import '../transport.dart';
+import 'account_screen.dart' show requireAccount;
 import 'tournament_screens.dart' show roundName;
 
 AnswerStatus statusOf(String s) => switch (s) {
@@ -125,6 +126,7 @@ class _OnlineRoomScreenState extends State<OnlineRoomScreen> {
       if (voice.active) {
         voice.sync();
       } else if (!_voiceAsked &&
+          context.read<OnlineSession>().hasAccount &&
           phase != OnlinePhase.lobby &&
           phase != OnlinePhase.finished &&
           room.state.activePlayers.length > 1) {
@@ -611,6 +613,8 @@ class _VoiceButton extends StatelessWidget {
             icon: Icon(icon, color: color),
             onPressed: () async {
               if (!voice.active) {
+                // Voice chat needs a real account.
+                if (!await requireAccount(context)) return;
                 final ok = await voice.start();
                 if (!ok && context.mounted) {
                   ScaffoldMessenger.of(context)
