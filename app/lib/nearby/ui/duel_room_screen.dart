@@ -264,6 +264,22 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
         title: Text(l.duelRoom),
         actions: [
           IconButton(
+            tooltip: l.nearbyHint,
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                content: Text('${l.nearbyHint}\n\n${l.nearbyTechHint}'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
             tooltip: l.joinByIp,
             icon: const Icon(Icons.dialpad_rounded),
             onPressed: nearbySupported ? _joinByAddress : null,
@@ -273,91 +289,86 @@ class _DuelRoomScreenState extends State<DuelRoomScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            // The radar takes the room that is left; nothing to scroll.
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  RadarRoom(
-                    scanning: true,
-                    center: l.vs,
-                    players: [
-                      RadarPlayer(
-                        key: 'me',
-                        avatar: profile.avatar,
-                        name: l.you,
-                        frame: AppColors.amber,
-                      ),
-                      for (final r in open)
-                        RadarPlayer(
-                          key: r.advert.id,
-                          avatar: r.advert.avatar,
-                          name: r.advert.name,
-                          // Two lines: the radar label is narrow.
-                          badge:
-                              '${l.playersCount(r.advert.players, r.advert.max)}\n'
-                              '${techLabel(r.techs, l.nearbyWifi, l.nearbyBluetooth)}',
-                          onTap: () => joinNearbyChannel(context, r.connect),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      !nearbySupported
-                          ? l.nearbyUnsupported
-                          : open.isEmpty
-                          ? l.nearbySearching
-                          : l.tapToJoin,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
+              child: LayoutBuilder(
+                builder: (context, box) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
                     children: [
-                      FilterChip(
-                        avatar: const Icon3D('globe', size: 20),
-                        label: Text(l.nearbyWifi),
-                        selected: settings.nearbyWifi,
-                        onSelected: (v) => _toggle(wifi: v),
-                      ),
-                      if (directSupported)
-                        FilterChip(
-                          avatar: const Icon3D('phone', size: 20),
-                          label: Text(l.nearbyBluetooth),
-                          selected: settings.nearbyBluetooth,
-                          onSelected: (v) => _toggle(bluetooth: v),
+                      Expanded(
+                        child: Center(
+                          child: RadarRoom(
+                            scanning: true,
+                            center: l.vs,
+                            height: (box.maxHeight - 120).clamp(220, 380),
+                            players: [
+                              RadarPlayer(
+                                key: 'me',
+                                avatar: profile.avatar,
+                                name: l.you,
+                                frame: AppColors.amber,
+                              ),
+                              for (final r in open)
+                                RadarPlayer(
+                                  key: r.advert.id,
+                                  avatar: r.advert.avatar,
+                                  name: r.advert.name,
+                                  // Two lines: the radar label is narrow.
+                                  badge:
+                                      '${l.playersCount(r.advert.players, r.advert.max)}\n'
+                                      '${techLabel(r.techs, l.nearbyWifi, l.nearbyBluetooth)}',
+                                  onTap: () =>
+                                      joinNearbyChannel(context, r.connect),
+                                ),
+                            ],
+                          ),
                         ),
+                      ),
+                      Text(
+                        !nearbySupported
+                            ? l.nearbyUnsupported
+                            : open.isEmpty
+                            ? l.nearbySearching
+                            : l.tapToJoin,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (_bluetoothFailed && settings.nearbyBluetooth)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            l.bluetoothFailed,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.amber),
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        children: [
+                          FilterChip(
+                            avatar: const Icon3D('globe', size: 20),
+                            label: Text(l.nearbyWifi),
+                            selected: settings.nearbyWifi,
+                            onSelected: (v) => _toggle(wifi: v),
+                          ),
+                          if (directSupported)
+                            FilterChip(
+                              avatar: const Icon3D('phone', size: 20),
+                              label: Text(l.nearbyBluetooth),
+                              selected: settings.nearbyBluetooth,
+                              onSelected: (v) => _toggle(bluetooth: v),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  GlassCard(
-                    child: Row(
-                      children: [
-                        const Icon3D('phone', size: 40),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(l.nearbyHint)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l.nearbyTechHint,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  if (_bluetoothFailed && settings.nearbyBluetooth)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        l.bluetoothFailed,
-                        style: const TextStyle(color: AppColors.amber),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
             Padding(

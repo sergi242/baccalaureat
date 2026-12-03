@@ -284,31 +284,134 @@ class CategoryStepBody extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final c in all)
-              FilterChip(
-                avatar: c.custom
-                    ? const Icon(Icons.edit_rounded, size: 16)
-                    : null,
-                label: Text(c.name),
-                selected: selected.contains(c.id),
-                onSelected: (v) => onChanged(
-                  v ? {...selected, c.id} : ({...selected}..remove(c.id)),
-                ),
-              ),
-            if (onAddCustom != null)
-              ActionChip(
-                avatar: const Icon(Icons.add_rounded, color: AppColors.cyan),
-                label: Text(l.addCategory),
-                onPressed: onAddCustom,
-              ),
-          ],
+        const SizedBox(height: 14),
+        // The long list of categories lives in its own sheet: the step stays
+        // one short page.
+        OutlinedButton.icon(
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            useRootNavigator: true,
+            isScrollControlled: true,
+            backgroundColor: AppColors.panel,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            ),
+            builder: (_) => _CategorySheet(
+              all: all,
+              selected: selected,
+              onChanged: onChanged,
+              onAddCustom: onAddCustom,
+            ),
+          ),
+          icon: const Icon(Icons.tune_rounded),
+          label: Text(l.categoriesPickEach),
         ),
       ],
+    );
+  }
+}
+
+/// All categories as chips, in a sheet that scrolls (a catalog).
+class _CategorySheet extends StatefulWidget {
+  const _CategorySheet({
+    required this.all,
+    required this.selected,
+    required this.onChanged,
+    this.onAddCustom,
+  });
+
+  final List<Category> all;
+  final Set<String> selected;
+  final ValueChanged<Set<String>> onChanged;
+  final VoidCallback? onAddCustom;
+
+  @override
+  State<_CategorySheet> createState() => _CategorySheetState();
+}
+
+class _CategorySheetState extends State<_CategorySheet> {
+  late Set<String> _selected = {...widget.selected};
+
+  void _set(Set<String> value) {
+    setState(() => _selected = value);
+    widget.onChanged(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      maxChildSize: 0.92,
+      builder: (context, scroll) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.categoriesPickEach,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                Pill(
+                  l.categoriesCount(_selected.length),
+                  color: _selected.length >= 3 ? AppColors.cyan : AppColors.red,
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: scroll,
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in widget.all)
+                    FilterChip(
+                      avatar: c.custom
+                          ? const Icon(Icons.edit_rounded, size: 16)
+                          : null,
+                      label: Text(c.name),
+                      selected: _selected.contains(c.id),
+                      onSelected: (v) => _set(
+                        v
+                            ? {..._selected, c.id}
+                            : ({..._selected}..remove(c.id)),
+                      ),
+                    ),
+                  if (widget.onAddCustom != null)
+                    ActionChip(
+                      avatar: const Icon(
+                        Icons.add_rounded,
+                        color: AppColors.cyan,
+                      ),
+                      label: Text(l.addCategory),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        widget.onAddCustom!();
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+            child: SafeArea(
+              top: false,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l.save),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -440,5 +440,8 @@
   "accountManage": "Manage my account",
   "saveProgressTitle": "Save your progress",
   "saveProgressHint": "Create an account: keep your progress and chat with friends. +{xp} XP gift!",
-  "accountSubtitleNew": "Create your account to unlock:"
+  "accountSubtitleNew": "Create your account to unlock:",
+  "categoriesPickEach": "Pick one by one",
+  "tabDuels": "Duels",
+  "tabOnlineChallenges": "Challenges"
 }

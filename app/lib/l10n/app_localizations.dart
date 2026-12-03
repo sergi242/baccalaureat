@@ -2747,6 +2747,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Crée ton compte pour débloquer :'**
   String get accountSubtitleNew;
+
+  /// No description provided for @categoriesPickEach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une par une'**
+  String get categoriesPickEach;
+
+  /// No description provided for @tabDuels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Duels'**
+  String get tabDuels;
+
+  /// No description provided for @tabOnlineChallenges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défis'**
+  String get tabOnlineChallenges;
 }
 
 class _AppLocalizationsDelegate

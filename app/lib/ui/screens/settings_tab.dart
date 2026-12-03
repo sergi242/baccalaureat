@@ -9,134 +9,102 @@ import '../../online/ui/online_gate.dart';
 import '../../state/settings_controller.dart';
 import '../helpers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
+import '../widgets/states.dart';
 
+/// Settings as a short menu: every line is one thing, the details open in
+/// their own page or sheet. Nothing to scroll through.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final s = context.watch<SettingsController>();
-    return Scaffold(
-      appBar: AppBar(title: Text(l.navSettings)),
-      body: SafeArea(child: _body(context, s)),
-    );
-  }
+  static const _flagOf = {'fr': 'FR', 'en': 'GB', 'es': 'ES', 'pt': 'BR'};
 
-  Widget _body(BuildContext context, SettingsController s) {
+  Future<void> _pickLanguage(BuildContext context) {
     final l = context.l10n;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        SectionTitle(l.settingsAccount),
-        const _AccountSection(),
-        SectionTitle(l.language),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: RadioGroup<String?>(
-            groupValue: s.languageCode,
-            onChanged: (v) => s.update((x) => x.languageCode = v),
+    return showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: AppColors.panel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Consumer<SettingsController>(
+          builder: (ctx, s, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RadioListTile<String?>(
-                  value: null,
-                  title: Text(l.systemLanguage),
-                ),
-                for (final code in supportedGameLanguages)
-                  RadioListTile<String?>(
-                    value: code,
-                    title: Text(languageNames[code]!),
+                Text(l.language, style: Theme.of(ctx).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                for (final code in <String?>[null, ...supportedGameLanguages])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: GlassCard(
+                      glow: s.languageCode == code ? AppColors.amber : null,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      onTap: () {
+                        s.update((x) => x.languageCode = code);
+                        Navigator.pop(ctx);
+                      },
+                      child: Row(
+                        children: [
+                          code == null
+                              ? const Icon3D('globe', size: 38)
+                              : FlagIcon(_flagOf[code], size: 38),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              code == null
+                                  ? l.systemLanguage
+                                  : languageNames[code]!,
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (s.languageCode == code)
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: AppColors.amber,
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
+                Text(l.languageNote, style: Theme.of(ctx).textTheme.bodySmall),
               ],
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-          child: Text(
-            l.languageNote,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        SectionTitle(l.navSettings),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+      ),
+    );
+  }
+
+  void _showScoring(BuildContext context) {
+    final l = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: AppColors.panel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.volume_up_rounded),
-                title: Text(l.sound),
-                value: s.sound,
-                onChanged: (v) => s.update((x) => x.sound = v),
-              ),
-              SwitchListTile(
-                secondary: const Icon(Icons.vibration_rounded),
-                title: Text(l.vibrations),
-                value: s.haptics,
-                onChanged: (v) => s.update((x) => x.haptics = v),
-              ),
-              SwitchListTile(
-                secondary: const Icon(Icons.abc_rounded),
-                title: Text(l.hardLetters),
-                value: s.excludeHardLetters,
-                onChanged: (v) => s.update((x) => x.excludeHardLetters = v),
-              ),
-            ],
-          ),
-        ),
-        SectionTitle(
-          l.myCategories,
-          trailing: IconButton(
-            tooltip: l.addCategory,
-            icon: const Icon(Icons.add_circle_rounded, color: AppColors.cyan),
-            onPressed: () => addCategoryDialog(context),
-          ),
-        ),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            children: [
-              if (s.customCategories.isEmpty)
-                ListTile(
-                  leading: const Icon(Icons.category_outlined),
-                  title: Text(l.noCustomCategories),
-                  onTap: () => addCategoryDialog(context),
-                ),
-              for (final name in s.customCategories)
-                ListTile(
-                  leading: const Icon(
-                    Icons.edit_note_rounded,
-                    color: AppColors.cyan,
-                  ),
-                  title: Text(name),
-                  subtitle: Text(
-                    l.learnedCount(
-                      s.learnedCount(context.gameLanguage, 'custom:$name'),
-                    ),
-                  ),
-                  trailing: IconButton(
-                    tooltip: l.delete,
-                    icon: const Icon(Icons.delete_outline_rounded),
-                    onPressed: () => s.removeCustomCategory(name),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-          child: Text(
-            l.myCategoriesNote,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        SectionTitle(l.serverUrl),
-        const _ServerField(),
-        SectionTitle(l.scoringRules),
-        GlassCard(
-          child: Column(
-            children: [
+              Text(l.scoringRules, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 12),
               _Rule(l.ruleUnique, Points.unique, AppColors.green),
               _Rule(l.ruleShared, Points.shared, AppColors.amber),
               _Rule(l.ruleContest, Points.unique, AppColors.cyan),
@@ -144,9 +112,264 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
-        SectionTitle(l.about),
-        GlassCard(child: Text(l.aboutBody)),
-      ],
+      ),
+    );
+  }
+
+  void _showAbout(BuildContext context) {
+    final l = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: AppColors.panel,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.about, style: Theme.of(ctx).textTheme.titleLarge),
+              const SizedBox(height: 10),
+              Text(l.aboutBody),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = context.watch<SettingsController>();
+    final code = s.languageCode;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.navSettings)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Column(
+            children: [
+              _MenuTile(
+                leading: const Icon(Icons.manage_accounts_rounded, size: 34),
+                title: l.settingsAccount,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const _AccountPage()),
+                ),
+              ),
+              _MenuTile(
+                leading: code == null
+                    ? const Icon3D('globe', size: 34)
+                    : FlagIcon(_flagOf[code], size: 34),
+                title: l.language,
+                value: code == null ? l.systemLanguage : languageNames[code],
+                onTap: () => _pickLanguage(context),
+              ),
+              GlassCard(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.volume_up_rounded),
+                      title: Text(l.sound),
+                      value: s.sound,
+                      onChanged: (v) => s.update((x) => x.sound = v),
+                    ),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.vibration_rounded),
+                      title: Text(l.vibrations),
+                      value: s.haptics,
+                      onChanged: (v) => s.update((x) => x.haptics = v),
+                    ),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.abc_rounded),
+                      title: Text(l.hardLetters),
+                      value: s.excludeHardLetters,
+                      onChanged: (v) =>
+                          s.update((x) => x.excludeHardLetters = v),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              _MenuTile(
+                leading: const Icon(Icons.category_rounded, size: 34),
+                title: l.myCategories,
+                value: '${s.customCategories.length}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const _CategoriesPage(),
+                  ),
+                ),
+              ),
+              _MenuTile(
+                leading: const Icon(Icons.stars_rounded, size: 34),
+                title: l.scoringRules,
+                onTap: () => _showScoring(context),
+              ),
+              _MenuTile(
+                leading: const Icon(Icons.info_rounded, size: 34),
+                title: l.about,
+                onTap: () => _showAbout(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One line of a menu: icon, title, current value, chevron.
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.leading,
+    required this.title,
+    required this.onTap,
+    this.value,
+  });
+
+  final Widget leading;
+  final String title;
+  final String? value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GlassCard(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        onTap: onTap,
+        child: Row(
+          children: [
+            SizedBox(width: 38, child: Center(child: leading)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (value != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Text(
+                  value!,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountPage extends StatelessWidget {
+  const _AccountPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.settingsAccount)),
+      body: const SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: _AccountSection(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The player's own category names (a list: it can grow, so it scrolls).
+class _CategoriesPage extends StatelessWidget {
+  const _CategoriesPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = context.watch<SettingsController>();
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.myCategories),
+        actions: [
+          IconButton(
+            tooltip: l.addCategory,
+            icon: const Icon(Icons.add_circle_rounded, color: AppColors.cyan),
+            onPressed: () => addCategoryDialog(context),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: s.customCategories.isEmpty
+            ? EmptyState(
+                icon: 'heart',
+                title: l.noCustomCategories,
+                message: l.myCategoriesNote,
+                actionLabel: l.addCategory,
+                onAction: () => addCategoryDialog(context),
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: [
+                  for (final name in s.customCategories)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GlassCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.edit_note_rounded,
+                            color: AppColors.cyan,
+                          ),
+                          title: Text(name),
+                          subtitle: Text(
+                            l.learnedCount(
+                              s.learnedCount(
+                                context.gameLanguage,
+                                'custom:$name',
+                              ),
+                            ),
+                          ),
+                          trailing: IconButton(
+                            tooltip: l.delete,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            onPressed: () => s.removeCustomCategory(name),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                    child: Text(
+                      l.myCategoriesNote,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }
@@ -186,52 +409,6 @@ Future<String?> addCategoryDialog(BuildContext context) async {
   if (trimmed.isEmpty || !context.mounted) return null;
   context.read<SettingsController>().addCustomCategory(trimmed);
   return trimmed;
-}
-
-class _ServerField extends StatefulWidget {
-  const _ServerField();
-
-  @override
-  State<_ServerField> createState() => _ServerFieldState();
-}
-
-class _ServerFieldState extends State<_ServerField> {
-  late final _controller = TextEditingController(
-    text: context.read<SettingsController>().serverUrl,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final settings = context.read<SettingsController>();
-    final url = _controller.text.trim();
-    if (url == settings.serverUrl) return;
-    settings.update((s) => s.serverUrl = url);
-    // A new server means a new account there.
-    context.read<OnlineSession>().reset(forgetAccount: true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: _controller,
-      keyboardType: TextInputType.url,
-      autocorrect: false,
-      decoration: InputDecoration(
-        hintText: defaultServerUrl,
-        prefixIcon: const Icon(Icons.dns_rounded),
-      ),
-      onSubmitted: (_) => _save(),
-      onTapOutside: (_) {
-        FocusManager.instance.primaryFocus?.unfocus();
-        _save();
-      },
-    );
-  }
 }
 
 class _Rule extends StatelessWidget {

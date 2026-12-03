@@ -256,30 +256,16 @@ class _FriendsScreenState extends State<FriendsScreen> {
     final me = session.me!;
     final friendIds = {for (final f in _list('friends')) f['id'] as int};
     final found = _found;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
-      children: [
-        SectionTitle(l.findByNickname),
-        TextField(
-          controller: _search,
-          onChanged: _onSearch,
-          decoration: InputDecoration(
-            hintText: l.searchPlayerHint,
-            prefixIcon: const Icon(Icons.search_rounded),
-          ),
-        ),
-        const SizedBox(height: 8),
-        if (_searching)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (found != null && found.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Center(child: Text(l.noPlayerFound)),
-          )
-        else if (found != null)
+    Widget results;
+    if (_searching) {
+      results = const Center(child: CircularProgressIndicator());
+    } else if (found != null && found.isEmpty) {
+      results = Center(child: Text(l.noPlayerFound));
+    } else if (found != null) {
+      // Players found: a list, it scrolls.
+      results = ListView(
+        padding: const EdgeInsets.only(top: 4, bottom: 24),
+        children: [
           for (final u in found)
             _FriendTile(
               f: {
@@ -320,58 +306,83 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 ],
               ),
             ),
-        SectionTitle(l.orFriendCode),
-        GlassCard(
-          glow: AppColors.violet,
-          onTap: () {
-            Clipboard.setData(ClipboardData(text: me.friendCode));
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(l.codeCopied)));
-          },
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.myFriendCode,
-                      style: Theme.of(context).textTheme.bodySmall,
+        ],
+      );
+    } else {
+      // Nothing searched yet: the friend code, to share or to enter.
+      results = SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            GlassCard(
+              glow: AppColors.violet,
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: me.friendCode));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l.codeCopied)));
+              },
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.myFriendCode,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        GradientText(
+                          me.friendCode,
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 4,
+                          ),
+                        ),
+                      ],
                     ),
-                    GradientText(
-                      me.friendCode,
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 4,
-                      ),
-                    ),
-                  ],
+                  ),
+                  const Icon(Icons.copy_rounded, color: AppColors.textMuted),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _code,
+              maxLength: 6,
+              textCapitalization: TextCapitalization.characters,
+              decoration: InputDecoration(
+                hintText: l.friendCodeHint,
+                counterText: '',
+                suffixIcon: IconButton(
+                  icon: const Icon(
+                    Icons.person_add_alt_1_rounded,
+                    color: AppColors.cyan,
+                  ),
+                  onPressed: _add,
                 ),
               ),
-              const Icon(Icons.copy_rounded, color: AppColors.textMuted),
-            ],
-          ),
+              onSubmitted: (_) => _add(),
+            ),
+          ],
         ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _code,
-          maxLength: 6,
-          textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(
-            hintText: l.friendCodeHint,
-            counterText: '',
-            suffixIcon: IconButton(
-              icon: const Icon(
-                Icons.person_add_alt_1_rounded,
-                color: AppColors.cyan,
-              ),
-              onPressed: _add,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: Column(
+        children: [
+          TextField(
+            controller: _search,
+            onChanged: _onSearch,
+            decoration: InputDecoration(
+              hintText: l.searchPlayerHint,
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
-          onSubmitted: (_) => _add(),
-        ),
-      ],
+          Expanded(child: results),
+        ],
+      ),
     );
   }
 }

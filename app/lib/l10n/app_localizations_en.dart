@@ -1452,4 +1452,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSubtitleNew => 'Create your account to unlock:';
+
+  @override
+  String get categoriesPickEach => 'Pick one by one';
+
+  @override
+  String get tabDuels => 'Duels';
+
+  @override
+  String get tabOnlineChallenges => 'Challenges';
 }

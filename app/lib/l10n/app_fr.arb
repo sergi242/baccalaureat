@@ -833,5 +833,8 @@
       }
     }
   },
-  "accountSubtitleNew": "Crée ton compte pour débloquer :"
+  "accountSubtitleNew": "Crée ton compte pour débloquer :",
+  "categoriesPickEach": "Choisir une par une",
+  "tabDuels": "Duels",
+  "tabOnlineChallenges": "Défis"
 }

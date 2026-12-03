@@ -37,6 +37,7 @@ class _ProfileTabState extends State<ProfileTab> {
     var country = online.country;
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: AppColors.panel,
       shape: const RoundedRectangleBorder(
@@ -139,69 +140,40 @@ class _ProfileTabState extends State<ProfileTab> {
       (l.statWords, '${p.validWords}', Icons.spellcheck_rounded),
       (l.statUnique, '${p.uniqueWords}', Icons.diamond_rounded),
     ];
-    final panes = <Widget>[
-      ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        children: [
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.95,
-            children: [
-              for (final (label, value, icon) in stats)
-                GlassCard(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: AppColors.cyan),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        child: Text(
-                          value,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          SectionTitle(l.faceToFace),
-          const _Rivals(),
-          SectionTitle(l.personalRecords),
-          Row(
-            children: [
-              Expanded(
-                child: _Record(
-                  'ribbon_star',
-                  l.statBest,
-                  l.points(p.bestScore),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _Record('shield', l.statSurvival, '${p.bestSurvival}'),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: _Record('trophy', l.statWins, '${p.wins}')),
-            ],
-          ),
-        ],
+    final board = <(String, String, IconData)>[
+      ...stats,
+      (l.statBest, l.points(p.bestScore), Icons.military_tech_rounded),
+      (l.statSurvival, '${p.bestSurvival}', Icons.shield_rounded),
+      (
+        l.trophiesTitle,
+        '${p.trophies.length}/${Trophy.values.length}',
+        Icons.workspace_premium_rounded,
       ),
+    ];
+    final panes = <Widget>[
+      // Stats and records: a 3 x 3 board that fills the screen, no scroll.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Column(
+          children: [
+            for (var r = 0; r < 3; r++) ...[
+              if (r > 0) const SizedBox(height: 10),
+              Expanded(
+                child: Row(
+                  children: [
+                    for (var c = 0; c < 3; c++) ...[
+                      if (c > 0) const SizedBox(width: 10),
+                      Expanded(child: _StatCard(board[r * 3 + c])),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      // Head to head: a list of players, it scrolls.
+      const _Rivals(),
       ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         children: [
@@ -357,7 +329,7 @@ class _ProfileTabState extends State<ProfileTab> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: PillTabs(
-            labels: [l.stats, l.trophiesTitle, l.history],
+            labels: [l.tabStats, l.tabDuels, l.trophiesTitle, l.history],
             index: _pane,
             onChanged: (i) => setState(() => _pane = i),
           ),
@@ -474,37 +446,6 @@ class _TrophyTile extends StatelessWidget {
   }
 }
 
-class _Record extends StatelessWidget {
-  const _Record(this.icon, this.label, this.value);
-
-  final String icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        children: [
-          Icon3D(icon, size: 34),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Head to head against the players met online.
 class _Rivals extends StatefulWidget {
   const _Rivals();
@@ -521,17 +462,14 @@ class _RivalsState extends State<_Rivals> {
     final l = context.l10n;
     final session = context.watch<OnlineSession>();
     if (!session.isReady) {
-      return GlassCard(
-        onTap: () async {
+      return EmptyState(
+        icon: 'team',
+        title: l.faceToFace,
+        message: l.faceToFaceEmpty,
+        actionLabel: l.connect,
+        onAction: () async {
           if (await ensureOnline(context) && mounted) setState(() {});
         },
-        child: Row(
-          children: [
-            const Icon3D('team', size: 44),
-            const SizedBox(width: 12),
-            Expanded(child: Text(l.faceToFaceEmpty)),
-          ],
-        ),
       );
     }
     return FutureBuilder<List<Rival>>(
@@ -545,19 +483,16 @@ class _RivalsState extends State<_Rivals> {
         }
         final rivals = snap.data ?? const <Rival>[];
         if (rivals.isEmpty) {
-          return GlassCard(
-            child: Row(
-              children: [
-                const Icon3D('team', size: 44),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l.faceToFaceEmpty)),
-              ],
-            ),
+          return EmptyState(
+            icon: 'team',
+            title: l.faceToFace,
+            message: l.faceToFaceEmpty,
           );
         }
-        return Column(
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           children: [
-            for (final r in rivals.take(10))
+            for (final r in rivals)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: GlassCard(
@@ -605,6 +540,41 @@ class _RivalsState extends State<_Rivals> {
           ],
         );
       },
+    );
+  }
+}
+
+/// One cell of the stats board: icon, big value, small label.
+class _StatCard extends StatelessWidget {
+  const _StatCard(this.item);
+
+  final (String, String, IconData) item;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, value, icon) = item;
+    return GlassCard(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: AppColors.cyan, size: 26),
+          const SizedBox(height: 4),
+          FittedBox(
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            ),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }

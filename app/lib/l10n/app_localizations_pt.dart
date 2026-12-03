@@ -996,7 +996,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navChallenges => 'Desafios';
 
   @override
-  String get tabStats => 'Estatísticas';
+  String get tabStats => 'Stats';
 
   @override
   String get tabTrophies => 'Troféus';
@@ -1456,4 +1456,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountSubtitleNew => 'Crie sua conta para liberar:';
+
+  @override
+  String get categoriesPickEach => 'Escolher uma a uma';
+
+  @override
+  String get tabDuels => 'Duelos';
+
+  @override
+  String get tabOnlineChallenges => 'Desafios';
 }

@@ -293,7 +293,7 @@
   "navCommunity": "Comunidad",
   "navTournaments": "Torneos",
   "navChallenges": "Retos",
-  "tabStats": "Estadísticas",
+  "tabStats": "Stats",
   "tabTrophies": "Trofeos",
   "tabHistory": "Historial",
   "tabMissions": "Misiones",
@@ -440,5 +440,8 @@
   "accountManage": "Gestionar mi cuenta",
   "saveProgressTitle": "Guarda tu progreso",
   "saveProgressHint": "Crea una cuenta: conserva tu progreso y habla con amigos. +{xp} XP de regalo.",
-  "accountSubtitleNew": "Crea tu cuenta para desbloquear:"
+  "accountSubtitleNew": "Crea tu cuenta para desbloquear:",
+  "categoriesPickEach": "Elegir una por una",
+  "tabDuels": "Duelos",
+  "tabOnlineChallenges": "Retos"
 }

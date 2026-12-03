@@ -659,6 +659,7 @@ Future<void> showChatSheet(BuildContext context, RoomController room) {
   final l = context.l10n;
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     backgroundColor: AppColors.panel,
     shape: const RoundedRectangleBorder(
@@ -1016,6 +1017,7 @@ Future<void> _inviteSheet(BuildContext context, RoomController room) async {
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     backgroundColor: AppColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

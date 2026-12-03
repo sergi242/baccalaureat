@@ -13,8 +13,17 @@ import '../widgets/avatars.dart';
 import '../widgets/neon.dart';
 import '../widgets/states.dart';
 
-class ChallengesTab extends StatelessWidget {
+/// Missions on one tab, online and daily challenges on the other: each
+/// fits on a screen.
+class ChallengesTab extends StatefulWidget {
   const ChallengesTab({super.key});
+
+  @override
+  State<ChallengesTab> createState() => _ChallengesTabState();
+}
+
+class _ChallengesTabState extends State<ChallengesTab> {
+  int _pane = 0;
 
   Future<void> _push(BuildContext context, Widget screen) async {
     if (!await ensureOnline(context) || !context.mounted) return;
@@ -22,104 +31,102 @@ class ChallengesTab extends StatelessWidget {
         .push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
+  Widget _bigCard({
+    required Gradient? gradient,
+    required String icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+    IconData trailing = Icons.chevron_right_rounded,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: GlassCard(
+      gradient: gradient,
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Icon3D(icon, size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+          Icon(trailing, size: 30),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.watch<ProfileController>();
     final solo = p.dailyScore(DateTime.now());
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+    return Column(
       children: [
         TabHeader(title: l.challenges, icon: 'trophy'),
-        SectionTitle(l.dailyMissions),
-        for (final m in p.missions()) _MissionCard(mission: m),
-        SectionTitle(l.onlineDaily),
-        GlassCard(
-          gradient: AppColors.coolGradient,
-          onTap: () => _push(context, const OnlineDailyScreen()),
-          child: Row(
-            children: [
-              const Icon3D('globe', size: 64),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.onlineDaily,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l.onlineDailyDesc,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, size: 30),
-            ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: PillTabs(
+            labels: [l.tabMissions, l.tabOnlineChallenges],
+            index: _pane,
+            onChanged: (i) => setState(() => _pane = i),
           ),
         ),
-        const SizedBox(height: 12),
-        GlassCard(
-          onTap: () => _push(
-            context,
-            const LeaderboardScreen(initialScope: 'countries'),
-          ),
-          child: Row(
-            children: [
-              const Icon3D('ribbon_star', size: 44),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  '${l.leaderboards} · ${l.lbCountries}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded),
-            ],
-          ),
-        ),
-        SectionTitle(l.soloDaily),
-        GlassCard(
-          gradient: AppColors.warmGradient,
-          onTap: () => launchMode(context, GameMode.daily),
-          child: Row(
-            children: [
-              const Icon3D('calendar', size: 58),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.modeDaily,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+            children: _pane == 0
+                ? [for (final m in p.missions()) _MissionCard(mission: m)]
+                : [
+                    _bigCard(
+                      gradient: AppColors.warmGradient,
+                      icon: 'calendar',
+                      title: l.modeDaily,
+                      subtitle: solo == null
+                          ? l.modeDailyDesc
+                          : l.dailyDone(solo),
+                      trailing: solo == null
+                          ? Icons.play_circle_fill_rounded
+                          : Icons.check_circle_rounded,
+                      onTap: () => launchMode(context, GameMode.daily),
+                    ),
+                    _bigCard(
+                      gradient: AppColors.coolGradient,
+                      icon: 'globe',
+                      title: l.onlineDaily,
+                      subtitle: l.onlineDailyDesc,
+                      onTap: () => _push(context, const OnlineDailyScreen()),
+                    ),
+                    _bigCard(
+                      gradient: null,
+                      icon: 'ribbon_star',
+                      title: '${l.leaderboards} · ${l.lbCountries}',
+                      subtitle: l.lbCountry,
+                      onTap: () => _push(
+                        context,
+                        const LeaderboardScreen(initialScope: 'countries'),
                       ),
                     ),
-                    Text(
-                      solo == null ? l.modeDailyDesc : l.dailyDone(solo),
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                    ),
                   ],
-                ),
-              ),
-              Icon(
-                solo == null
-                    ? Icons.play_circle_fill_rounded
-                    : Icons.check_circle_rounded,
-                size: 34,
-              ),
-            ],
           ),
         ),
       ],

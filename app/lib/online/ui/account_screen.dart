@@ -146,7 +146,7 @@ class _AccountScreenState extends State<AccountScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                 children: [
-                  if (!widget.startInLogin) ...[
+                  if (!widget.startInLogin && !_emailOpen) ...[
                     Text(
                       widget.onboarding
                           ? l.accountSubtitleNew
