@@ -47,7 +47,10 @@ if (-not (Test-Path $apk)) { throw "APK not found: $apk" }
 
 # --- 3. phone over Wi-Fi ------------------------------------------------------
 function Get-Devices {
-  (& $adb devices) | Select-Object -Skip 1 | Where-Object { $_ -match "\sdevice$" }
+  # Serial numbers of the connected phones (the same phone can be listed twice).
+  (& $adb devices) | Select-Object -Skip 1 |
+    Where-Object { $_ -match "\sdevice$" } |
+    ForEach-Object { ($_ -split "\s+")[0] }
 }
 Write-Host "`n== phone" -ForegroundColor Cyan
 & $adb kill-server | Out-Null
@@ -66,17 +69,21 @@ Phone and PC on the same Wi-Fi. On the phone:
   & $adb connect $conn
 }
 if (-not (Get-Devices)) { throw "No phone connected. Check Wireless debugging and the Wi-Fi." }
-Get-Devices | ForEach-Object { Write-Host "device: $_" -ForegroundColor Green }
+# One phone only: prefer the IP:PORT entry, otherwise the first one.
+$all = @(Get-Devices)
+$serial = ($all | Where-Object { $_ -match "^\d+\.\d+\.\d+\.\d+:\d+$" } | Select-Object -First 1)
+if (-not $serial) { $serial = $all[0] }
+Write-Host "device: $serial" -ForegroundColor Green
 
 # --- 4. install and launch ----------------------------------------------------
 Write-Host "`n== install" -ForegroundColor Cyan
-& $adb install -r $apk
+& $adb -s $serial install -r $apk
 if ($LASTEXITCODE -ne 0) { throw "install failed" }
-& $adb shell monkey -p $package -c android.intent.category.LAUNCHER 1 | Out-Null
+& $adb -s $serial shell monkey -p $package -c android.intent.category.LAUNCHER 1 | Out-Null
 Write-Host "`nInstalled and launched." -ForegroundColor Green
 
 if ($Logs) {
   Write-Host "`n== logs (Ctrl+C to stop)" -ForegroundColor Cyan
-  & $adb logcat -c
-  & $adb logcat -s flutter AndroidRuntime
+  & $adb -s $serial logcat -c
+  & $adb -s $serial logcat -s flutter AndroidRuntime
 }
