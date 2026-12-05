@@ -1,0 +1,52 @@
+name: iPhone build (unsigned IPA)
+
+# Builds the iPhone app on a GitHub Mac (macOS and Xcode are recent there), so
+# an old Mac is not needed. The IPA is unsigned: Sideloadly or AltStore signs it
+# with your own Apple ID when installing it on the iPhone.
+#
+# Run it: GitHub > Actions > "iPhone build" > Run workflow. The IPA is in the
+# "Artifacts" of the finished run.
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: Server address baked into the app
+        default: https://api.umoja.click
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build (no code signing)
+        working-directory: app
+        run: flutter build ios --release --no-codesign --dart-define=API_URL=${{ inputs.api_url }}
+
+      - name: Package the IPA
+        working-directory: app
+        run: |
+          rm -rf Payload petitbac-unsigned.ipa
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry petitbac-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: petitbac-unsigned-ipa
+          path: app/petitbac-unsigned.ipa
+          retention-days: 14
