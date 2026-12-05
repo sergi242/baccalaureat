@@ -7,6 +7,11 @@ name: iPhone build (unsigned IPA)
 # Run it: GitHub > Actions > "iPhone build" > Run workflow. The IPA is in the
 # "Artifacts" of the finished run.
 on:
+  # Also runs when this file changes on the working branch, because the manual
+  # "Run workflow" button only shows workflows of the default branch.
+  push:
+    branches: [claude/cool-darwin-xtyb99]
+    paths: ['.github/workflows/ios-unsigned.yml']
   workflow_dispatch:
     inputs:
       api_url:
@@ -35,7 +40,7 @@ jobs:
 
       - name: Build (no code signing)
         working-directory: app
-        run: flutter build ios --release --no-codesign --dart-define=API_URL=${{ inputs.api_url }}
+        run: flutter build ios --release --no-codesign --dart-define=API_URL=${{ inputs.api_url || 'https://api.umoja.click' }}
 
       - name: Package the IPA
         working-directory: app
